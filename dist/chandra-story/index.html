@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dff3ff">
-  <meta name="description" content="စန္ဒြဇာတ်လမ်း — စန္ဒြအဝတ္ထာန် (ရာသီ/နက္ခတ်)၊ စန္ဒြဝေလာ (၃၆ ပုံ)၊ စန္ဒြကြိယာ (၆၀ ပုံ)၊ တနင်္ဂနွေ အစီအရင် နှင့် မူလ/ကောဇာ ဂြိုဟ်နက္ခတ်ပြောင်း တွက်စက်">
+  <meta name="description" content="စန္ဒြဇာတ်လမ်း — စန္ဒြအဝတ္ထာန် (ရာသီ/နက္ခတ်)၊ စန္ဒြဝေလာ (၃၆ ပုံ) နှင့် စန္ဒြကြိယာ (၆၀ ပုံ) မူလနှင့် ကောဇာ အချိန်အတိအကျ တွက်စက်">
   <title>စန္ဒြဇာတ်လမ်း · Chandra Story</title>
-  <link rel="stylesheet" href="style.css?v=sun-ritual">
-  <script type="module" src="app.js?v=sun-ritual"></script>
+  <link rel="stylesheet" href="style.css?v=chandra-3">
+  <script type="module" src="app.js?v=chandra-3"></script>
 </head>
 <body>
   <header class="top">
@@ -33,7 +33,7 @@
       <div>
         <p class="eyebrow">ဆရာမင်းနိုင် · နက္ခတ်မှတ်စု · Lahiri အယနံသ</p>
         <h1>စန္ဒြဇာတ်လမ်း</h1>
-        <p><strong>၁။ စန္ဒြအဝတ္ထာန်</strong> (ရာသီ/နက္ခတ် ၁၂ ပုံ)၊ <strong>၂။ စန္ဒြဝေလာ</strong> (၃၆ ပုံ)၊ <strong>၃။ စန္ဒြကြိယာ</strong> (၆၀ ပုံ)၊ <strong>၄။ တနင်္ဂနွေ အစီအရင်</strong> နှင့် <strong>၅။ မူလ/ကောဇာ ဂြိုဟ်နက္ခတ်ပြောင်းချိန်</strong> တို့ကို စက္ကန့်ပိုင်းအထိ အတိအကျ တွက်ချက်ကြည့်ရှုနိုင်ပါသည်။</p>
+        <p><strong>၁။ စန္ဒြအဝတ္ထာန်</strong> (ရာသီ ၁၂ ပုံ နှင့် နက္ခတ် ၁၂ ပုံ)၊ <strong>၂။ စန္ဒြဝေလာ</strong> (၃၆ ပုံ) နှင့် <strong>၃။ စန္ဒြကြိယာ</strong> (၆၀ ပုံ) တို့ကို မူလနှင့် ကောဇာ အံသာ၊ လိတ္တာ၊ စက္ကန့်ပိုင်းအထိ အတိအကျ တွက်ချက်ကြည့်ရှုနိုင်ပါသည်။</p>
       </div>
     </section>
 
@@ -149,7 +149,7 @@
           <button class="akha-edit" type="button" id="natal-save-btn">ဇာတာသိမ်းမည်</button>
         </div>
         <p id="natal-error" class="error-msg" role="status"></p>
-        <p class="hint">မြန်မာစံတော်ချိန် (Asia/Yangon · UTC+၆:၃၀) နှင့် Lahiri အယနံသဖြင့် စန်းနှင့် ဂြိုဟ် (၉) လုံးတို့၏ အံသာ၊ လိတ္တာ၊ နက္ခတ်ပြောင်းချိန်အတိအကျ တွက်ချက်ပေးပါသည်။</p>
+        <p class="hint">မြန်မာစံတော်ချိန် (Asia/Yangon · UTC+၆:၃၀) နှင့် Lahiri အယနံသဖြင့် စန်း၏ အံသာ၊ လိတ္တာ၊ ဝိလိတ္တာအတိအကျ တွက်ချက်ပေးပါသည်။</p>
       </form>
 
       <div id="natal-output" aria-live="polite"></div>
@@ -158,13 +158,12 @@
     <!-- VIEW 3: REFERENCE CATALOG & NOTES (ဇယားနှင့် မှတ်ချက်) -->
     <section id="view-catalog" hidden>
       <div class="panel controls">
-        <h2>စန္ဒြဇာတ်လမ်း နှင့် တနင်္ဂနွေ အစီအရင် ဇယားအပြည့်အစုံ</h2>
+        <h2>စန္ဒြဇာတ်လမ်း ၃ မျိုး ဇယားအပြည့်အစုံ နှင့် မှတ်ချက်များ</h2>
         <div class="system-filter-bar" id="catalog-tabs" style="margin-block: 4px 8px;">
           <button type="button" data-cat="rashiAvastha" aria-pressed="true">၁(က) ရာသီ အဝတ္ထာန်</button>
           <button type="button" data-cat="nakAvastha" aria-pressed="false">၁(ခ) နက္ခတ် အဝတ္ထာန်</button>
           <button type="button" data-cat="vela" aria-pressed="false">၂။ စန္ဒြဝေလာ (၃၆)</button>
           <button type="button" data-cat="kriya" aria-pressed="false">၃။ စန္ဒြကြိယာ (၆၀)</button>
-          <button type="button" data-cat="sunRitual" aria-pressed="false">၄။ တနင်္ဂနွေ အစီအရင်</button>
         </div>
         <div class="catalog-controls">
           <label class="field">အဟောရှာဖွေရန်
@@ -206,7 +205,7 @@
   <nav class="page-tabs" aria-label="အောက်ခြေ မီနူး">
     <button type="button" data-view="transit" aria-current="page"><span aria-hidden="true">◷</span>ကောဇာ</button>
     <button type="button" data-view="natal"><span aria-hidden="true">✦</span>မူလ+ကောဇာ</button>
-    <button type="button" data-view="catalog"><span aria-hidden="true">◈</span>ဇယားများ</button>
+    <button type="button" data-view="catalog"><span aria-hidden="true">◈</span>ဇယား (၃ မျိုး)</button>
   </nav>
 </body>
 </html>

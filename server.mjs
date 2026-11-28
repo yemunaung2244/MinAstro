@@ -45,7 +45,7 @@ const kalanalaTypes = new Map([
 const subAppNames = [
   'kalanala', 'rahu-kalanala', 'ketula', 'brahma', 'rudra',
   'hidden-chakra', 'kama', 'rikta', 'kumbha', 'chandra',
-  'chandra-story', 'tithi-set', 'ravana-samhita', 'tara-9',
+  'chandra-story', 'suriya-nakshatra', 'tithi-set', 'ravana-samhita', 'tara-9',
 ];
 
 function resolveSubApp(path) {
