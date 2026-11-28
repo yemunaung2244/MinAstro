@@ -6,64 +6,21 @@
   <title>စန္ဒြစက် · MinAstro</title>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../star-information.css">
-  <style>
-    .chandra-controls-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-      gap: 10px;
-      margin: 10px 0 12px;
-    }
-    .chandra-controls-row label {
-      display: grid;
-      gap: 4px;
-      font-size: .9rem;
-      font-weight: 700;
-    }
-    .chandra-controls-row select {
-      min-height: 42px;
-      padding: 6px 10px;
-      border: 1px solid #aacbdf;
-      border-radius: 8px;
-      background: #fff;
-      font: inherit;
-    }
-    .chandra-panel {
-      margin-top: 16px;
-      padding: 14px;
-      border: 1px solid #c7deec;
-      border-radius: 14px;
-      background: #fff;
-    }
-    .chandra-panel h3 {
-      margin: 0 0 8px;
-      color: #15547b;
-    }
-    .chandra-active-box {
-      padding: 12px;
-      margin: 10px 0;
-      border: 1px solid #96c7e2;
-      border-inline-start: 4px solid #15547b;
-      border-radius: 10px;
-      background: #eef7fd;
-    }
-    .chandra-active-box p { margin: 4px 0; }
-    .chandra-table-wrap { overflow-x: auto; }
-  </style>
 </head>
 <body>
 <main class="shell catalog">
   <a class="back-home" href="../index.html#home">← ပင်မစာမျက်နှာ</a>
   <h1>စန္ဒြစက်</h1>
   <form id="chart-form" class="panel controls">
-    <p class="hint">လပြည့်နေ့ နေထွက်ချိန် စန်းစီးနက္ခတ်ကနေ စပြီး နက္ခတ် ၂၇ လုံး စီသည်။ တနင်္ဂနွေ အစီအရင်နှင့် မူလ/ကောဇာ ဂြိုဟ်နက္ခတ်ပြောင်းချိန်များကိုပါ တစ်ပါတည်း တွက်ပေးပါသည်။</p>
+    <p class="hint">လပြည့်နေ့ နေထွက်ချိန် စန်းစီးနက္ခတ်ကနေ စပြီး နက္ခတ် ၂၇ လုံး စီသည်။</p>
     <label class="field">မွေးရက်စွဲနှင့် မွေးချိန် (မြန်မာစံတော်ချိန်)
       <input name="birth" type="datetime-local" step="1" required>
     </label>
     <label class="field">စက်အမျိုးအစား
       <select name="mode"><option value="natal">မူလစန္ဒြစက်</option><option value="monthly">လစဉ် ကောဇာစန္ဒြစက်</option><option value="annual">တစ်နှစ်စာ စန္ဒြစက်</option></select>
     </label>
-    <label class="field" id="reference-field">ကောဇာ ရက်စွဲနှင့် အချိန် (မြန်မာစံတော်ချိန်)
-      <input name="reference" type="datetime-local" step="1" required>
+    <label class="field" id="reference-field" hidden>ကောဇာ ရက်စွဲနှင့် အချိန် (မြန်မာစံတော်ချိန်)
+      <input name="reference" type="datetime-local" step="1">
     </label>
     <fieldset class="times">
       <legend>နေထွက်ချိန်နှင့် လဂ်တွက်ရန် တည်နေရာ (မူလတန်ဖိုး ရန်ကုန်)</legend>
@@ -79,79 +36,11 @@
     <p id="summary"></p>
     <p id="reading"></p>
     <p id="lagna"></p>
-    <div class="chandra-table-wrap">
-      <table class="tri-readings-table latta-table">
-        <caption>အခြေခံ စန်းစီးနက္ခတ်မှ စ၍ စီထားသော နက္ခတ် ၂၇ လုံး</caption>
-        <thead><tr><th scope="col">ကိုယ်ခန္ဓာအပိုင်း</th><th scope="col">လုံးမြောက်</th><th scope="col">နက္ခတ်</th><th scope="col">မူလဂြိုဟ်စီးမှု</th><th scope="col">ကောဇာဂြိုဟ်စီးမှု</th></tr></thead>
-        <tbody id="chart-rows"></tbody>
-      </table>
-    </div>
-
-    <section class="chandra-panel" aria-labelledby="sun-ritual-title">
-      <h3 id="sun-ritual-title">တနင်္ဂနွေ အစီအရင် တစ်မျိုး</h3>
-      <p class="hint">တနင်္ဂနွေစီးနက္ခတ်မှစ၍ (၃) လုံးစီ ဂြိုဟ် (၉) လုံး စိုးမိုးပုံနှင့် ဆိုင်ရာနက္ခတ်တွင် တနင်္လာစီးချိန် ဆီမီးထွန်းညှိ ပူဇော်ရမည့် အကျိုးကျေးဇူးများ</p>
-      <div class="chandra-controls-row">
-        <label>တနင်္ဂနွေ အခြေခံရွေးရန်
-          <select id="sun-ritual-base">
-            <option value="transit">ကောဇာ တနင်္ဂနွေစီးနက္ခတ်</option>
-            <option value="natal">မူလ တနင်္ဂနွေစီးနက္ခတ်</option>
-          </select>
-        </label>
-      </div>
-      <div id="sun-ritual-active" class="chandra-active-box"></div>
-      <div class="chandra-table-wrap">
-        <table class="tri-readings-table latta-table">
-          <thead><tr><th scope="col">စိုးမိုးဂြိုဟ်</th><th scope="col">လုံးမြောက်</th><th scope="col">နက္ခတ် ၃ လုံး</th><th scope="col">ဆောင်ရွက်နိုင်သော အကျိုးကျေးဇူး</th></tr></thead>
-          <tbody id="sun-ritual-rows"></tbody>
-        </table>
-      </div>
-      <details class="tri-guide">
-        <summary>ဆီမီးထွန်းညှိ ပူဇော်ပုံ နှင့် အဓိဋ္ဌာန် မှတ်ချက်</summary>
-        <p>ဆိုင်ရာဂြိုဟ် စိုးမိုးတဲ့ နက္ခတ်မှာ <strong>တနင်္လာ စီးလာချိန်</strong> ဆီမီးထွန်းညှိ ပူဇော်ရပါတယ်။ <strong>‘မငြိမ်းဆီမီး’</strong> (သတ်မှတ်ထားတဲ့ ကာလတစ်ခုအထိ မငြိမ်းရလေအောင် ဂရုတစိုက် ထွန်းပေးထားတဲ့ ဆီမီး) ဆိုရင် အလွန်ကောင်းပါတယ်။ မငြိမ်းဆီမီး မထွန်းတတ်ရင်လည်း မိမိ ရတတ်သလို ဆီမီးထွန်းပြီး ပူဇော်နိုင်ပါတယ်။</p>
-        <p>ဒီကာလတွေမှာ <strong>ဥပုသ်သီလ စောင့်သုံးခြင်း၊ အဓိဋ္ဌာန် ပြုလုပ်ခြင်း၊ သင့်လျော်ရာ စရဏများ ပြုလုပ်ခြင်း</strong>တို့သည် အလွန်ကောင်းမြတ်ပါတယ်။ ကိုယ်လိုချင် ရချင်တာ များရင် အဓိဋ္ဌာန်တွေကို ဒီကာလမှာ စယူပြီး ကာလကြာရှည် ဆောင်ရွက်ရပါမယ်။</p>
-      </details>
-    </section>
-
-    <details class="tri-guide" open>
-      <summary>မူလ နှင့် ကောဇာ ဂြိုဟ် (၉) လုံး စီးနက္ခတ် နှိုင်းယှဉ်ဇယား</summary>
-      <div class="chandra-table-wrap">
-        <table class="tri-readings-table latta-table">
-          <thead><tr><th scope="col">ဂြိုဟ်</th><th scope="col">မူလ စီးနက္ခတ် (စန္ဒြအပိုင်း)</th><th scope="col">ကောဇာ စီးနက္ခတ် (စန္ဒြအပိုင်း)</th></tr></thead>
-          <tbody id="planet-compare-rows"></tbody>
-        </table>
-      </div>
-    </details>
-
-    <details class="tri-guide" open>
-      <summary>မူလ / ကောဇာ ဂြိုဟ်ကိုးလုံး နက္ခတ်ပြောင်းချိန်</summary>
-      <div class="chandra-controls-row">
-        <label>အခြေခံအချိန်
-          <select id="change-scope">
-            <option value="transit">ကောဇာအချိန်မှစ၍</option>
-            <option value="natal">မွေးချိန် (မူလ) မှစ၍</option>
-          </select>
-        </label>
-        <label>ကာလအပိုင်းအခြား
-          <select id="change-days">
-            <option value="7">နောက် ၇ ရက်</option>
-            <option value="30" selected>နောက် ၃၀ ရက်</option>
-            <option value="90">နောက် ၉၀ ရက်</option>
-          </select>
-        </label>
-        <label>ဂြိုဟ်ရွေးရန်
-          <select id="change-planet">
-            <option value="all">ဂြိုဟ်အားလုံး (၉ လုံး)</option>
-          </select>
-        </label>
-      </div>
-      <div class="chandra-table-wrap">
-        <table class="tri-readings-table latta-table">
-          <thead><tr><th scope="col">ဂြိုဟ်</th><th scope="col">မှ (ယခင်နက္ခတ်)</th><th scope="col">သို့ (နက္ခတ်အသစ်)</th><th scope="col">စန္ဒြစက်အပိုင်း</th><th scope="col">မြန်မာစံတော်ချိန်</th></tr></thead>
-          <tbody id="change-rows"></tbody>
-        </table>
-      </div>
-    </details>
-
+    <table class="tri-readings-table">
+      <caption>အခြေခံ စန်းစီးနက္ခတ်မှ စ၍ စီထားသော နက္ခတ် ၂၇ လုံး</caption>
+      <thead><tr><th scope="col">ကိုယ်ခန္ဓာအပိုင်း</th><th scope="col">လုံးမြောက်</th><th scope="col">နက္ခတ်</th><th scope="col">ဂြိုဟ်စီးမှု</th></tr></thead>
+      <tbody id="chart-rows"></tbody>
+    </table>
     <details class="tri-guide">
       <summary>ကျမ်းပါ အသုံးပြုပုံ</summary>
       <p>မူလစက်ကို မွေးရာ မြန်မာလ၏ လပြည့်နေ့မှ စီသည်။ လစဉ်စက်ကို ရွေးထားသည့် မြန်မာလ၏ လပြည့်နေ့မှ စီသည်။ တစ်နှစ်စာစက်ကို ရွေးထားသည့်နှစ်၌ နေ မိဿရာသီဝင်ချိန် စန်းစီးနက္ခတ်မှ စီသည်။</p>
