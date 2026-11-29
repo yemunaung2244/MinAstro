@@ -9720,12 +9720,14 @@ const planets = {
   venus: Body.Venus, saturn: Body.Saturn
 };
 
-function planetaryStars(instant, coordinates) {
+function planetaryStars(instant, coordinates, includeAbhijit = true) {
   const time = MakeTime(instant);
   const centuries = time.tt / 36525;
   // Mean Lahiri approximation and Abhijit limits match the reference app.
   const ayanamsa = 23.85675 + (5028.796195 * centuries + 1.1054348 * centuries ** 2) / 3600;
-  const siderealStar = tropical => starIndex(tropical - ayanamsa);
+  const siderealStar = tropical => includeAbhijit
+    ? starIndex(tropical - ayanamsa)
+    : zodiacStarIndex(normalize(tropical - ayanamsa));
   // Meeus, Astronomical Algorithms, chapter 47. Mean ascending lunar node.
   const t = centuries;
   const meanNode = 125.0445479 + t * (-1934.1362891 + t * (0.0020754 + t * (1 / 467441 - t / 60616000)));

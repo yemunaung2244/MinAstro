@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ဇနမနက္ခတ် · MinAstro</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../star-information.css">
+  <link rel="stylesheet" href="janma.css">
+</head>
+<body>
+<main class="shell catalog">
+  <a class="back-home" href="../index.html#home">← ပင်မစာမျက်နှာ</a>
+  <h1>ဇနမနက္ခတ်</h1>
+  <form id="birth-form" class="panel controls">
+    <label class="field">မွေးရက်နှင့် မွေးချိန် (မြန်မာစံတော်ချိန်)
+      <input name="birth" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required>
+    </label>
+    <button class="janma-submit" type="submit">တွက်မည်</button>
+    <p id="error" role="alert" hidden>မွေးရက်နှင့် မွေးချိန်ကို ပြန်စစ်ပါ။</p>
+  </form>
+  <section id="result" class="janma-result" hidden>
+    <a class="back-home" href="#input">← မွေးရက်နှင့် မွေးချိန် ပြန်ပြင်ရန်</a>
+    <h2 id="birth-result" tabindex="-1"></h2>
+    <p id="birth-details"></p>
+    <p>မွေးချိန်တွင် စန်းစီးသော နက္ခတ်ကို ၁ လုံးမြောက်အဖြစ် စရေတွက်ပြီး နက္ခတ်စဉ်အတိုင်း ၂၇ လုံးကို ဖော်ပြထားသည်။</p>
+    <details class="tri-guide">
+      <summary>ကောဇာဂြိုဟ် အစီးအနင်း</summary>
+      <form id="transit-form" class="controls">
+        <label class="field">ကောဇာရက်နှင့် အချိန် (မြန်မာစံတော်ချိန်)
+          <input name="transit" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required>
+        </label>
+        <button class="janma-submit" type="submit">ကောဇာ တွက်မည်</button>
+        <p id="transit-error" role="alert" hidden>ကောဇာရက်နှင့် အချိန်ကို ပြန်စစ်ပါ။</p>
+      </form>
+      <p id="transit-date" aria-live="polite"></p>
+      <p>မူလနှင့် ကောဇာအစီးကို ၂၈ လုံးမူဖြင့် ပြထားသည်။ ဇနမနှင့် ချိန်ဆရာတွင် ကောဇာဂြိုဟ်၏ တည်နေရာကို ၂၇ လုံးမူသို့ ပြောင်းပြီး မွေးနက္ခတ်မှ ရေတွက်သည်။</p>
+      <div class="janma-table-scroll" tabindex="0" role="region" aria-label="ကောဇာဂြိုဟ် ဇယား">
+        <table class="tri-readings-table">
+          <thead><tr><th scope="col">ဂြိုဟ်</th><th scope="col">မူလအစီး</th><th scope="col">ကောဇာအစီး</th><th scope="col">ဇနမမှ အနင်းနှင့် ဖတ်ချက်</th></tr></thead>
+          <tbody id="transit-rows"></tbody>
+        </table>
+      </div>
+    </details>
+    <h3>ဇနမမှ ရေတွက်သော နက္ခတ် ၂၇ လုံး</h3>
+    <div id="readings" class="janma-readings"></div>
+    <h3>ကျမ်းပါ တွဲဖက်ဖတ်ရန် အုပ်စုများ</h3>
+    <p>အုပ်စုဇယားတွင် ဝိနာသကကို ၂၃ လုံးမြောက်ဟု စာမျက်နှာ ၄၉ ပါ စာရင်းအတိုင်း ယူထားသည်။ တစ်လုံးချင်း ရှင်းလင်းချက်တွင် ၂၂ လုံးမြောက်အောက်၌လည်း ဝိနာသကဟု ဖော်ပြထားသည်။</p>
+    <dl id="groups" class="janma-groups"></dl>
+    <p class="catalog-note">စီးပွားရေးစာရင်းတွင် ၁၀ လုံးမြောက် နှစ်ကြိမ် ပါသည်။ စာမျက်နှာ ၅၂ ပါ မူရင်းအစဉ်အတိုင်း ဖော်ပြထားသည်။</p>
+    <details class="tri-guide">
+      <summary>ပါဒအလိုက် ဇနမခြောက်ပါး</summary>
+      <p>ဇနမ၏ ပါဒအမှတ်အတိုင်း ဆက်စပ်နက္ခတ်၏ ပါဒကို ယူသည်။ ဥပမာ ရေဝတီ ဒုတိယပါဒမှ ၁၀ လုံးမြောက် ကမ္မသည် အဿလိသ ဒုတိယပါဒ ဖြစ်သည်။ ပါဒသဘော၊ ဓာတ်နှင့် ပိုင်ဂြိုဟ်တို့ကို တွဲဖတ်နိုင်သည်။</p>
+      <dl id="pada-roles" class="janma-groups"></dl>
+      <a href="../assets/books/nakshatra-7.pdf#page=53">ပါဒဆိုင်ရာ ကျမ်းဥပမာ</a>
+    </details>
+    <details class="tri-guide">
+      <summary>အဘိဇိပါဝင်သော နက္ခတ် ၂၈ လုံးအစဉ်</summary>
+      <p>ဥတြာသာန်နှင့် သရဝဏ်ကြားတွင် အဘိဇိကို ထည့်ပြီး မွေးချိန် စန်းစီးနက္ခတ်မှ စရေတွက်သည်။ ဇနမခြောက်ပါးနှင့် ကိုးပါး အုပ်စုများမှာ ကျမ်းမှတ်ချက်အတိုင်း ၂၇ လုံးမူကို သုံးသည်။</p>
+      <ol id="cycle-28" class="janma-cycle"></ol>
+    </details>
+    <details class="tri-guide">
+      <summary>ဂြိုဟ်တို့၏ ဇနမနှင့် မွေးချိန် စီးနက္ခတ်</summary>
+      <p>မွေးချိန်၌ ဂြိုဟ်တစ်လုံးစီ စီးသော နက္ခတ်ကို ၂၈ လုံးမူဖြင့် ပြထားသည်။ ဂြိုဟ်ကိုယ်တိုင်၏ ဇနမကို အခြေခံသည့် ကျမ်းဥပမာတွင် တနင်္ဂနွေဂြိုဟ်၏ ဇနမကို ဘရဏီမှ စရေတွက်သည်။</p>
+      <dl id="planet-stars" class="janma-groups"></dl>
+      <label class="field">ဂြိုဟ်ဇနမမှ ရေတွက်ရန် <select id="planet-base"></select></label>
+      <dl id="planet-roles" class="janma-groups"></dl>
+      <ol id="planet-cycle" class="janma-cycle"></ol>
+      <p><a href="../assets/books/nakshatra-2.pdf#page=194">အတွဲ ၂၊ အခန်း ၃၄ ပါ ဂြိုဟ်ဇနမစာရင်း</a></p>
+      <a href="../assets/books/nakshatra-7.pdf#page=53">ဂြိုဟ်တို့၏ ဇနမကို ကျမ်းနှင့်တိုက်ဖတ်ရန်</a>
+    </details>
+    <details class="tri-guide">
+      <summary>နာမနက္ခတ်နှင့် ဇနမနက္ခတ် အပြန်အလှန်ရေတွက်ရန်</summary>
+      <p>အခန်း ၁ တွင် အမည်စာလုံးမှ နာမနက္ခတ် သတ်မှတ်နည်းကို စာရေးသူက ချန်ထားသည်။ မိမိနာမနက္ခတ်ကို သိထားလျှင် ရွေးပါ။ ကျမ်းဥပမာတွင် မင်းနိုင်၏ နာမနက္ခတ်ကို မာယဟု ယူပြီး ဇနမဖြစ်သော မိဂသီနှင့် အပြန်အလှန် ချိန်ဆထားသည်။</p>
+      <label class="field">နာမနက္ခတ် <select id="name-star"><option value="">နက္ခတ်ရွေးပါ</option></select></label>
+      <p id="name-comparison" aria-live="polite"></p>
+    </details>
+  </section>
+  <details class="tri-guide">
+    <summary>မြန်မာသမားစဉ် အယူအဆ၊ မှတ်စုနှင့် ယတြာ</summary>
+    <dl class="janma-groups">
+      <dt>ဇနမနှင့် အာဓာန</dt><dd>ဇနမကို ပင်ကိုယ်သဘောနှင့် ဆွေမျိုးအထောက်အပံ့၊ အာဓာနကို ရာထူး၊ အိမ်ထောင်ဖက်၊ မောင်နှမနှင့် ပစ္စည်းဥစ္စာတို့နှင့် ဆက်စပ်ဖတ်သည်။</dd>
+      <dt>ကမ္မ၊ သံဃာဋိကနှင့် သာမုဒါယိက</dt><dd>ကမ္မကို တာဝန်၊ အလုပ်နှင့် အောင်မြင်မှု၊ သံဃာဋိကကို ပေါင်းသင်းဆက်ဆံရေး၊ သာမုဒါယိကကို လုပ်ဖော်ကိုင်ဖက်၊ စုဆောင်းထားသည့် ပစ္စည်းနှင့် အကူအညီတို့အတွက် ကြည့်သည်။ လုပ်ငန်းတိုးချဲ့မှုအတွက် ကမ္မနှင့် သာမုဒါယိကကို တွဲကြည့်သည်။</dd>
+      <dt>ကျမ်းမှတ်စုပါ တွဲဖတ်နည်းများ</dt><dd>အသက်မွေးဝမ်းကျောင်းအတွက် ကမ္မနှင့် အာဓာန၊ စီးပွားရေးအတွက် သာမုဒါယိကနှင့် သံဃာဋိက၊ လုပ်ငန်းတိုးချဲ့မှုအတွက် ကမ္မနှင့် သာမုဒါယိကကို တွဲဖတ်သည့် အယူအဆများကို ဖော်ပြထားသည်။ အချို့ဆရာများက နက္ခတ်နှင့် ၎င်းတည်ရှိရာ ဘာဝကို တွဲဖတ်သည်။</dd>
+      <dt>ဝိနာသကနှင့် မှတ်တမ်းယူခြင်း</dt><dd>ဝိနာသကကို ပြိုင်ဆိုင်မှု၊ အကျိုးရလဒ်နှင့် ပတ်ဝန်းကျင်ဆက်ဆံရေးတို့နှင့် ဆက်စပ်ထားသည်။ အရေးကြီးဖြစ်စဉ်တစ်ခုချင်းတွင် စန်းစီးသည့် နက္ခတ်ကို မှတ်တမ်းယူရန် ကျမ်းရေးသူက အားပေးထားသည်။</dd>
+      <dt>ရိုးရာ ယတြာမှတ်စု</dt><dd>ဇနမအတွက် နွားနို့ပူဇော်ခြင်း၊ မာနသအတွက် ကြာပန်းပူဇော်ခြင်းနှင့် နို့ထမင်းကပ်လှူခြင်း၊ သာမုဒါယိကအတွက် ရွှေငွေလှူခြင်း၊ ဝိနာသကအတွက် အစားအသောက်လှူခြင်းတို့ကို ကျမ်းက ဥပမာပေးထားသည်။ သံဃာဋိကအတွက် ဆွမ်းကပ်လှူပုံ၊ ကမ္မနှင့် နက္ခတ်အားလုံးအတွက် ကျမ်းဖော်ပြချက်၊ သက်ဆိုင်ရာနက္ခတ် စန်းယှဉ်သည့်နေ့ကို ရွေးပုံတို့ကို စာမျက်နှာ ၅၆–၅၈ တွင် တွဲဖတ်နိုင်သည်။</dd>
+    </dl>
+    <p><a href="../assets/books/nakshatra-7.pdf#page=55">မြန်မာသမားစဉ်နှင့် မှတ်စုများ</a> · <a href="../assets/books/nakshatra-7.pdf#page=56">ယတြာမူရင်း</a></p>
+  </details>
+  <details class="tri-guide janma-source" id="source">
+    <summary>မူရင်းကျမ်း «ဇနမ အစရှိသော နက္ခတ်များ»</summary>
+    <p>နက္ခတ်မှတ်စု အတွဲ ၇၊ အခန်း ၁၊ စာမျက်နှာ ၁၄ မှ ၅၉ အထိ။</p>
+    <ul>
+      <li><a href="../assets/books/nakshatra-7.pdf#page=14">အခန်းအစနှင့် နက္ခတ် ၂၇ လုံး၏ ဖတ်ချက်များ</a></li>
+      <li><a href="../assets/books/nakshatra-7.pdf#page=47">ဘုရားရှင်၏ နက္ခတ်တော်များ</a></li>
+      <li><a href="../assets/books/nakshatra-7.pdf#page=49">ဇနမခြောက်ပါး၊ ကိုးပါးနှင့် တွဲဖက်ဖတ်ပုံ</a></li>
+      <li><a href="../assets/books/nakshatra-7.pdf#page=53">အဘိဇိ၊ ပါဒ၊ ဂြိုဟ်တို့၏ ဇနမနှင့် နာမနက္ခတ်</a></li>
+      <li><a href="../assets/books/nakshatra-7.pdf#page=55">မြန်မာသမားစဉ် အယူအဆများ၊ မှတ်စုနှင့် ယတြာများ</a></li>
+    </ul>
+  </details>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

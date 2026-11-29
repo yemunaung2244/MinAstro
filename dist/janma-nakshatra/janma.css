@@ -1,0 +1,19 @@
+.janma-result { margin-block: 1.25rem; }
+.janma-result p { line-height: 1.8; }
+.janma-readings details {
+  border-bottom: 1px solid #8095a45c;
+  padding-block: .65rem;
+}
+.janma-groups { line-height: 1.75; }
+.janma-groups dt { font-weight: bold; }
+.janma-groups dd { margin: .15rem 0 1rem; }
+.janma-cycle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: .45rem 1.75rem;
+  padding-inline-start: 1.5rem;
+  list-style: none;
+}
+.janma-table-scroll { overflow-x: auto; }
+.janma-table-scroll th,
+.janma-table-scroll td { vertical-align: top; }
