@@ -20,6 +20,7 @@ const assets = new Map([
   ['/jamitra.js', ['jamitra.js', 'text/javascript']],
   ['/meinmamyat.js', ['meinmamyat.js', 'text/javascript']],
   ['/star-information.js', ['star-information.js', 'text/javascript']],
+  ['/star-book-extra.js', ['star-book-extra.js', 'text/javascript']],
   ['/star-information.css', ['star-information.css', 'text/css']],
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],
   ['/yatra-food.js', ['yatra-food.js', 'text/javascript; charset=utf-8']],

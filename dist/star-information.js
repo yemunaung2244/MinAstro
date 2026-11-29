@@ -1,6 +1,7 @@
 import { catalogs } from './nadika.js';
 import { foodTitle, foodDescriptions } from './yatra-food.js';
 import { yatra6Title, yatra6Descriptions } from './yatra6.js';
+import { bookExtraSectionsByIndex, abhijitExtraSections } from './star-book-extra.js';
 
 export const weekdays = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
 
@@ -205,7 +206,7 @@ const yatra8Descriptions = yatraNames.map((_, index) =>
   yatra8Groups.find(([numbers]) => numbers.includes(index + 1))[1]
 );
 
-export { yatraNames, yatraDescriptions, yatra2Descriptions, yatra3Descriptions, yatra4Descriptions, yatra5Descriptions, yatra7Title, yatra7Descriptions, yatra8Title, yatra8Groups, yatra8Descriptions };
+export { yatraNames, yatraDescriptions, yatra2Descriptions, yatra3Descriptions, yatra4Descriptions, yatra5Descriptions, yatra7Title, yatra7Descriptions, yatra8Title, yatra8Groups, yatra8Descriptions, bookExtraSectionsByIndex };
 
 const chartNames = [...yatraNames.slice(0, 21), 'အဘိဇိ', ...yatraNames.slice(21)];
 
@@ -245,6 +246,18 @@ export function openStarInformation(name) {
     text.textContent = value;
     starDialogBody.append(heading, text);
   });
+  const extraSections = index >= 0 ? bookExtraSectionsByIndex[index]
+    : name === 'အဘိဇိ' ? abhijitExtraSections : null;
+  if (extraSections) {
+    for (const [title, value] of extraSections) {
+      if (!value) continue;
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      const text = document.createElement('p');
+      text.textContent = value;
+      starDialogBody.append(heading, text);
+    }
+  }
   if (!starDialogBody.childElementCount) starDialogBody.textContent = 'ဤနက္ခတ်အတွက် ထည့်သွင်းထားသော အချက်အလက် မရှိသေးပါ။';
   if (!starDialog.open) starDialog.showModal();
   starDialog.scrollTop = 0;

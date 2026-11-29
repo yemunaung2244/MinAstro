@@ -11,7 +11,9 @@
   color: #142e45;
 }
 .star-information-dialog::backdrop { background: #142e4577; }
-.star-information-dialog p { white-space: pre-line; }
+.star-information-dialog h3 { margin: 1.15rem 0 0.35rem; padding-top: 0.75rem; border-top: 1px solid #d7ebf8; font-size: 1.02rem; }
+.star-information-dialog h3:first-child { margin-top: 0.5rem; padding-top: 0; border-top: 0; }
+.star-information-dialog p { white-space: pre-line; margin: 0 0 0.65rem; line-height: 1.65; }
 .star-information-dialog button { min-height: 44px; font: inherit; }
 
 button[data-star-information]:not(.star-list-button) {
