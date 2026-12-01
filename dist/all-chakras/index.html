@@ -4,66 +4,82 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dff3ff">
+  <link rel="icon" type="image/png" href="../assets/nakshatra-192.png">
+  <link rel="apple-touch-icon" href="../assets/nakshatra-180.png">
   <title>စက်အားလုံး စုပေါင်းတွက်စက် · MinAstro</title>
-  <link rel="stylesheet" href="../style.css?v=20261201">
+  <link rel="stylesheet" href="../style.css?v=20261201-all">
   <link rel="stylesheet" href="../star-information.css?v=20261201">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=20261201-tabs">
 </head>
 <body>
-<main class="shell catalog all-chakras-page">
-  <a class="back-home" href="../index.html#home">← ပင်မစာမျက်နှာ</a>
-  <header class="all-hero">
-    <h1>စက်အားလုံး စုပေါင်းတွက်စက်</h1>
-    <p class="hint">မွေးသက္ကရာဇ်၊ မွေးချိန်နှင့် မြို့ကို တစ်ကြိမ်တည်း ထည့်လိုက်ရုံဖြင့် MinAstro ရှိ စက်အားလုံး၏ ရလဒ်များကို စာမျက်နှာတစ်ခုတည်းတွင် တစ်ပြိုင်နက် တွက်ထုတ်ပြသပေးပါသည်။</p>
-  </header>
+  <header class="top"><div class="shell nav">
+    <a class="brand" href="../index.html#home"><img class="brand-logo" src="../assets/nakshatra-192.png" width="36" height="36" alt="">Nakshatra <span class="brand-myanmar">(နက္ခတ်)</span></a>
+  </div></header>
 
-  <form id="all-form" class="panel controls all-form">
-    <label class="field">အမည် (ထည့်လိုလျှင်)
-      <input id="all-name" type="text" maxlength="100" placeholder="အမည်">
-    </label>
-    <fieldset class="janma-parts">
-      <legend>မွေးသက္ကရာဇ်</legend>
-      <label>ရက်<input id="all-day" type="text" inputmode="numeric" maxlength="2" placeholder="ဥပမာ 15" required></label>
-      <label>လ<input id="all-month" type="text" inputmode="numeric" maxlength="2" placeholder="ဥပမာ 8" required></label>
-      <label>နှစ်<input id="all-year" type="text" inputmode="numeric" maxlength="4" placeholder="ဥပမာ 1995" required></label>
-    </fieldset>
-    <fieldset class="janma-parts">
-      <legend>မွေးချိန် (မြန်မာစံတော်ချိန်)</legend>
-      <label>နာရီ<input id="all-hour" type="text" inputmode="numeric" maxlength="2" placeholder="1-12" required></label>
-      <label>မိနစ်<input id="all-minute" type="text" inputmode="numeric" maxlength="2" placeholder="00-59" required></label>
-      <label>စက္ကန့်<input id="all-second" type="text" inputmode="numeric" maxlength="2" value="00" required></label>
-      <label>AM/PM
-        <select id="all-period" required>
-          <option value="AM">AM</option>
-          <option value="PM">PM</option>
-        </select>
-      </label>
-    </fieldset>
-    <label class="field">မွေးဖွားရာမြို့ ရှာရန်
-      <input id="all-city-search" type="search" placeholder="မြန်မာ သို့မဟုတ် English">
-    </label>
-    <label class="field">မွေးဖွားရာမြို့
-      <select id="all-city" required></select>
-    </label>
-    <label class="field">ကောဇာ စစ်ဆေးလိုသည့် ရက်နှင့် အချိန် (မထည့်လျှင် လက်ရှိအချိန်)
-      <input id="all-transit" type="datetime-local" step="1">
-    </label>
-    <div class="all-form-actions">
-      <button class="janma-submit" type="submit"><span aria-hidden="true">✦</span> စက်အားလုံး တွက်မည်</button>
-      <button id="all-fill-now" class="akha-edit" type="button">လက်ရှိအချိန် စမ်းတွက်မည်</button>
-    </div>
-    <p id="all-error" role="alert" hidden></p>
-  </form>
+  <main class="shell">
+    <a class="back-home" href="../index.html#home">← ပင်မစာမျက်နှာ</a>
 
-  <section id="all-output" hidden aria-live="polite">
-    <div class="all-toolbar">
-      <button id="all-edit-btn" type="button" class="akha-edit">← အချက်အလက် ပြန်ပြင်ရန်</button>
-      <button id="all-recalc-now" type="button" class="akha-edit">လက်ရှိကောဇာဖြင့် ပြန်တွက်မည်</button>
-    </div>
-    <nav id="all-jump-nav" class="all-jump-nav" aria-label="စက်အလိုက် အမြန်သွားရန်"></nav>
-    <div id="all-results" class="all-results"></div>
-  </section>
-</main>
-<script type="module" src="app.mjs?v=1"></script>
+    <section class="catalog">
+      <h1>စက်အားလုံး စုပေါင်းတွက်စက်</h1>
+
+      <form id="all-form" class="controls">
+        <label class="field">အမည်
+          <input id="all-name" type="text" maxlength="100" placeholder="အမည်">
+        </label>
+        <fieldset class="janma-parts">
+          <legend>မွေးသက္ကရာဇ်</legend>
+          <label>ရက်<input id="all-day" type="text" inputmode="numeric" maxlength="2" required></label>
+          <label>လ<input id="all-month" type="text" inputmode="numeric" maxlength="2" required></label>
+          <label>နှစ်<input id="all-year" type="text" inputmode="numeric" maxlength="4" required></label>
+        </fieldset>
+        <fieldset class="janma-parts">
+          <legend>မွေးချိန်</legend>
+          <label>နာရီ<input id="all-hour" type="text" inputmode="numeric" maxlength="2" required></label>
+          <label>မိနစ်<input id="all-minute" type="text" inputmode="numeric" maxlength="2" required></label>
+          <label>စက္ကန့်<input id="all-second" type="text" inputmode="numeric" maxlength="2" value="00" required></label>
+          <label>AM/PM
+            <select id="all-period" required>
+              <option value="">ရွေးပါ</option>
+              <option value="AM">AM</option>
+              <option value="PM">PM</option>
+            </select>
+          </label>
+        </fieldset>
+        <label>မွေးဖွားရာမြို့ ရှာရန်
+          <input id="all-city-search" type="search" placeholder="မြန်မာ သို့မဟုတ် English">
+        </label>
+        <label>မွေးဖွားရာမြို့
+          <select id="all-city" required></select>
+        </label>
+        <label>ကောဇာ စစ်ဆေးလိုသည့်အချိန် (မထည့်လျှင် လက်ရှိအချိန်)
+          <input id="all-transit" type="datetime-local" step="1">
+        </label>
+        <button class="janma-submit" type="submit"><span aria-hidden="true">✦</span> တွက်မည်</button>
+        <p id="all-error" role="alert" hidden></p>
+      </form>
+
+      <section id="all-output" hidden aria-live="polite">
+        <div class="all-toolbar">
+          <button id="all-edit-btn" type="button" class="akha-edit">← အချက်အလက် ပြန်ပြင်ရန်</button>
+          <button id="all-recalc-now" type="button" class="akha-edit">လက်ရှိကောဇာဖြင့် ပြန်တွက်မည်</button>
+        </div>
+
+        <div class="tabs-dock-2026">
+          <div class="tabs-dock-meta">
+            <span id="all-tab-counter" class="tabs-counter-pill">၁ / ၂၀</span>
+            <div class="tabs-step-group" aria-label="စက်ပြောင်းရန်">
+              <button id="all-tab-prev" type="button" class="tabs-step-btn" aria-label="အရှေ့စက်">‹</button>
+              <button id="all-tab-next" type="button" class="tabs-step-btn" aria-label="နောက်စက်">›</button>
+            </div>
+          </div>
+          <div id="all-tablist" class="tabs-strip-2026" role="tablist" aria-label="စက်အမျိုးအစားများ"></div>
+        </div>
+
+        <div id="all-results" class="tabs-stage-2026"></div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="app.mjs?v=20261201-tabs"></script>
 </body>
 </html>
