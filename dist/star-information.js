@@ -206,6 +206,117 @@ const yatra8Descriptions = yatraNames.map((_, index) =>
   yatra8Groups.find(([numbers]) => numbers.includes(index + 1))[1]
 );
 
+export const PARIYAYA_SECTION_TITLE = 'နက္ခတ်ပရိယာယ် နှင့် ဂုဏ်သတ္တိများ';
+
+function parsePariyayaItems(rawText) {
+  const items = [];
+  for (const rawLine of rawText.split('\n')) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const dashIndex = line.indexOf(' — ');
+    if (dashIndex === -1) {
+      if (items.length) {
+        items[items.length - 1].value += '\n' + line;
+      } else {
+        items.push({ label: 'အချက်အလက်', value: line });
+      }
+      continue;
+    }
+    const segments = line.split(' | ');
+    const merged = [];
+    for (const seg of segments) {
+      if (seg.includes(' — ')) {
+        merged.push(seg);
+      } else if (merged.length) {
+        merged[merged.length - 1] += ' | ' + seg;
+      } else {
+        merged.push(seg);
+      }
+    }
+    for (const seg of merged) {
+      const idx = seg.indexOf(' — ');
+      if (idx === -1) {
+        if (items.length) items[items.length - 1].value += '\n' + seg.trim();
+      } else {
+        items.push({
+          label: seg.slice(0, idx).trim(),
+          value: seg.slice(idx + 3).trim(),
+        });
+      }
+    }
+  }
+  return items;
+}
+
+export function buildPariyayaViewer(rawText) {
+  const items = parsePariyayaItems(rawText);
+  const wrap = document.createElement('div');
+  wrap.className = 'pariyaya-viewer';
+
+  const chipsBar = document.createElement('div');
+  chipsBar.className = 'pariyaya-chips';
+  chipsBar.setAttribute('role', 'group');
+  chipsBar.setAttribute('aria-label', 'ပရိယာယ် တစ်ခုချင်း ရွေးကြည့်ရန်');
+
+  const list = document.createElement('div');
+  list.className = 'pariyaya-list';
+
+  let activeIndex = -1;
+
+  function renderCards() {
+    list.replaceChildren();
+    const visible = activeIndex === -1
+      ? items.map((item, idx) => ({ item, idx }))
+      : [{ item: items[activeIndex], idx: activeIndex }];
+    list.classList.toggle('is-single', activeIndex !== -1);
+    for (const { item } of visible) {
+      const card = document.createElement('article');
+      card.className = 'pariyaya-item';
+      const labelEl = document.createElement('div');
+      labelEl.className = 'pariyaya-label';
+      labelEl.textContent = item.label;
+      const valueEl = document.createElement('p');
+      valueEl.className = 'pariyaya-value';
+      valueEl.textContent = item.value.replaceAll(' | ', '\n');
+      card.append(labelEl, valueEl);
+      list.append(card);
+    }
+  }
+
+  function setActive(index) {
+    activeIndex = index;
+    for (const btn of chipsBar.children) {
+      const isSelected = Number(btn.dataset.pariyayaIndex) === activeIndex;
+      btn.setAttribute('aria-pressed', String(isSelected));
+    }
+    renderCards();
+  }
+
+  const allBtn = document.createElement('button');
+  allBtn.type = 'button';
+  allBtn.className = 'pariyaya-chip';
+  allBtn.dataset.pariyayaIndex = '-1';
+  allBtn.setAttribute('aria-pressed', 'true');
+  allBtn.textContent = 'အားလုံး';
+  allBtn.addEventListener('click', () => setActive(-1));
+  chipsBar.append(allBtn);
+
+  items.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pariyaya-chip';
+    btn.dataset.pariyayaIndex = String(idx);
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = item.label;
+    btn.addEventListener('click', () => setActive(idx));
+    chipsBar.append(btn);
+  });
+
+  renderCards();
+  wrap.append(chipsBar, list);
+  return wrap;
+}
+
 export { yatraNames, yatraDescriptions, yatra2Descriptions, yatra3Descriptions, yatra4Descriptions, yatra5Descriptions, yatra7Title, yatra7Descriptions, yatra8Title, yatra8Groups, yatra8Descriptions, bookExtraSectionsByIndex };
 
 const chartNames = [...yatraNames.slice(0, 21), 'အဘိဇိ', ...yatraNames.slice(21)];
@@ -253,9 +364,13 @@ export function openStarInformation(name) {
       if (!value) continue;
       const heading = document.createElement('h3');
       heading.textContent = title;
-      const text = document.createElement('p');
-      text.textContent = value;
-      starDialogBody.append(heading, text);
+      if (title === PARIYAYA_SECTION_TITLE) {
+        starDialogBody.append(heading, buildPariyayaViewer(value));
+      } else {
+        const text = document.createElement('p');
+        text.textContent = value;
+        starDialogBody.append(heading, text);
+      }
     }
   }
   if (!starDialogBody.childElementCount) starDialogBody.textContent = 'ဤနက္ခတ်အတွက် ထည့်သွင်းထားသော အချက်အလက် မရှိသေးပါ။';

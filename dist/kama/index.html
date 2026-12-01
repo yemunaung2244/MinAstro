@@ -11,17 +11,34 @@
 <main class="shell catalog">
   <a class="back-home" href="../index.html#home">← ပင်မစာမျက်နှာ</a>
   <h1>ကာမသျှတ္တရကျမ်း</h1>
-  <form id="chart-form" class="panel controls">
-    <p class="hint">နှစ်ဦး၏ မွေးချိန် စန်းယှဉ်နက္ခတ်ကို အခြေခံ၍ တွက်သည်။ အချိန်ကို မြန်မာစံတော်ချိန်ဖြင့် ထည့်ပါ။</p>
-    <label class="field">အမျိုးသား မွေးရက်နှင့် မွေးချိန်
-      <input name="man" type="datetime-local" step="1" required>
-    </label>
-    <label class="field">အမျိုးသမီး မွေးရက်နှင့် မွေးချိန်
-      <input name="woman" type="datetime-local" step="1" required>
-    </label>
-    <button class="janma-submit" type="submit">တွက်မည်</button>
-    <p id="error" role="alert" hidden>မွေးရက်နှင့် မွေးချိန်ကို ပြန်စစ်ပါ။</p>
-  </form>
+  <div id="input-panels">
+    <nav class="suriya-reading-tabs" aria-label="တွက်ချက်မှုပုံစံ">
+      <button type="button" data-kama-tab="birth" aria-pressed="true">မွေးရက်၊ မွေးချိန်ဖြင့်</button>
+      <button type="button" data-kama-tab="star" aria-pressed="false">စန်းစီးနက္ခတ် တိုက်ရိုက်ရွေးရန်</button>
+    </nav>
+    <form id="chart-form" class="panel controls">
+      <p class="hint">နှစ်ဦး၏ မွေးချိန် စန်းယှဉ်နက္ခတ်ကို အခြေခံ၍ တွက်သည်။ အချိန်ကို မြန်မာစံတော်ချိန်ဖြင့် ထည့်ပါ။</p>
+      <label class="field">အမျိုးသား မွေးရက်နှင့် မွေးချိန်
+        <input name="man" type="datetime-local" step="1" required>
+      </label>
+      <label class="field">အမျိုးသမီး မွေးရက်နှင့် မွေးချိန်
+        <input name="woman" type="datetime-local" step="1" required>
+      </label>
+      <button class="janma-submit" type="submit">တွက်မည်</button>
+      <p id="error" role="alert" hidden>မွေးရက်နှင့် မွေးချိန်ကို ပြန်စစ်ပါ။</p>
+    </form>
+    <form id="star-form" class="panel controls" hidden>
+      <p class="hint">အမျိုးသားနှင့် အမျိုးသမီး၏ စန်းစီးနက္ခတ်ကို တိုက်ရိုက်ရွေးချယ်၍ တွက်နိုင်သည်။</p>
+      <label class="field">အမျိုးသား စန်းစီးနက္ခတ်
+        <select name="manStar" required></select>
+      </label>
+      <label class="field">အမျိုးသမီး စန်းစီးနက္ခတ်
+        <select name="womanStar" required></select>
+      </label>
+      <button class="janma-submit" type="submit">တွက်မည်</button>
+      <p id="star-error" role="alert" hidden>အမျိုးသားနှင့် အမျိုးသမီး စန်းစီးနက္ခတ်ကို ရွေးချယ်ပါ။</p>
+    </form>
+  </div>
   <section id="output" hidden>
     <a class="back-home" href="#input">← အချက်အလက် ပြန်ပြင်ရန်</a>
     <h2 id="result-title" tabindex="-1">ကာမသျှတ္တရကျမ်း ရလဒ်</h2>
@@ -42,6 +59,6 @@
     </table>
   </details>
 </main>
-<script type="module" src="app.mjs"></script>
+<script type="module" src="app.mjs?v=star-select"></script>
 </body>
 </html>

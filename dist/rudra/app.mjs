@@ -1,4 +1,4 @@
-import { guruNakshatraAt, janmaAt, myanmarBirthInstant, solarNakshatraAt } from '../janma.js';
+import { guruNakshatraAt, myanmarBirthInstant, solarNakshatraAt } from '../janma.js';
 import { yatraNames, connectStarInformation } from '../star-information.js';
 import { ordinals, rudraTargets } from './rules.mjs';
 
@@ -7,12 +7,11 @@ const find = id => document.getElementById(id);
 const form = find('chart-form');
 const results = find('results');
 const number = new Intl.NumberFormat('my-u-nu-mymr');
-const starLabel = (names, index) => names[index] + 'နက္ခတ်';
+const starLabel = index => names28[index] + 'နက္ခတ်';
 
-function chart(value, useTable) {
+function chart28(value) {
   const instant = myanmarBirthInstant(...value.split('T'));
   const sun = solarNakshatraAt(instant);
-  if (useTable) return { sun: sun.index, moon: janmaAt(instant).index };
   const inAbhijit = sun.longitude >= 276 + 40 / 60 && sun.longitude < 280 + 53 / 60 + 20 / 3600;
   return { sun: inAbhijit ? 21 : sun.index + Number(sun.index >= 21), moon: guruNakshatraAt(instant, true).index };
 }
@@ -23,10 +22,10 @@ function addRow(body, values) {
   return row;
 }
 
-function appendComparison(title, sun, moon, names, useTable) {
-  const targets = rudraTargets(sun, useTable);
+function appendComparison(title, sun, moon) {
+  const targets = rudraTargets(sun, false);
   const hit = targets.indexOf(moon);
-  const row = addRow(results, [title, starLabel(names, sun) + ' → ' + starLabel(names, moon),
+  const row = addRow(results, [title, starLabel(sun) + ' → ' + starLabel(moon),
     hit < 0 ? 'ရုဒြနက္ခတ် မကျပါ။' : 'ရုဒြနက္ခတ် ကျပါသည် · ' + number.format(ordinals[hit]) + ' လုံးမြောက်']);
   if (hit >= 0) row.className = 'tri-row-active';
 }
@@ -44,23 +43,19 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   const error = find('chart-error');
   try {
-    const useTable = form.elements.method.value === 'table';
-    const names = useTable ? yatraNames : names28;
-    const transit = chart(form.elements.transit.value, useTable);
-    const natal = form.elements.natal.value ? chart(form.elements.natal.value, useTable) : null;
+    const transit = chart28(form.elements.transit.value);
+    const natal = form.elements.natal.value ? chart28(form.elements.natal.value) : null;
     results.replaceChildren();
-    find('method-note').textContent = useTable
-      ? 'ပုံပါ အဆင်သင့်ဇယားကို အဘိဇိမပါသော ၂၇ တန်းအတိုင်း အသုံးပြုထားသည်။'
-      : 'စာပိုဒ်ပါ အဘိဇိပါဝင်သော ၂၈ လုံးမူဖြင့် နေစီးနက္ခတ်ကို ၁ မှစ၍ ရေတွက်ထားသည်။';
+    find('method-note').textContent = 'အဘိဇိပါဝင်သော နက္ခတ် ၂၈ လုံးမူဖြင့် နေစီးနက္ခတ်ကို ၁ မှစ၍ ရေတွက်ထားသည်။';
     if (natal) {
-      appendComparison('မူလနေ + မူလလ', natal.sun, natal.moon, names, useTable);
-      appendComparison('မူလနေ + ကောဇာလ', natal.sun, transit.moon, names, useTable);
+      appendComparison('မူလနေ + မူလလ', natal.sun, natal.moon);
+      appendComparison('မူလနေ + ကောဇာလ', natal.sun, transit.moon);
     }
-    appendComparison('ကောဇာနေ + ကောဇာလ', transit.sun, transit.moon, names, useTable);
+    appendComparison('ကောဇာနေ + ကောဇာလ', transit.sun, transit.moon);
     const table = document.createElement('table');
     table.className = 'tri-readings-table';
     const caption = table.createCaption();
-    caption.textContent = 'ရုဒြနက္ခတ် ၅ လုံး';
+    caption.textContent = 'ရုဒြနက္ခတ် ၅ လုံး (၂၈ လုံးမူ)';
     const head = table.createTHead().insertRow();
     for (const label of ['နေစီးနက္ခတ်', ...ordinals.map(value => number.format(value) + ' လုံးမြောက်')]) {
       const header = document.createElement('th');
@@ -70,7 +65,7 @@ form.addEventListener('submit', event => {
     }
     const body = table.createTBody();
     for (const sun of new Set(natal ? [natal.sun, transit.sun] : [transit.sun])) {
-      addRow(body, [sun, ...rudraTargets(sun, useTable)].map(index => starLabel(names, index)));
+      addRow(body, [sun, ...rudraTargets(sun, false)].map(starLabel));
     }
     const container = find('candidates');
     container.className = 'tri-table-scroll';

@@ -1,4 +1,4 @@
-import { weekdays, yatraNames, yatraDescriptions, yatra2Descriptions, yatra3Descriptions, yatra4Descriptions, yatra5Descriptions, yatra7Title, yatra7Descriptions, yatra8Title, yatra8Groups, yatra8Descriptions, bookExtraSectionsByIndex, connectStarInformation } from './star-information.js';
+import { weekdays, yatraNames, yatraDescriptions, yatra2Descriptions, yatra3Descriptions, yatra4Descriptions, yatra5Descriptions, yatra7Title, yatra7Descriptions, yatra8Title, yatra8Groups, yatra8Descriptions, bookExtraSectionsByIndex, PARIYAYA_SECTION_TITLE, buildPariyayaViewer, connectStarInformation } from './star-information.js';
 import { myanmarMonth } from './myanmar-calendar.js';
 import { akhaIntervals, akhaMonths, akhaRashis, akhaSourceReading, akhaTimeDivisions } from './akha.js';
 import { dailyPanchang, karanaName, tithiName, yogaNames } from './panchang.js';
@@ -642,9 +642,13 @@ function renderNakshatraDetail([name], source) {
       if (!value) continue;
       const heading = document.createElement('h4');
       heading.textContent = title;
-      const body = document.createElement('p');
-      body.textContent = value;
-      list.append(heading, body);
+      if (title === PARIYAYA_SECTION_TITLE) {
+        list.append(heading, buildPariyayaViewer(value));
+      } else {
+        const body = document.createElement('p');
+        body.textContent = value;
+        list.append(heading, body);
+      }
     }
   }
 }

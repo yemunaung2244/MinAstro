@@ -12,17 +12,12 @@
   <a class="back-home" href="../index.html#home">← ပင်မစာမျက်နှာ</a>
   <h1>ရုဒြနက္ခတ်</h1>
   <form id="chart-form" class="panel controls">
+    <p class="hint">အဘိဇိပါဝင်သော <strong>နက္ခတ် ၂၈ လုံးမူ</strong> ဖြင့် နေစီးနက္ခတ်ကို ၁ မှစ၍ တွက်ချက်သည်။</p>
     <label class="field">ကောဇာ ရက်စွဲနှင့် အချိန် (မြန်မာစံတော်ချိန်)
       <input name="transit" type="datetime-local" step="1" required>
     </label>
     <label class="field">မွေးရက်စွဲနှင့် အချိန် (ထည့်လိုပါက)
       <input name="natal" type="datetime-local" step="1">
-    </label>
-    <label class="field">တွက်နည်း
-      <select name="method">
-        <option value="table">ပုံပါ အဆင်သင့်ဇယား</option>
-        <option value="28">စာပိုဒ်ပါ အဘိဇိပါ နက္ခတ် ၂၈ လုံးမူ</option>
-      </select>
     </label>
     <button class="janma-submit" type="submit">တွက်မည်</button>
     <p id="chart-error" role="alert" hidden></p>
@@ -45,6 +40,6 @@
     </details>
   </section>
 </main>
-<script type="module" src="app.mjs"></script>
+<script type="module" src="app.mjs?v=rudra-28"></script>
 </body>
 </html>
