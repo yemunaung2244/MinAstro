@@ -5,6 +5,7 @@ const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/index.html', ['index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
+  ['/sw.js', ['sw.js', 'text/javascript']],
   ['/push-sw.js', ['push-sw.js', 'text/javascript']],
   ['/janma.js', ['janma.js', 'text/javascript']],
   ['/astronomy-engine.js', ['astronomy-engine.js', 'text/javascript']],

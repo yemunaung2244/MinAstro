@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#dff3ff">
   <meta name="description" content="မြန်မာဘာသာ နာဒီကာ အချိန်တွက်စက်နှင့် တစ်ပတ်လုံးအတွက် နာဒီကာနက္ခတ်စာရင်း">
   <meta name="application-name" content="Nakshatra (နက္ခတ်)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/nakshatra-192.png">
   <link rel="apple-touch-icon" href="assets/nakshatra-180.png">
@@ -13,6 +16,13 @@
   <link rel="stylesheet" href="style.css?v=wish-compass">
   <link rel="stylesheet" href="star-information.css">
   <script type="module" src="app.js?v=wish-compass"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+  </script>
 </head>
 <body>
   <header class="top"><div class="shell nav">
