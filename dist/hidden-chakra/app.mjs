@@ -78,14 +78,15 @@ function renderHiddenResult({ sun, moon, sunKind, showTransitComparison }) {
 // Populate direct Nakshatra selects
 const moonSelect = starForm.elements.moonStar;
 const sunSelect = starForm.elements.sunStar;
+sunSelect.add(new Option('မူလ နေစီးနက္ခတ် ရွေးပါ', ''));
 moonSelect.add(new Option('မူလ စန်းစီးနက္ခတ် ရွေးပါ', ''));
-const currentTransitSun = solarNakshatraAt(new Date()).index;
-sunSelect.add(new Option(`လက်ရှိ ကောဇာ နေစီး — ${starLabel(currentTransitSun)} (အလိုအလျောက်)`, 'transit'));
 yatraNames.forEach((name, index) => {
   const label = `${mm(index + 1)}။ ${name}နက္ခတ်`;
+  sunSelect.add(new Option(label, String(index)));
   moonSelect.add(new Option(label, String(index)));
-  sunSelect.add(new Option(`မူလ နေစီး — ${label}`, String(index)));
 });
+const currentTransitSun = solarNakshatraAt(new Date()).index;
+sunSelect.add(new Option(`လက်ရှိ ကောဇာ နေစီး — ${starLabel(currentTransitSun)} (မူလ နေစီး မသိလျှင်)`, 'transit'));
 
 for (const btn of tabButtons) {
   btn.addEventListener('click', () => showTab(btn.dataset.hiddenTab));
@@ -115,7 +116,7 @@ form.addEventListener('submit', event => {
 starForm.addEventListener('submit', event => {
   event.preventDefault();
   const error = find('star-error');
-  if (moonSelect.value === '') {
+  if (sunSelect.value === '' || moonSelect.value === '') {
     error.hidden = false;
     return;
   }

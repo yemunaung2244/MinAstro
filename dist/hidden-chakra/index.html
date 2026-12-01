@@ -14,7 +14,7 @@
   <div id="input-panels">
     <nav class="suriya-reading-tabs" aria-label="တွက်ချက်မှုပုံစံ">
       <button type="button" data-hidden-tab="birth" aria-pressed="true">မွေးရက်၊ မွေးချိန်ဖြင့်</button>
-      <button type="button" data-hidden-tab="star" aria-pressed="false">စန်းစီးနက္ခတ် တိုက်ရိုက်ရွေးရန်</button>
+      <button type="button" data-hidden-tab="star" aria-pressed="false">မူလ နေစီး / စန်းစီး တိုက်ရိုက်ရွေးရန်</button>
     </nav>
     <form id="chart-form" class="panel controls">
       <p class="hint">မွေးရက်နှင့် မွေးချိန်မှ <strong>မူလ နေစီးနက္ခတ်</strong> နှင့် <strong>မူလ စန်းစီးနက္ခတ်</strong> ကို တွက်ထုတ်၍ အဟောပြပေးသည်။ (နက္ခတ် ၂၇ လုံးမူ · မြန်မာစံတော်ချိန်)</p>
@@ -25,15 +25,15 @@
       <p id="chart-error" role="alert" hidden>မွေးရက်စွဲနှင့် မွေးချိန်ကို ပြန်စစ်ပါ။</p>
     </form>
     <form id="star-form" class="panel controls" hidden>
-      <p class="hint">မူလ စန်းစီးနက္ခတ်ကို သိထားလျှင် တိုက်ရိုက်ရွေးချယ်၍ ချက်ချင်းတွက်နိုင်သည်။ မူလ နေစီးနက္ခတ်ကိုပါ သိလျှင် ရွေးချယ်နိုင်ပြီး မရွေးပါက လက်ရှိ ကောဇာ နေစီးနက္ခတ်ဖြင့် တွက်ပေးမည်။</p>
+      <p class="hint"><strong>မူလ နေစီးနက္ခတ်</strong> နှင့် <strong>မူလ စန်းစီးနက္ခတ်</strong> ကို သိထားလျှင် တိုက်ရိုက်ရွေးချယ်၍ ချက်ချင်းတွက်နိုင်သည်။</p>
+      <label class="field">မူလ နေစီးနက္ခတ်
+        <select name="sunStar" required></select>
+      </label>
       <label class="field">မူလ စန်းစီးနက္ခတ် (ဇနမနက္ခတ်)
         <select name="moonStar" required></select>
       </label>
-      <label class="field">နေစီးနက္ခတ် (မူလ နေစီး ရွေးရန် / မရွေးလျှင် ကောဇာ နေစီး)
-        <select name="sunStar"></select>
-      </label>
-      <button class="janma-submit" type="submit">တွက်မည်</button>
-      <p id="star-error" role="alert" hidden>မူလ စန်းစီးနက္ခတ်ကို ရွေးချယ်ပါ။</p>
+      <button class="janma-submit" type="submit">မူလ နေစီး + မူလ စန်းစီး တွက်မည်</button>
+      <p id="star-error" role="alert" hidden>မူလ နေစီးနက္ခတ်နှင့် မူလ စန်းစီးနက္ခတ်ကို ရွေးချယ်ပါ။</p>
     </form>
   </div>
   <section id="output" hidden>
@@ -63,6 +63,6 @@
     </details>
   </section>
 </main>
-<script type="module" src="app.mjs?v=natal-star-select"></script>
+<script type="module" src="app.mjs?v=natal-sun-moon-v2"></script>
 </body>
 </html>
