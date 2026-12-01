@@ -32,7 +32,18 @@ import { calculateAnchor, myanmarInstant, myanmarDateTime } from '../kalanala/ep
 import { groups as kalanalaGroups, rotateStars } from '../kalanala/calculations.mjs';
 import { fourteenGroups, fourteenSlots, fourteenReadings } from '../kalanala/chaturdasha.mjs';
 import { calculateBhumi, directionOf as bhumiDirectionOf, directions as bhumiDirections } from '../kalanala/bhumi.mjs';
-import { placement as rahuPlacement, sections as rahuSections } from '../rahu-kalanala/calculations.mjs';
+import {
+  placement as rahuPlacement,
+  sections as rahuSections,
+  birthStarRoles as rahuBirthStarRoles,
+  birthStarPositions as rahuBirthStarPositions,
+  mod as rahuMod,
+  directions as rahuDirections,
+} from '../rahu-kalanala/calculations.mjs';
+import { dwiExcerpts as rahuDwiExcerpts } from '../rahu-kalanala/dwi-excerpts.mjs';
+import { shadExcerpts as rahuShadExcerpts } from '../rahu-kalanala/shad-excerpts.mjs';
+import { dasaExcerpts as rahuDasaExcerpts } from '../rahu-kalanala/dasa-excerpts.mjs';
+import { dwiVedha as rahuDwiVedha, vedhaNames as rahuVedhaNames } from '../rahu-kalanala/vedha.mjs';
 import { cities } from '../rahu-kalanala/cities.mjs';
 import { readTithi, groups as tithiGroups, tithiLabel, directionStages } from '../tithi-set/engine.mjs';
 import { computeChandraSnapshot } from '../chandra-story/ephemeris.js';
@@ -431,10 +442,65 @@ function buildRegionTable(regions, anchorIndex, namesArr, hitSet) {
   });
 }
 
+function renderPersonHeader(birth, transitInstant, town, gender) {
+  const headerEl = byId('all-person-header');
+  if (!headerEl) return;
+  headerEl.replaceChildren();
+
+  const personName = (byId('all-name')?.value ?? '').trim();
+  const genderLabel = gender === 'female' ? 'မိန်းမ' : 'ယောကျ်ား';
+  const [y, mo, d] = birth.isoDate.split('-');
+  const [h24s, min, sec] = birth.isoDateTime.slice(11, 19).split(':');
+  const h24 = Number(h24s);
+  const bPeriod = h24 >= 12 ? 'PM' : 'AM';
+  const bH12 = String(h24 % 12 || 12).padStart(2, '0');
+  const birthDateStr = mm(`${d}/${mo}/${y}`);
+  const birthTimeStr = `${mm(`${bH12}:${min}:${sec}`)} ${bPeriod}`;
+  const townStr = town[4] ? `${town[0]} (${town[4]})` : (town[0] || '—');
+
+  const trP = mstParts(transitInstant);
+  const tH12 = String(trP.hour24 % 12 || 12).padStart(2, '0');
+  const tPeriod = trP.hour24 >= 12 ? 'PM' : 'AM';
+  const transitStr = `${mm(`${String(trP.day).padStart(2, '0')}/${String(trP.month).padStart(2, '0')}/${trP.year}`)} · ${mm(`${tH12}:${String(trP.minute).padStart(2, '0')}`)} ${tPeriod}`;
+
+  const topRow = document.createElement('div');
+  topRow.className = 'all-person-top';
+  const nameEl = document.createElement('h2');
+  nameEl.className = 'all-person-name';
+  nameEl.textContent = personName || 'ဇာတာရှင် အချက်အလက်';
+  const genderEl = document.createElement('span');
+  genderEl.className = 'all-person-gender';
+  genderEl.textContent = genderLabel;
+  topRow.append(nameEl, genderEl);
+
+  const metaWrap = document.createElement('div');
+  metaWrap.className = 'all-person-meta';
+  const metaItems = [
+    ['မွေးသက္ကရာဇ်', birthDateStr],
+    ['မွေးချိန်', birthTimeStr],
+    ['မွေးဖွားရာမြို့', townStr],
+    ['ကောဇာ', transitStr],
+  ];
+  for (const [k, v] of metaItems) {
+    const item = document.createElement('span');
+    item.className = 'all-person-meta-item';
+    const lbl = document.createElement('span');
+    lbl.className = 'all-person-meta-label';
+    lbl.textContent = `${k} —`;
+    const val = document.createElement('span');
+    val.className = 'all-person-meta-val';
+    val.textContent = v;
+    item.append(lbl, val);
+    metaWrap.append(item);
+  }
+  headerEl.append(topRow, metaWrap);
+}
+
 function renderAllChakras(birth, transitInstant, town, gender, preserveTabIndex = 0) {
   tablistEl.replaceChildren();
   resultsEl.replaceChildren();
   tabEntries = [];
+  renderPersonHeader(birth, transitInstant, town, gender);
 
   const [townMm, , lat, lon] = town;
   const birthInstant = birth.instant;
@@ -1029,8 +1095,8 @@ function renderAllChakras(birth, transitInstant, town, gender, preserveTabIndex 
     ])
   );
 
-  // 20. Kalanala & Rahu Kalanala (ကာလာနလ နှင့် ရာဟုကာလာနလ)
-  const kalaCard = nextTab('kalanala', 'ကာလာနလ နှင့် ရာဟု', 'ကာလာနလ နှင့် ရာဟုကာလာနလစက်', '../kalanala/index.html');
+  // 20. Kalanala Chakra (ကာလာနလစက်)
+  const kalaCard = nextTab('kalanala', 'ကာလာနလစက်', 'ကာလာနလစက် (ဂူဍ · စတုဒ္ဒဿ · ဘူမိ)', '../kalanala/index.html');
   const kalaItems = [];
   let gudaRotated = null;
   let gudaAnchor = null;
@@ -1055,14 +1121,6 @@ function renderAllChakras(birth, transitInstant, town, gender, preserveTabIndex 
       `စမှတ် — ${star28(bhumi.anchor)}\nမူလဇနမ အရပ် — ${bhumiDirections[dirIdx] ?? '—'}\nကောဇာစန်း အရပ် — ${bhumiDirections[moonDirIdx] ?? '—'}`,
     ]);
   } catch { /* skip */ }
-  try {
-    const rahuNatal28 = ekaggalaPos(natalSnap.byId.rahu).index;
-    const rahuPlace = rahuPlacement(rahuNatal28, natalMoon28.index);
-    const dwiLabel = rahuSections.dwi.find(s => s.key === rahuPlace.dwi)?.name || rahuPlace.dwi;
-    const shadLabel = rahuSections.shad.find(s => s.key === rahuPlace.shad)?.name || rahuPlace.shad;
-    const dasaLabel = rahuSections.dasa.find(s => s.key === rahuPlace.dasa)?.name || rahuPlace.dasa;
-    kalaItems.push(['ရာဟုကာလာနလစက် (မူလရာဟု → မူလဇနမ)', `မူလရာဟု — ${star28(rahuNatal28)}\nဒွိ — ${dwiLabel} · ဆ — ${shadLabel} · ဒသ — ${dasaLabel}`]);
-  } catch { /* skip */ }
   if (kalaItems.length) addKvGrid(kalaCard, kalaItems);
   if (gudaRotated) {
     addSubhead(kalaCard, `ဂူဍကာလာနလစက် (စမှတ် — ${star28(gudaAnchor)}) ဌာနအားလုံး ဇယား`);
@@ -1078,6 +1136,235 @@ function renderAllChakras(birth, transitInstant, town, gender, preserveTabIndex 
       })
     );
   }
+
+  // 21. Rahu Kalanala Chakra (ရာဟုကာလာနလစက်)
+  const rahuCard = nextTab('rahu-kalanala', 'ရာဟုကာလာနလ', 'ရာဟုကာလာနလစက် (ဒွိဒင်္ဂ · ဆဋ္ဌင်္ဂ · ဒဿင်္ဂ)', '../rahu-kalanala/index.html');
+  const rahuLabelOf = key => (rahuSections[key]?.[0] ?? '—');
+  const rahuIsLiving = g => g === 'jiva' || g === 'guru';
+  const birthMoon28NoAbhijit = natalMoon27.index + Number(natalMoon27.index >= 21);
+  const rahuBirthMap = rahuBirthStarPositions(birthMoon28NoAbhijit);
+  const nRahu28 = ekaggalaPos(natalSnap.byId.rahu).index;
+  const tRahu28 = ekaggalaPos(transitSnap.byId.rahu).index;
+  const nGuru28 = rahuMod(nRahu28 + 14);
+  const tGuru28 = rahuMod(tRahu28 + 14);
+  const nSun28Rk = ekaggalaPos(natalSnap.byId.sun).index;
+  const tSun28Rk = ekaggalaPos(transitSnap.byId.sun).index;
+  const nMoon28Rk = ekaggalaPos(natalSnap.byId.moon).index;
+  const tMoon28Rk = ekaggalaPos(transitSnap.byId.moon).index;
+  const tSat28Rk = ekaggalaPos(transitSnap.byId.saturn).index;
+
+  const rkNatalBirth = rahuPlacement(nRahu28, birthMoon28NoAbhijit);
+  const rkTransBirth = rahuPlacement(tRahu28, birthMoon28NoAbhijit);
+  const rkTransSun = rahuPlacement(tRahu28, tSun28Rk);
+  const rkTransMoon = rahuPlacement(tRahu28, tMoon28Rk);
+  const rkSunLiv = rahuIsLiving(rkTransSun.dwi);
+  const rkMoonLiv = rahuIsLiving(rkTransMoon.dwi);
+  const rkTimingIdx = rkSunLiv ? (rkMoonLiv ? 3 : 0) : (rkMoonLiv ? 1 : 2);
+  const rkContestIdx = rkTransSun.dwi === 'mu' && rkTransMoon.dwi === 'guru' ? 2
+    : rkTransSun.dwi === 'guru' && rkTransMoon.dwi === 'mu' ? 3
+    : [1, 0, 5, 4][rkTimingIdx];
+  const rkShadContestText = rahuShadExcerpts.contest[rkTransSun.shad]?.[rkTransMoon.shad] ?? '—';
+  const rkBhumiAdvice = {
+    mu: 'တနင်္လာကို မျက်နှာမမူဘဲ ကျောဘက်ထားပါ။',
+    guru: 'တနင်္လာကို မျက်နှာမူပါ။',
+    head: 'တနင်္လာကို ဘယ်ဘက်ထားပါ သို့မဟုတ် မျက်နှာမူပါ။',
+    tail: 'တနင်္လာကို ဘယ်ဘက်ထားပါ သို့မဟုတ် မျက်နှာမူပါ။',
+    chest: 'တနင်္လာကို ညာဘက် သို့မဟုတ် ကျောဘက်ထားပါ။',
+    belly: 'တနင်္လာကို ညာဘက် သို့မဟုတ် ကျောဘက်ထားပါ။',
+  }[rkTransMoon.shad] ?? '—';
+  const rkNatalLivingNum = Number(rahuIsLiving(rkNatalBirth.dwi));
+  const rkTransLivingNum = Number(rahuIsLiving(rkTransBirth.dwi));
+  const rkSatLivingNum = Number(rahuIsLiving(rahuPlacement(tRahu28, tSat28Rk).dwi));
+
+  addKvGrid(rahuCard, [
+    [
+      'မူလ ရာဟု · မုခ / ဂူဍ → မူလဇနမ',
+      `ရာဟု (မုခ) — ${star28(nRahu28)} · ကိတ် (ဂူဍ) — ${star28(nGuru28)}\nမူလဇနမ (${star28(birthMoon28NoAbhijit)}) — ဒွိ: ${rahuLabelOf(rkNatalBirth.dwi)} · ဆ: ${rahuLabelOf(rkNatalBirth.shad)} · ဒသ: ${rahuLabelOf(rkNatalBirth.dasa)}\nဘူမိအရပ် — ${rahuDirections[birthMoon28NoAbhijit] ?? '—'}`,
+      rahuIsLiving(rkNatalBirth.dwi) ? 'good' : 'alert',
+    ],
+    [
+      'ကောဇာ ရာဟု · မုခ / ဂူဍ → မူလဇနမ',
+      `ရာဟု (မုခ) — ${star28(tRahu28)} · ကိတ် (ဂူဍ) — ${star28(tGuru28)}\nမူလဇနမ (${star28(birthMoon28NoAbhijit)}) — ဒွိ: ${rahuLabelOf(rkTransBirth.dwi)} · ဆ: ${rahuLabelOf(rkTransBirth.shad)} · ဒသ: ${rahuLabelOf(rkTransBirth.dasa)}\nကောဇာစန်း (${star28(tMoon28Rk)}) — ဒွိ: ${rahuLabelOf(rkTransMoon.dwi)} · ဆ: ${rahuLabelOf(rkTransMoon.shad)} · ဒသ: ${rahuLabelOf(rkTransMoon.dasa)}`,
+      rahuIsLiving(rkTransBirth.dwi) ? 'good' : 'alert',
+    ],
+    [
+      'ဒွိဒင်္ဂ အခါရွေး နှင့် နဂို/ယာယီ (ကောဇာ)',
+      `အခါရွေး — ${rahuDwiExcerpts.timing[rkTimingIdx]}\nနဂို/ယာယီ — ${rahuDwiExcerpts.contest[rkContestIdx]}`,
+      rkTimingIdx === 1 || rkTimingIdx === 3 ? 'good' : 'alert',
+    ],
+    [
+      'ဆဋ္ဌင်္ဂ နဂို/ယာယီ နှင့် ဘူမိစက် (ကောဇာ)',
+      `နဂို (${star28(tSun28Rk)} · ${rahuLabelOf(rkTransSun.shad)}) / ယာယီ (${star28(tMoon28Rk)} · ${rahuLabelOf(rkTransMoon.shad)})\n${rkShadContestText}\nဘူမိစက် (${rahuDirections[tMoon28Rk] ?? '—'}) — ${rkBhumiAdvice}`,
+    ],
+    [
+      'ဒွိဒင်္ဂ မူလဇနမ အဟော နှင့် ယတြာ',
+      `${rahuDwiExcerpts.natal[rkNatalLivingNum]}\nယတြာ — ${rahuDwiExcerpts.remedies[rkNatalLivingNum].join(' ')}`,
+    ],
+    [
+      'ကောဇာ ယတြာ နှင့် စနေဆီရွေး',
+      `ကောဇာဇနမ (${rahuLabelOf(rkTransBirth.dwi)}) ယတြာ — ${rahuDwiExcerpts.remedies[rkTransLivingNum].join(' ')}\nစနေ (${star28(tSat28Rk)}) ဆီရွေး — ${rahuDwiExcerpts.saturn[rkSatLivingNum].join(' ')}`,
+    ],
+  ]);
+  addSubhead(rahuCard, 'ဇနမနှင့် ဆက်စပ်နက္ခတ် (၁၀) ပါး — မူလ နှင့် ကောဇာ ရာဟုကာလာနလ အဟောဇယား');
+  addTable(
+    rahuCard,
+    ['အမျိုးအစား (နက္ခတ်)', 'မူလရာဟု (ဒွိ · ဆ · ဒသ)', 'ကောဇာရာဟု (ဒွိ · ဆ · ဒသ)', 'ကောဇာ ဆဋ္ဌင်္ဂ / ဒဿင်္ဂ အဟော'],
+    rahuBirthStarRoles.map(([roleId, roleTitle]) => {
+      const st = rahuBirthMap[roleId];
+      const np = rahuPlacement(nRahu28, st);
+      const tp = rahuPlacement(tRahu28, st);
+      const shadRule = rahuShadExcerpts.rules[tp.shad]?.[roleId] ?? '';
+      const dasaRule = rahuDasaExcerpts.rules[roleId]?.[tp.dasa] ?? '';
+      const reading = [shadRule ? `[ဆဋ္ဌင်္ဂ] ${shadRule}` : '', dasaRule ? `[ဒဿင်္ဂ] ${dasaRule}` : ''].filter(Boolean).join('\n') || (rahuSections[tp.dasa]?.[1] ?? '—');
+      return {
+        hit: roleId === 'birth' || tp.dwi === 'mu' || tp.dwi === 'guru',
+        cells: [
+          `${roleTitle}\n${star28(st)}`,
+          `${rahuLabelOf(np.dwi)} · ${rahuLabelOf(np.shad)} · ${rahuLabelOf(np.dasa)}`,
+          `${rahuLabelOf(tp.dwi)} · ${rahuLabelOf(tp.shad)} · ${rahuLabelOf(tp.dasa)}`,
+          reading,
+        ],
+      };
+    })
+  );
+  addSubhead(rahuCard, 'ဂြိုဟ် (၉) လုံး ရာဟုကာလာနလ ဌာန နှင့် ဝေဓအထွင်း (လက်ယာ · သမသတ် · လက်ဝဲ)');
+  addTable(
+    rahuCard,
+    ['ဂြိုဟ်', 'မူလ (စီး · ဒွိ/ဆ/ဒသ)', 'ကောဇာ (စီး · ဒွိ/ဆ/ဒသ)', `ကောဇာ ဝေဓ (${rahuVedhaNames.join(' · ')})`],
+    natalSnap.planets.map(p => {
+      const ns = p.id === 'ketu' ? nGuru28 : ekaggalaPos(p).index;
+      const ts = p.id === 'ketu' ? tGuru28 : ekaggalaPos(transitSnap.byId[p.id]).index;
+      const np = rahuPlacement(nRahu28, ns);
+      const tp = rahuPlacement(tRahu28, ts);
+      const vedhas = rahuDwiVedha(tRahu28, ts).map((vStar, i) => `${rahuVedhaNames[i]}: ${names28[vStar]}`).join(' · ');
+      return {
+        hit: ts === birthMoon28NoAbhijit || rahuDwiVedha(tRahu28, ts).includes(birthMoon28NoAbhijit),
+        cells: [
+          p.name,
+          `${star28(ns)}\n${rahuLabelOf(np.dwi)} · ${rahuLabelOf(np.shad)} · ${rahuLabelOf(np.dasa)}`,
+          `${star28(ts)}\n${rahuLabelOf(tp.dwi)} · ${rahuLabelOf(tp.shad)} · ${rahuLabelOf(tp.dasa)}`,
+          vedhas,
+        ],
+      };
+    })
+  );
+
+  // 22. Ravana Samhita (ရာဝဏသံဟိတာကျမ်း · စက် ၉ မျိုး)
+  const ravanaCard = nextTab('ravana-samhita', 'ရာဝဏသံဟိတာ', 'ရာဝဏသံဟိတာကျမ်း (ဂြိုဟ် ၉ ပါး စက် ၉ မျိုး)', '../ravana-samhita/index.html');
+  const ravanaWheels = [
+    { id: 'sun', name: 'တနင်္ဂနွေ', top: 6, alias: '' },
+    { id: 'moon', name: 'တနင်္လာ', top: 18, alias: 'သူလစက်' },
+    { id: 'mars', name: 'အင်္ဂါ', top: 9, alias: 'ပရိဃစက်' },
+    { id: 'mercury', name: 'ဗုဒ္ဓဟူး', top: 8, alias: '' },
+    { id: 'jupiter', name: 'ကြာသပတေး', top: 0, reversed: true, alias: 'ဝိသကုမ္ဘစက်' },
+    { id: 'venus', name: 'သောကြာ', top: 18, alias: 'ဂန္ဓစက်' },
+    { id: 'saturn', name: 'စနေ', top: 16, alias: 'အတိဂန္ဓစက်' },
+    { id: 'rahu', name: 'ရာဟု', top: 7, alias: 'ဝဇိရစက်' },
+    { id: 'ketu', name: 'ကိတ်', top: 13, alias: '' },
+  ];
+  const ravanaStarAt = (w, off) => (w.top + (w.reversed ? -off : off) + 28) % 28;
+  const ravanaOffOf = (w, s) => ((w.reversed ? w.top - s : s - w.top) % 28 + 28) % 28;
+  const ravanaOppOf = (w, s) => {
+    const off = ravanaOffOf(w, s);
+    return ravanaStarAt(w, off === 0 ? 14 : off === 14 ? 0 : 28 - off);
+  };
+  const ravanaNatalStars = Object.fromEntries(natalSnap.planets.map(p => [p.id, ekaggalaPos(p).index]));
+  const ravanaTransitStars = Object.fromEntries(transitSnap.planets.map(p => [p.id, ekaggalaPos(p).index]));
+  const ravanaPlanetsAt = (map, s) => ravanaWheels.filter(w => map[w.id] === s).map(w => w.name);
+  const ravanaRoleByStar = new Map();
+  for (const [roleId, roleTitle] of rahuBirthStarRoles) {
+    const st = rahuBirthMap[roleId];
+    if (st !== undefined) ravanaRoleByStar.set(st, roleTitle.replace(/နက္ခတ်$/, ''));
+  }
+  const transitJanmaPierces = ravanaWheels
+    .filter(w => ravanaOppOf(w, ravanaTransitStars[w.id]) === birthMoon28NoAbhijit)
+    .map(w => `${w.name}စက် (${star28(ravanaTransitStars[w.id])} → မူလဇနမ)`);
+  const natalJanmaPierces = ravanaWheels
+    .filter(w => ravanaOppOf(w, ravanaNatalStars[w.id]) === birthMoon28NoAbhijit)
+    .map(w => `${w.name}စက် (${star28(ravanaNatalStars[w.id])} → မူလဇနမ)`);
+
+  addKvGrid(ravanaCard, [
+    ['မူလဇနမ / ကောဇာစန်း', `မူလဇနမ — ${star28(birthMoon28NoAbhijit)}\nကောဇာစန်း — ${star28(tMoon28Rk)}`],
+    [
+      'ကောဇာ စက် (၉) မျိုး → မူလဇနမ အထွင်း',
+      transitJanmaPierces.length ? `⚠ ${transitJanmaPierces.join('\n⚠ ')}` : '✓ ကောဇာဂြိုဟ်များ မူလဇနမကို သမသတ်မထွင်းပါ',
+      transitJanmaPierces.length ? 'alert' : 'good',
+    ],
+    [
+      'မူလ စက် (၉) မျိုး → မူလဇနမ အထွင်း',
+      natalJanmaPierces.length ? `⚠ ${natalJanmaPierces.join('\n⚠ ')}` : '✓ မူလဂြိုဟ်များ မူလဇနမကို သမသတ်မထွင်းပါ',
+      natalJanmaPierces.length ? 'alert' : 'good',
+    ],
+  ]);
+  addSubhead(ravanaCard, 'ကောဇာ ဂြိုဟ် (၉) ပါး စက်အလိုက် သမသတ် အထွင်းဇယား');
+  addTable(
+    ravanaCard,
+    ['စက်အမည်', 'ကောဇာ စီးနက္ခတ်', 'သမသတ် အထွင်းနက္ခတ်', 'မူလ ထွင်းဂြိုဟ်', 'ကောဇာ ထွင်းဂြိုဟ်', 'ဇနမဆယ်ပါး'],
+    ravanaWheels.map(w => {
+      const st = ravanaTransitStars[w.id];
+      const opp = ravanaOppOf(w, st);
+      const nP = ravanaPlanetsAt(ravanaNatalStars, opp);
+      const tP = ravanaPlanetsAt(ravanaTransitStars, opp);
+      const rHere = ravanaRoleByStar.get(st);
+      const rOpp = ravanaRoleByStar.get(opp);
+      const roleNotes = [rHere ? `စီး: ${rHere}` : '', rOpp ? `ထွင်း: ${rOpp}` : ''].filter(Boolean).join(' · ') || '—';
+      return {
+        hit: opp === birthMoon28NoAbhijit || Boolean(rOpp),
+        cells: [
+          w.alias ? `${w.name}စက် (${w.alias})` : `${w.name}စက်`,
+          star28(st),
+          star28(opp),
+          nP.join('၊ ') || '—',
+          tP.join('၊ ') || '—',
+          roleNotes,
+        ],
+      };
+    })
+  );
+  addSubhead(ravanaCard, 'မူလ ဂြိုဟ် (၉) ပါး စက်အလိုက် သမသတ် အထွင်းဇယား');
+  addTable(
+    ravanaCard,
+    ['စက်အမည်', 'မူလ စီးနက္ခတ်', 'သမသတ် အထွင်းနက္ခတ်', 'မူလ ထွင်းဂြိုဟ်', 'ကောဇာ ထွင်းဂြိုဟ်', 'ဇနမဆယ်ပါး'],
+    ravanaWheels.map(w => {
+      const st = ravanaNatalStars[w.id];
+      const opp = ravanaOppOf(w, st);
+      const nP = ravanaPlanetsAt(ravanaNatalStars, opp);
+      const tP = ravanaPlanetsAt(ravanaTransitStars, opp);
+      const rHere = ravanaRoleByStar.get(st);
+      const rOpp = ravanaRoleByStar.get(opp);
+      const roleNotes = [rHere ? `စီး: ${rHere}` : '', rOpp ? `ထွင်း: ${rOpp}` : ''].filter(Boolean).join(' · ') || '—';
+      return {
+        hit: opp === birthMoon28NoAbhijit || Boolean(rOpp),
+        cells: [
+          w.alias ? `${w.name}စက် (${w.alias})` : `${w.name}စက်`,
+          star28(st),
+          star28(opp),
+          nP.join('၊ ') || '—',
+          tP.join('၊ ') || '—',
+          roleNotes,
+        ],
+      };
+    })
+  );
+  addSubhead(ravanaCard, 'ဇနမဆယ်ပါးနက္ခတ် နှင့် စက် (၉) မျိုး အထွင်းစစ်ဆေးချက်');
+  addTable(
+    ravanaCard,
+    ['စဉ် · အမျိုးအစား', 'နက္ခတ်', 'မူလ ထွင်းသောစက်များ', 'ကောဇာ ထွင်းသောစက်များ'],
+    rahuBirthStarRoles.map(([roleId, roleTitle], idx) => {
+      const st = rahuBirthMap[roleId];
+      const nHits = ravanaWheels.filter(w => ravanaOppOf(w, ravanaNatalStars[w.id]) === st).map(w => w.name);
+      const tHits = ravanaWheels.filter(w => ravanaOppOf(w, ravanaTransitStars[w.id]) === st).map(w => w.name);
+      return {
+        hit: roleId === 'birth' || tHits.length > 0,
+        cells: [
+          `${mm(idx + 1)}။ ${roleTitle}`,
+          star28(st),
+          nHits.join('၊ ') || '—',
+          tHits.join('၊ ') || '—',
+        ],
+      };
+    })
+  );
 
   // 21. Tithi-Set (တိထိစက်)
   const tithiCard = nextTab('tithi', 'တိထိစက်', 'တိထိစက် (မူလ နှင့် ကောဇာ)', '../tithi-set/index.html');

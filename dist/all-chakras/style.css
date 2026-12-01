@@ -64,7 +64,71 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin: 0.85rem 0 1rem;
+  margin: 0.85rem 0 0.85rem;
+}
+
+/* Person / Chart Data Header Banner */
+.all-person-header {
+  margin-bottom: 0.9rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+  border: 1px solid rgba(173, 211, 236, 0.9);
+  box-shadow: 0 4px 14px rgba(18, 56, 84, 0.06);
+}
+
+.all-person-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.all-person-name {
+  margin: 0;
+  font-size: clamp(1.02rem, 2.8vw, 1.18rem);
+  font-weight: 800;
+  color: #0f3a59;
+}
+
+.all-person-gender {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(21, 84, 123, 0.11);
+  color: #15547b;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.all-person-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  margin: 0;
+  padding: 0;
+}
+
+.all-person-meta-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.32rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #1b3d57;
+}
+
+.all-person-meta-label {
+  font-weight: 700;
+  color: #4d6f8a;
+}
+
+.all-person-meta-val {
+  font-weight: 700;
+  color: #102e47;
 }
 
 /* 2026 Glassmorphic Floating Tab Dock */
