@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.yemunaung2244.minastro",
+      "sha256_cert_fingerprints": [
+        "0D:24:77:B6:A0:3F:25:62:61:12:69:29:15:EE:6D:12:38:0C:3B:02:FB:8B:EF:3D:B1:57:68:0C:8E:EE:95:5E"
+      ]
+    }
+  }
+]

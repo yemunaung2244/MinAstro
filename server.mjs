@@ -31,6 +31,7 @@ const assets = new Map([
   ['/assets/nakshatra-180.png', ['assets/nakshatra-180.png', 'image/png']],
   ['/assets/nakshatra-192.png', ['assets/nakshatra-192.png', 'image/png']],
   ['/assets/nakshatra-512.png', ['assets/nakshatra-512.png', 'image/png']],
+  ['/assets/nakshatra-maskable-192.png', ['assets/nakshatra-maskable-192.png', 'image/png']],  ['/assets/nakshatra-maskable-512.png', ['assets/nakshatra-maskable-512.png', 'image/png']],
 ]);
 
 const kalanalaTypes = new Map([
