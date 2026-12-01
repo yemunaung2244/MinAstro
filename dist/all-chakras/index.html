@@ -9,11 +9,12 @@
   <title>စက်အားလုံး စုပေါင်းတွက်စက် · MinAstro</title>
   <link rel="stylesheet" href="../style.css?v=20261201-all">
   <link rel="stylesheet" href="../star-information.css?v=20261201">
-  <link rel="stylesheet" href="style.css?v=20261201-v8">
+  <link rel="stylesheet" href="style.css?v=20261202-v9">
 </head>
 <body>
   <header class="top"><div class="shell nav">
     <a class="brand" href="../index.html#home"><img class="brand-logo" src="../assets/nakshatra-192.png" width="36" height="36" alt="">Nakshatra <span class="brand-myanmar">(နက္ခတ်)</span></a>
+    <button id="all-saved-btn" type="button" class="save-chart-link">Saved</button>
   </div></header>
 
   <main class="shell">
@@ -89,7 +90,7 @@
 
         <div class="tabs-dock-2026">
           <div class="tabs-dock-meta">
-            <span id="all-tab-counter" class="tabs-counter-pill">၁ / ၃၇</span>
+            <span id="all-tab-counter" class="tabs-counter-pill">၁ / ၃၆</span>
             <div class="tabs-step-group" aria-label="စက်ပြောင်းရန်">
               <button id="all-tab-prev" type="button" class="tabs-step-btn" aria-label="အရှေ့စက်">‹</button>
               <button id="all-tab-next" type="button" class="tabs-step-btn" aria-label="နောက်စက်">›</button>
@@ -103,6 +104,18 @@
     </section>
   </main>
 
-  <script type="module" src="app.mjs?v=20261201-v8"></script>
+  <dialog id="all-saved-dialog" class="all-saved-dialog" aria-labelledby="all-saved-title">
+    <div class="all-saved-dialog-head">
+      <h2 id="all-saved-title">သိမ်းထားသော စုပေါင်းဇာတာများ</h2>
+      <form method="dialog"><button type="submit" class="akha-edit">ပိတ်ရန်</button></form>
+    </div>
+    <label class="saved-search-label">ရှာဖွေရန်
+      <input id="all-saved-search" type="search" placeholder="အမည်၊ ရက်စွဲ သို့မဟုတ် မြို့ ရှာပါ">
+    </label>
+    <p id="all-saved-status" class="hint" role="status"></p>
+    <div id="all-saved-list" class="saved-card-grid"></div>
+  </dialog>
+
+  <script type="module" src="app.mjs?v=20261202-v9"></script>
 </body>
 </html>

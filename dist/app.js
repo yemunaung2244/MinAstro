@@ -12,6 +12,8 @@ import { lattaPlanetDefs, sunLattaOccupantReadings, computeLattaSnapshot, evalua
 import { evaluateDashaYogaAt } from './dasha-yoga.js';
 import { evaluateNatalJamitra, evaluateTransitJamitra, rashiNames } from './jamitra.js';
 import { meinmamyatGridOrder, meinmamyatPairs, evaluateMeinmamyatAt, findMeinmamyatPair, pairsForStar } from './meinmamyat.js';
+import { computeSnapshot as computeJanma6Snapshot } from './nakshatra-angaphala/ephemeris.js';
+import { evaluateJanma6Upagraha, JANMA6_INTRO, JANMA6_ROLES, UPAGRAHA_LIST, JANMA6_UPA_READINGS } from './nakshatra-angaphala/janma6-upagraha-data.js';
 
 const byId = (id) => document.getElementById(id);
 const effectText = (name, effect) => {
@@ -94,6 +96,7 @@ function tag(element, type) {
 }
 
 const savedChartTypes = {
+  allchakras: ['စက်အားလုံး စုပေါင်းတွက်စက်', 'all-form'],
   calculator: ['နာဒီကာ', 'inputs'],
   suriya: ['သူရိယစက်', 'janma-form'],
   guru: ['ဂုရုစက်', 'janma-form'],
@@ -156,6 +159,13 @@ function deleteSavedChart(record) {
 }
 
 function openSavedChart(record) {
+  if (record.type === 'allchakras') {
+    try {
+      sessionStorage.setItem('all-chakras-open-record-v1', JSON.stringify(record));
+    } catch { /* ignore */ }
+    window.location.href = 'all-chakras/index.html';
+    return;
+  }
   const [, formId] = savedChartTypes[record.type];
   restoringChart = true;
   try {
@@ -214,8 +224,9 @@ function myanmarDateTimeValue(instant) {
 function extractSavedDetails(record) {
   const [label, formId] = savedChartTypes[record.type] ?? [record.type, ''];
   const fields = Object.fromEntries(record.fields ?? []);
-  const name = (fields[formId + '-name'] ?? '').trim();
-  const birthPrefix = record.type === 'suriya' || record.type === 'guru' ? 'janma'
+  const name = (fields[formId + '-name'] ?? fields['all-name'] ?? '').trim();
+  const birthPrefix = record.type === 'allchakras' ? 'all'
+    : record.type === 'suriya' || record.type === 'guru' ? 'janma'
     : record.type === 'tripataki' ? 'tri'
     : record.type === 'latta' ? 'latta'
     : record.type === 'dashayoga' ? 'dasha'
@@ -244,17 +255,21 @@ function extractSavedDetails(record) {
   const eventTime = fields.time || '';
 
   const cityVal = fields.location ?? fields['panchang-city'] ?? fields['akha-city'] ?? fields[birthPrefix + '-city'];
-  const cityText = cityVal === 'custom'
-    ? `${fields.latitude}°, ${fields.longitude}°`
-    : (cityVal !== undefined && cityVal !== '' && towns[Number(cityVal)]
-      ? `${towns[Number(cityVal)][0]} (${towns[Number(cityVal)][2]})` : '');
+  const cityText = record.type === 'allchakras'
+    ? (record.extra?.townName ? (record.extra.townRegion ? `${record.extra.townName} (${record.extra.townRegion})` : record.extra.townName) : '')
+    : cityVal === 'custom'
+      ? `${fields.latitude}°, ${fields.longitude}°`
+      : (cityVal !== undefined && cityVal !== '' && towns[Number(cityVal)]
+        ? `${towns[Number(cityVal)][0]} (${towns[Number(cityVal)][2]})` : '');
   const birthCityVal = record.type === 'akha' ? fields['akha-birth-city'] : undefined;
   const birthCityText = birthCityVal !== undefined && birthCityVal !== '' && towns[Number(birthCityVal)]
     ? towns[Number(birthCityVal)][0] : '';
 
-  const transitPartsDate = record.type === 'jamitra' ? joinPartsDate('jamitra-nt')
+  const transitPartsDate = record.type === 'allchakras' ? joinPartsDate('all-tr')
+    : record.type === 'jamitra' ? joinPartsDate('jamitra-nt')
     : record.type === 'meinmamyat' ? joinPartsDate('mm-nt') : '';
-  const transitPartsTime = record.type === 'jamitra' ? joinPartsTime('jamitra-nt')
+  const transitPartsTime = record.type === 'allchakras' ? joinPartsTime('all-tr')
+    : record.type === 'jamitra' ? joinPartsTime('jamitra-nt')
     : record.type === 'meinmamyat' ? joinPartsTime('mm-nt') : '';
   const transitText = record.extra?.transit
     ? myanmarDateTimeValue(new Date(record.extra.transit)).replace('T', ' ')
@@ -1418,6 +1433,97 @@ function showUpaTab(tab) {
 for (const button of document.querySelectorAll('[data-upa-tab]')) {
   button.addEventListener('click', () => showUpaTab(button.dataset.upaTab));
 }
+function appendJanma6UpaSection(output, mode, birth, transit) {
+  const janmaIdx27 = janmaAt(birth).index;
+  const transitSnap = computeJanma6Snapshot(transit);
+  const natalSnap = computeJanma6Snapshot(birth);
+  const tEval = evaluateJanma6Upagraha(janmaIdx27, transitSnap, transitSnap.planets);
+  const nEval = evaluateJanma6Upagraha(janmaIdx27, natalSnap, natalSnap.planets);
+  const is28 = mode === 'upagraha28';
+  const modeLabel = is28 ? '၂၈ လုံးမူ' : '၂၇ လုံးမူ';
+
+  const sectionTitle = document.createElement('h3');
+  sectionTitle.className = 'tri-section-title';
+  sectionTitle.textContent = `ဇနမ ခြောက်ပါး နှင့် ဥပဂြဟ အဟောများ (${modeLabel})`;
+  output.append(sectionTitle);
+
+  const intro = document.createElement('p');
+  intro.className = 'hint';
+  intro.textContent = JANMA6_INTRO;
+  output.append(intro);
+
+  const blocks = [
+    ['ကောဇာနေစီး → ဇနမ ခြောက်ပါး', is28 ? tEval.sun28Name : tEval.sun27Name, is28 ? tEval.hits28 : tEval.hits27, 'ကောဇာ စီးဂြိုဟ်'],
+    ['မူလနေစီး → ဇနမ ခြောက်ပါး', is28 ? nEval.sun28Name : nEval.sun27Name, is28 ? nEval.hits28 : nEval.hits27, 'မူလ စီးဂြိုဟ်'],
+  ];
+
+  for (const [blockTitle, sunName, hits, occLabel] of blocks) {
+    const card = document.createElement('article');
+    card.className = 'entry';
+    const h = document.createElement('h3');
+    h.textContent = `${blockTitle} (${modeLabel} · နေစီး - ${sunName}နက္ခတ်)`;
+    card.append(h);
+
+    const matched = hits.filter(it => it.readings.length > 0);
+    if (!matched.length) {
+      const ok = document.createElement('p');
+      ok.textContent = `ဤ${blockTitle} စစ်ဆေးမှုတွင် ဥပဂြဟသင့်ခြင်း မရှိပါ။`;
+      card.append(ok);
+    } else {
+      for (const item of matched) {
+        for (const r of item.readings) {
+          const matchH = document.createElement('h4');
+          matchH.className = 'upa-match';
+          matchH.textContent = `${item.name} (${item.name27}နက္ခတ် · ${mm(item.ordinal)} လုံးမြောက်) — ${r.upaName} သင့်နေသည် (${mm(item.countFromSun)} လုံးမြောက်)`;
+          card.append(matchH);
+          if (item.specialMoonHit) {
+            const sp = document.createElement('p');
+            sp.className = 'latta-combo-alert';
+            sp.textContent = '★ ဇနမနက္ခတ် ဥက္ကာလ သင့်နေချိန် ကောဇာစန်းစီးနေသည် — ထီပေါက်ခြင်း၊ ငွေရခြင်း ရှိမည်။';
+            card.append(sp);
+          }
+          const p = document.createElement('p');
+          p.textContent = r.text;
+          card.append(p);
+        }
+        if (item.occupants.length) {
+          const occ = document.createElement('p');
+          occ.className = 'hint';
+          occ.textContent = `${occLabel}များ — ` + item.occupants.map(o => `${o.symbol}${o.name}`).join('၊ ');
+          card.append(occ);
+        }
+      }
+    }
+
+    const scroll = document.createElement('div');
+    scroll.className = 'tri-table-scroll';
+    const table = document.createElement('table');
+    table.className = 'tri-readings-table latta-table';
+    const thead = table.createTHead().insertRow();
+    for (const col of ['ဇနမ ခြောက်ပါး', 'နက္ခတ်', `ဥပဂြဟ (${modeLabel})`, occLabel]) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = col;
+      thead.append(th);
+    }
+    const tbody = table.createTBody();
+    for (const item of hits) {
+      const tr = tbody.insertRow();
+      if (item.rule) tr.className = 'latta-row-hit';
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = `${item.name} (${mm(item.ordinal)})`;
+      tr.append(th);
+      tr.insertCell().textContent = item.name27 + 'နက္ခတ်';
+      tr.insertCell().textContent = item.rule ? `⚠ ${item.rule.label}` : `ကင်း (${mm(item.countFromSun)} လုံးမြောက်)`;
+      tr.insertCell().textContent = item.occupants.map(o => `${o.symbol}${o.name}`).join('၊ ') || '—';
+    }
+    scroll.append(table);
+    card.append(scroll);
+    output.append(card);
+  }
+}
+
 function renderAllUpaReadings() {
   const container = byId('upa-all-readings');
   container.replaceChildren();
@@ -1440,6 +1546,31 @@ function renderAllUpaReadings() {
     card.append(heading, position, text);
     container.append(card);
   });
+
+  const j6Heading = document.createElement('h3');
+  j6Heading.className = 'tri-section-title';
+  j6Heading.textContent = 'ဇနမ ခြောက်ပါး နှင့် ဥပဂြဟ အဟောအားလုံး (၄၈ ချက်)';
+  const j6Note = document.createElement('p');
+  j6Note.className = 'upa-reading-notes';
+  j6Note.textContent = JANMA6_INTRO;
+  container.append(j6Heading, j6Note);
+
+  for (const role of JANMA6_ROLES) {
+    const card = document.createElement('article');
+    card.className = 'entry upa-reading';
+    const rh = document.createElement('h3');
+    rh.textContent = `${role.name} (ဇနမမှ ${mm(role.ordinal)} လုံးမြောက်)`;
+    card.append(rh);
+    for (const upa of UPAGRAHA_LIST) {
+      const r = JANMA6_UPA_READINGS[role.id][upa.id];
+      const p = document.createElement('p');
+      const strong = document.createElement('strong');
+      strong.textContent = `${upa.name} — `;
+      p.append(strong, r.text);
+      card.append(p);
+    }
+    container.append(card);
+  }
 }
 let upaHasResult = false;
 let upaTransitInstant;
@@ -1575,6 +1706,7 @@ byId('upagraha-form').addEventListener('submit', event => {
       + upaNames()[transitMoon.index] + '၊ ပါဒ ' + mm(transitMoon.pada) + '။';
     output.append(overview);
     appendUpaChecks(output, upaMode, {birth, transit, birthSun, transitSun, star, transitMoon}, formatter);
+    appendJanma6UpaSection(output, upaMode, birth, transit);
     byId('upa-error').textContent = '';
     renderAllUpaReadings();
     showUpaTab('result');

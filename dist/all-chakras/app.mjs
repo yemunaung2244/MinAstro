@@ -502,8 +502,16 @@ function renderAllChakras(birth, transitInstant, town, gender, preserveTabIndex 
   addSubhead(guruCard, `ကောဇာ ကြာသပတေး (${star28(transitGuru28.index)}) မှ ဂုရုစက် ၂၈ လုံး ဇယား`);
   addTable(guruCard, ['ကိုယ်ခန္ဓာဌာန (လုံးမြောက်)', 'နက္ခတ်များ (★ = မူလဇနမ)', 'အဟော'], buildRegionTable(guruRegions, transitGuru28.index, names28, new Set([natalMoon28.index])));
 
-  // 3 & 4. Upagraha 27 & 28
-  function buildUpaSection(id, shortLabel, title, href, rules, names, nSun, tSun, nMoon, tMoon) {
+  // 3 & 4. Upagraha 27 & 28 (with merged Janma 6 Upagraha readings)
+  const tJ6 = evaluateJanma6Upagraha(natalMoon27.index, transitAngaSnap, transitAngaSnap.planets);
+  const nJ6 = evaluateJanma6Upagraha(natalMoon27.index, natalAngaSnap, natalAngaSnap.planets);
+  const fmtJ6Hits = items => {
+    const hits = items.filter(it => it.readings.length);
+    return hits.length
+      ? hits.map(it => it.readings.map(r => `⚠ ${it.name} (${it.name27}) · ${r.upaName} — ${r.text}` + (it.specialMoonHit ? '\n★ ဇနမနက္ခတ် ဥက္ကာလ သင့်နေချိန် ကောဇာစန်းစီးနေသည် — ထီပေါက်ခြင်း၊ ငွေရခြင်း ရှိမည်။' : '')).join('\n')).join('\n')
+      : '✓ ဥပဂြဟ ကင်းသည်';
+  };
+  function buildUpaSection(id, shortLabel, title, href, rules, names, nSun, tSun, nMoon, tMoon, tJ6Hits, nJ6Hits, modeLabel) {
     const card = nextTab(id, shortLabel, title, href);
     const len = names.length;
     const checks = [
@@ -538,9 +546,31 @@ function renderAllChakras(birth, transitInstant, town, gender, preserveTabIndex 
         };
       })
     );
+    addSubhead(card, `ဇနမ ခြောက်ပါး နှင့် ဥပဂြဟ အဟောများ (${modeLabel})`);
+    addKvGrid(card, [
+      [`ကောဇာနေ → ဇနမ ၆ ပါး (${modeLabel})`, fmtJ6Hits(tJ6Hits), tJ6Hits.some(x => x.readings.length) ? 'alert' : 'good'],
+      [`မူလနေ → ဇနမ ၆ ပါး (${modeLabel})`, fmtJ6Hits(nJ6Hits), nJ6Hits.some(x => x.readings.length) ? 'alert' : 'good'],
+    ]);
+    addTable(
+      card,
+      ['ဇနမ ခြောက်ပါး', 'နက္ခတ်', `ကောဇာနေ (${modeLabel})`, `မူလနေ (${modeLabel})`, 'ကောဇာ စီးဂြိုဟ်'],
+      tJ6Hits.map((tIt, idx) => {
+        const nIt = nJ6Hits[idx];
+        return {
+          hit: Boolean(tIt.rule || nIt.rule),
+          cells: [
+            `${tIt.name} (${mm(tIt.ordinal)})`,
+            tIt.name27,
+            tIt.rule ? `⚠ ${tIt.rule.label}` : `— (${mm(tIt.countFromSun)})`,
+            nIt.rule ? `⚠ ${nIt.rule.label}` : `— (${mm(nIt.countFromSun)})`,
+            tIt.occupants.map(o => `${o.symbol}${o.name}`).join('၊ ') || '—',
+          ],
+        };
+      })
+    );
   }
-  buildUpaSection('upa27', 'ဥပဂြဟ (၂၇)', 'ဥပဂြဟ (၂၇) လုံးမူ', '../index.html#upagraha', upa27Rules, yatraNames, natalSun27.index, transitSun27.index, natalMoon27.index, transitMoon27.index);
-  buildUpaSection('upa28', 'ဥပဂြဟ (၂၈)', 'ဥပဂြဟ (၂၈) လုံးမူ', '../index.html#upagraha28', upa28Rules, names28, natalSun28.index, transitSun28.index, natalMoon28.index, transitMoon28.index);
+  buildUpaSection('upa27', 'ဥပဂြဟ (၂၇)', 'ဥပဂြဟ (၂၇) လုံးမူ', '../index.html#upagraha', upa27Rules, yatraNames, natalSun27.index, transitSun27.index, natalMoon27.index, transitMoon27.index, tJ6.hits27, nJ6.hits27, '၂၇ လုံးမူ');
+  buildUpaSection('upa28', 'ဥပဂြဟ (၂၈)', 'ဥပဂြဟ (၂၈) လုံးမူ', '../index.html#upagraha28', upa28Rules, names28, natalSun28.index, transitSun28.index, natalMoon28.index, transitMoon28.index, tJ6.hits28, nJ6.hits28, '၂၈ လုံးမူ');
 
   // 5. Tripataki (တြိပတာကီစက်)
   const triCard = nextTab('tripataki', 'တြိပတာကီစက်', 'တြိပတာကီစက်', '../index.html#tripataki');
@@ -1463,48 +1493,173 @@ function renderAllChakras(birth, transitInstant, town, gender, preserveTabIndex 
     })
   );
 
-  // 37. Janma 6 & Upagraha (ဇနမ ခြောက်ပါးနှင့် ဥပဂြဟ)
-  const j6Card = nextTab('janma6upa', 'ဇနမ ၆ ပါး ဥပဂြဟ', 'ဇနမ ခြောက်ပါးနှင့် ဥပဂြဟ (၂၇ နှင့် ၂၈ လုံးမူ)', '../nakshatra-angaphala/index.html#janma6upa');
-  const tJ6 = evaluateJanma6Upagraha(natalMoon27.index, transitAngaSnap, transitAngaSnap.planets);
-  const nJ6 = evaluateJanma6Upagraha(natalMoon27.index, natalAngaSnap, natalAngaSnap.planets);
-  const fmtJ6Hits = items => {
-    const hits = items.filter(it => it.readings.length);
-    return hits.length
-      ? hits.map(it => it.readings.map(r => `⚠ ${it.name} (${it.name27}) · ${r.upaName} — ${r.text}`).join('\n')).join('\n')
-      : '✓ ဥပဂြဟ ကင်းသည်';
-  };
-  addKvGrid(j6Card, [
-    ['ကောဇာနေ → ဇနမ ၆ ပါး (၂၇ လုံးမူ)', fmtJ6Hits(tJ6.hits27), tJ6.hits27.some(x => x.readings.length) ? 'alert' : 'good'],
-    ['ကောဇာနေ → ဇနမ ၆ ပါး (၂၈ လုံးမူ)', fmtJ6Hits(tJ6.hits28), tJ6.hits28.some(x => x.readings.length) ? 'alert' : 'good'],
-    ['မူလနေ → ဇနမ ၆ ပါး (၂၇ လုံးမူ)', fmtJ6Hits(nJ6.hits27), nJ6.hits27.some(x => x.readings.length) ? 'alert' : 'good'],
-    ['မူလနေ → ဇနမ ၆ ပါး (၂၈ လုံးမူ)', fmtJ6Hits(nJ6.hits28), nJ6.hits28.some(x => x.readings.length) ? 'alert' : 'good'],
-  ]);
-  addSubhead(j6Card, 'ဇနမ ခြောက်ပါး နှင့် ကောဇာ ဥပဂြဟ (၂၇/၂၈ လုံးမူ) ဇယားအပြည့်အစုံ');
-  addTable(
-    j6Card,
-    ['ဇနမ ခြောက်ပါး', 'နက္ခတ်', '၂၇ လုံးမူ', '၂၈ လုံးမူ', 'ကောဇာ စီးဂြိုဟ်'],
-    tJ6.hits27.map((it27, idx) => {
-      const it28 = tJ6.hits28[idx];
-      return {
-        hit: Boolean(it27.rule || it28.rule),
-        cells: [
-          `${it27.name} (${mm(it27.ordinal)})`,
-          it27.name27,
-          it27.rule ? `⚠ ${it27.rule.label}` : `— (${mm(it27.countFromSun)})`,
-          it28.rule ? `⚠ ${it28.rule.label}` : `— (${mm(it28.countFromSun)})`,
-          it27.occupants.map(o => `${o.symbol}${o.name}`).join('၊ ') || '—',
-        ],
-      };
-    })
-  );
-
   activateTab(preserveTabIndex, false);
 }
 
+const SAVED_CHART_KEY = 'nakshatra-saved-calculations-v1';
+const OPEN_SESSION_KEY = 'all-chakras-open-record-v1';
+const SAVED_FIELD_IDS = [
+  'all-name', 'all-gender',
+  'all-day', 'all-month', 'all-year',
+  'all-hour', 'all-minute', 'all-second', 'all-period',
+  'all-city',
+  'all-tr-day', 'all-tr-month', 'all-tr-year',
+  'all-tr-hour', 'all-tr-minute', 'all-tr-second', 'all-tr-period',
+];
 let lastState = null;
+let restoringSaved = false;
 
-form.addEventListener('submit', event => {
-  event.preventDefault();
+function readSavedRecords() {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = JSON.parse(localStorage.getItem(SAVED_CHART_KEY) ?? '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+function savedSignature(record) {
+  return JSON.stringify({ type: record.type, fields: record.fields });
+}
+
+function autoSaveAllChakras(town) {
+  if (restoringSaved || typeof localStorage === 'undefined') return;
+  const fields = SAVED_FIELD_IDS.map(id => {
+    const el = byId(id);
+    const val = el ? (id === 'all-name' ? el.value.trim() : el.value) : '';
+    return [id, val];
+  });
+  const record = {
+    type: 'allchakras',
+    fields,
+    extra: { townName: town[0] || '', townRegion: town[4] || '' },
+    savedAt: new Date().toISOString(),
+  };
+  try {
+    const sig = savedSignature(record);
+    const remaining = readSavedRecords().filter(r => savedSignature(r) !== sig);
+    localStorage.setItem(SAVED_CHART_KEY, JSON.stringify([record, ...remaining]));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function deleteSavedRecord(record) {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const sig = savedSignature(record);
+    const remaining = readSavedRecords().filter(r => savedSignature(r) !== sig);
+    localStorage.setItem(SAVED_CHART_KEY, JSON.stringify(remaining));
+  } catch { /* ignore */ }
+  renderSavedDialog();
+}
+
+function openSavedRecord(record) {
+  restoringSaved = true;
+  try {
+    citySearch.value = '';
+    renderCities('');
+    for (const [id, val] of record.fields ?? []) {
+      const el = byId(id);
+      if (el) el.value = val ?? '';
+    }
+    const dialog = byId('all-saved-dialog');
+    if (dialog?.open) dialog.close();
+    runAllChakrasSubmit();
+  } finally {
+    restoringSaved = false;
+  }
+}
+
+function renderSavedDialog() {
+  const list = byId('all-saved-list');
+  const statusEl = byId('all-saved-status');
+  const searchInput = byId('all-saved-search');
+  if (!list || !statusEl) return;
+  list.replaceChildren();
+
+  const allRecords = readSavedRecords().filter(r => r && r.type === 'allchakras');
+  const query = (searchInput?.value ?? '').trim().toLowerCase();
+  const savedFmt = new Intl.DateTimeFormat('my-MM', {
+    timeZone: 'Asia/Yangon', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
+
+  const visible = allRecords.map(record => {
+    const f = Object.fromEntries(record.fields ?? []);
+    const name = (f['all-name'] ?? '').trim();
+    const genderLabel = f['all-gender'] === 'female' ? 'မိန်းမ' : 'ယောကျ်ား';
+    const bDate = f['all-day'] && f['all-month'] && f['all-year'] ? `${f['all-day']}/${f['all-month']}/${f['all-year']}` : '';
+    const bTime = f['all-hour'] ? `${f['all-hour']}:${f['all-minute'] || '00'}:${f['all-second'] || '00'} ${f['all-period'] || ''}`.trim() : '';
+    const tDate = f['all-tr-day'] && f['all-tr-month'] && f['all-tr-year'] ? `${f['all-tr-day']}/${f['all-tr-month']}/${f['all-tr-year']}` : '';
+    const tTime = f['all-tr-hour'] ? `${f['all-tr-hour']}:${f['all-tr-minute'] || '00'}:${f['all-tr-second'] || '00'} ${f['all-tr-period'] || ''}`.trim() : '';
+    const cityIdx = Number(f['all-city']);
+    const cityInfo = cities[cityIdx];
+    const cityText = record.extra?.townName
+      ? (record.extra.townRegion ? `${record.extra.townName} (${record.extra.townRegion})` : record.extra.townName)
+      : (cityInfo ? `${cityInfo[0]}${cityInfo[4] ? ` (${cityInfo[4]})` : ''}` : '');
+    const rows = [];
+    if (bDate) rows.push(['မွေးသက္ကရာဇ်', mm(bDate)]);
+    if (bTime) rows.push(['မွေးချိန်', mm(bTime)]);
+    if (cityText) rows.push(['မွေးဖွားရာမြို့', cityText]);
+    if (tDate) rows.push(['ကောဇာ', mm([tDate, tTime].filter(Boolean).join(' '))]);
+    if (record.savedAt) rows.push(['သိမ်းဆည်းချိန်', savedFmt.format(new Date(record.savedAt))]);
+    const searchBlob = [name, genderLabel, ...rows.map(([, v]) => v)].join(' ').toLowerCase();
+    return { record, name, genderLabel, rows, searchBlob };
+  }).filter(item => !query || item.searchBlob.includes(query));
+
+  statusEl.textContent = !allRecords.length
+    ? 'သိမ်းထားသော စုပေါင်းဇာတာ မရှိသေးပါ။ တွက်လိုက်တိုင်း အလိုအလျောက် သိမ်းပေးပါမည်။'
+    : !visible.length
+      ? 'ရှာဖွေမှုနှင့် ကိုက်ညီသော ဇာတာ မတွေ့ပါ။'
+      : `စုစုပေါင်း ${mm(visible.length)} ခု သိမ်းဆည်းထားပါသည်။`;
+
+  for (const item of visible) {
+    const card = document.createElement('article');
+    card.className = 'saved-card';
+    const header = document.createElement('div');
+    header.className = 'saved-card-header';
+    const title = document.createElement('h3');
+    title.className = item.name ? 'saved-card-name' : 'saved-card-name saved-card-unnamed';
+    title.textContent = item.name || 'အမည်မထည့်ထားပါ';
+    const badge = document.createElement('span');
+    badge.className = 'saved-card-badge';
+    badge.textContent = item.genderLabel;
+    header.append(title, badge);
+
+    const dl = document.createElement('dl');
+    dl.className = 'saved-card-meta';
+    for (const [k, v] of item.rows) {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      dt.textContent = k;
+      const dd = document.createElement('dd');
+      dd.textContent = v;
+      row.append(dt, dd);
+      dl.append(row);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'saved-card-actions';
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'saved-open-btn';
+    openBtn.textContent = 'ဖွင့်ကြည့်မည်';
+    openBtn.addEventListener('click', () => openSavedRecord(item.record));
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'saved-delete-btn';
+    delBtn.textContent = 'ဖျက်မည်';
+    delBtn.addEventListener('click', () => deleteSavedRecord(item.record));
+
+    actions.append(openBtn, delBtn);
+    card.append(header, dl, actions);
+    list.append(card);
+  }
+}
+
+function runAllChakrasSubmit() {
   errorEl.hidden = true;
   try {
     const birth = readBirth();
@@ -1516,6 +1671,7 @@ form.addEventListener('submit', event => {
     lastState = { birth, town, gender };
 
     renderAllChakras(birth, transitInstant, town, gender, 0);
+    autoSaveAllChakras(town);
     form.hidden = true;
     outputSection.hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1523,7 +1679,19 @@ form.addEventListener('submit', event => {
     errorEl.textContent = 'မွေးရက်၊ မွေးချိန်နှင့် မြို့ကို မှန်ကန်ပြည့်စုံအောင် ပြန်စစ်ပါ။';
     errorEl.hidden = false;
   }
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  runAllChakrasSubmit();
 });
+
+byId('all-saved-btn')?.addEventListener('click', () => {
+  renderSavedDialog();
+  byId('all-saved-dialog')?.showModal();
+});
+
+byId('all-saved-search')?.addEventListener('input', () => renderSavedDialog());
 
 byId('all-edit-btn').addEventListener('click', () => {
   outputSection.hidden = true;
@@ -1542,6 +1710,7 @@ byId('all-recalc-now').addEventListener('click', () => {
     lastState.gender,
     activeTabIndex
   );
+  autoSaveAllChakras(lastState.town);
 });
 
 tabPrevBtn.addEventListener('click', () => activateTab(activeTabIndex - 1, true));
@@ -1560,3 +1729,14 @@ tablistEl.addEventListener('keydown', event => {
 });
 
 connectStarInformation(document.querySelector('main'));
+
+// Restore if opened from MinAstro main Saved page
+try {
+  if (typeof sessionStorage !== 'undefined') {
+    const pending = sessionStorage.getItem(OPEN_SESSION_KEY);
+    if (pending) {
+      sessionStorage.removeItem(OPEN_SESSION_KEY);
+      openSavedRecord(JSON.parse(pending));
+    }
+  }
+} catch { /* ignore */ }
