@@ -9,7 +9,7 @@
   <title>စက်အားလုံး စုပေါင်းတွက်စက် · MinAstro</title>
   <link rel="stylesheet" href="../style.css?v=20261201-all">
   <link rel="stylesheet" href="../star-information.css?v=20261201">
-  <link rel="stylesheet" href="style.css?v=20261201-tabs">
+  <link rel="stylesheet" href="style.css?v=20261201-full">
 </head>
 <body>
   <header class="top"><div class="shell nav">
@@ -33,7 +33,7 @@
           <label>နှစ်<input id="all-year" type="text" inputmode="numeric" maxlength="4" required></label>
         </fieldset>
         <fieldset class="janma-parts">
-          <legend>မွေးချိန်</legend>
+          <legend>မွေးချိန် (မြန်မာစံတော်ချိန်)</legend>
           <label>နာရီ<input id="all-hour" type="text" inputmode="numeric" maxlength="2" required></label>
           <label>မိနစ်<input id="all-minute" type="text" inputmode="numeric" maxlength="2" required></label>
           <label>စက္ကန့်<input id="all-second" type="text" inputmode="numeric" maxlength="2" value="00" required></label>
@@ -51,9 +51,48 @@
         <label>မွေးဖွားရာမြို့
           <select id="all-city" required></select>
         </label>
-        <label>ကောဇာ စစ်ဆေးလိုသည့်အချိန် (မထည့်လျှင် လက်ရှိအချိန်)
-          <input id="all-transit" type="datetime-local" step="1">
-        </label>
+
+        <fieldset class="janma-parts">
+          <legend>ကောဇာ ရက်စွဲ (မထည့်လျှင် လက်ရှိအချိန်)</legend>
+          <label>ရက်<input id="all-tr-day" type="text" inputmode="numeric" maxlength="2"></label>
+          <label>လ<input id="all-tr-month" type="text" inputmode="numeric" maxlength="2"></label>
+          <label>နှစ်<input id="all-tr-year" type="text" inputmode="numeric" maxlength="4"></label>
+        </fieldset>
+        <fieldset class="janma-parts">
+          <legend>ကောဇာ အချိန် (မထည့်လျှင် လက်ရှိအချိန်)</legend>
+          <label>နာရီ<input id="all-tr-hour" type="text" inputmode="numeric" maxlength="2"></label>
+          <label>မိနစ်<input id="all-tr-minute" type="text" inputmode="numeric" maxlength="2"></label>
+          <label>စက္ကန့်<input id="all-tr-second" type="text" inputmode="numeric" maxlength="2"></label>
+          <label>AM/PM
+            <select id="all-tr-period">
+              <option value="">ယခု</option>
+              <option value="AM">AM</option>
+              <option value="PM">PM</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <details class="all-extra-fields">
+          <summary>ထပ်ဆောင်း အချက်အလက်များ (ကောဇာမြို့၊ ကျား/မ၊ ဒုတိယလူ နက္ခတ် — ထည့်လိုလျှင်)</summary>
+          <div class="all-extra-body">
+            <label>ကောဇာ တည်နေရာမြို့ ရှာရန် (မရွေးလျှင် မွေးမြို့အတိုင်း)
+              <input id="all-tr-city-search" type="search" placeholder="မြန်မာ သို့မဟုတ် English">
+            </label>
+            <label>ကောဇာ တည်နေရာမြို့
+              <select id="all-tr-city"></select>
+            </label>
+            <label>ကျား / မ (ပဗ္ဗစက် နပုန်းနက္ခတ်အတွက်)
+              <select id="all-gender">
+                <option value="male">ယောကျ်ား</option>
+                <option value="female">မိန်းမ</option>
+              </select>
+            </label>
+            <label>ဒုတိယလူ စန်းစီးနက္ခတ် / ဆောင်မည့်နက္ခတ် (ကာမသျှတ္တရ၊ ပဗ္ဗစက်၊ မိန်းမမြတ် ၂၃ တွဲအတွက်)
+              <select id="all-partner-star"></select>
+            </label>
+          </div>
+        </details>
+
         <button class="janma-submit" type="submit"><span aria-hidden="true">✦</span> တွက်မည်</button>
         <p id="all-error" role="alert" hidden></p>
       </form>
@@ -66,7 +105,7 @@
 
         <div class="tabs-dock-2026">
           <div class="tabs-dock-meta">
-            <span id="all-tab-counter" class="tabs-counter-pill">၁ / ၂၀</span>
+            <span id="all-tab-counter" class="tabs-counter-pill">၁ / ၃၇</span>
             <div class="tabs-step-group" aria-label="စက်ပြောင်းရန်">
               <button id="all-tab-prev" type="button" class="tabs-step-btn" aria-label="အရှေ့စက်">‹</button>
               <button id="all-tab-next" type="button" class="tabs-step-btn" aria-label="နောက်စက်">›</button>
@@ -80,6 +119,6 @@
     </section>
   </main>
 
-  <script type="module" src="app.mjs?v=20261201-tabs"></script>
+  <script type="module" src="app.mjs?v=20261201-full"></script>
 </body>
 </html>

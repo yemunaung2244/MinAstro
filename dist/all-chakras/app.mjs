@@ -15,12 +15,13 @@ import {
   tripatakiCombinationReadings,
 } from '../tripataki.js';
 import { evaluateDashaYogaAt } from '../dasha-yoga.js';
-import { evaluateNatalJamitra, rashiNames } from '../jamitra.js';
+import { evaluateNatalJamitra, lagnaNakshatraAt, rashiNames } from '../jamitra.js';
 import { evaluateMeinmamyatAt, findMeinmamyatPair } from '../meinmamyat.js';
 import { wishDirectionForNakshatra } from '../wish-direction.js';
 import { panchangAt, tithiName } from '../panchang.js';
 import { myanmarMonth } from '../myanmar-calendar.js';
-import { solarTimes } from '../nadika.js';
+import { solarTimes, windowsFor, getRuler } from '../nadika.js';
+import { akhaMatches } from '../akha.js';
 import { yatraNames, connectStarInformation } from '../star-information.js';
 import { rudraTargets } from '../rudra/rules.mjs';
 import { chartRegions as hiddenChartRegions } from '../hidden-chakra/rules.mjs';
@@ -33,6 +34,35 @@ import { fourteenGroups, fourteenSlots, fourteenReadings } from '../kalanala/cha
 import { calculateBhumi, directionOf as bhumiDirectionOf } from '../kalanala/bhumi.mjs';
 import { placement as rahuPlacement, sections as rahuSections } from '../rahu-kalanala/calculations.mjs';
 import { cities } from '../rahu-kalanala/cities.mjs';
+import { readTithi, groups as tithiGroups, tithiLabel } from '../tithi-set/engine.mjs';
+import { computeChandraSnapshot } from '../chandra-story/ephemeris.js';
+import { computeSunDerivedNakshatras, computeSunRitual } from '../suriya-nakshatra/ephemeris.js';
+import { groups as kamaGroups, compareStars as compareKamaStars } from '../kama/rules.mjs';
+
+// Nakshatra Anga Phala & 11 companion chakras (from နက္ခတ္တ)
+import {
+  computeSnapshot as computeAngaSnapshot,
+  computeAngaPhalaForSnapshot,
+  computeJanmaMoonCycles,
+  mstParts,
+  formatRange,
+} from '../nakshatra-angaphala/ephemeris.js';
+import {
+  MOON_PLANET_ORDER,
+  TRANSIT_MOON_PLANET_ORDER,
+  lookupMoonBhava,
+  lookupTransitMoonBhava,
+} from '../nakshatra-angaphala/moon-planets-data.js';
+import { computeMarsNakshatra } from '../nakshatra-angaphala/mars-nakshatra-data.js';
+import { computeSaturnNakshatra } from '../nakshatra-angaphala/saturn-nakshatra-data.js';
+import { computePathiRahu, siderealToNak28 } from '../nakshatra-angaphala/pathi-rahu-data.js';
+import { computePabba } from '../nakshatra-angaphala/pabba-chakra-data.js';
+import { computeHouseNakshatra } from '../nakshatra-angaphala/house-nakshatra-data.js';
+import { findPadumaZone } from '../nakshatra-angaphala/paduma-chakra-data.js';
+import { computeSunPata } from '../nakshatra-angaphala/sun-pata-data.js';
+import { computeDikaChakra } from '../nakshatra-angaphala/dika-chakra-data.js';
+import { computeKulakula, CLASS_META } from '../nakshatra-angaphala/kulakula-data.js';
+import { evaluateJanma6Upagraha } from '../nakshatra-angaphala/janma6-upagraha-data.js';
 
 const byId = id => document.getElementById(id);
 const digits = '၀၁၂၃၄၅၆၇၈၉';
@@ -111,38 +141,53 @@ const resultsEl = byId('all-results');
 const errorEl = byId('all-error');
 const citySelect = byId('all-city');
 const citySearch = byId('all-city-search');
+const trCitySelect = byId('all-tr-city');
+const trCitySearch = byId('all-tr-city-search');
+const partnerStarSelect = byId('all-partner-star');
 const tabCounterEl = byId('all-tab-counter');
 const tabPrevBtn = byId('all-tab-prev');
 const tabNextBtn = byId('all-tab-next');
 
-function renderCities(selectedValue) {
-  const query = citySearch.value.trim().normalize().toLowerCase();
-  citySelect.replaceChildren();
+function renderCities(selectEl, searchEl, selectedValue, allowSameOption = false) {
+  const query = searchEl.value.trim().normalize().toLowerCase();
+  selectEl.replaceChildren();
+  if (allowSameOption && !query) {
+    selectEl.add(new Option('— မွေးဖွားရာမြို့အတိုင်း —', ''));
+  }
   cities.forEach(([mmName, enName, , , region], idx) => {
     const label = [mmName, enName, region].filter(Boolean).join(' · ');
     if (!query || label.normalize().toLowerCase().includes(query)) {
-      citySelect.add(new Option(label, String(idx)));
+      selectEl.add(new Option(label, String(idx)));
     }
   });
-  if (!citySelect.options.length) {
-    citySelect.add(new Option('ကိုက်ညီသော မြို့ မတွေ့ပါ', ''));
+  if (!selectEl.options.length) {
+    selectEl.add(new Option('ကိုက်ညီသော မြို့ မတွေ့ပါ', ''));
   }
-  if (selectedValue !== undefined && [...citySelect.options].some(o => o.value === selectedValue)) {
-    citySelect.value = selectedValue;
+  if (selectedValue !== undefined && [...selectEl.options].some(o => o.value === selectedValue)) {
+    selectEl.value = selectedValue;
   }
 }
 
 const defaultYangon = cities.findIndex(([, en]) => en === 'Yangon');
-renderCities(String(defaultYangon >= 0 ? defaultYangon : 0));
-citySearch.addEventListener('input', () => renderCities(citySelect.value));
+renderCities(citySelect, citySearch, String(defaultYangon >= 0 ? defaultYangon : 0), false);
+renderCities(trCitySelect, trCitySearch, '', true);
+citySearch.addEventListener('input', () => renderCities(citySelect, citySearch, citySelect.value, false));
+trCitySearch.addEventListener('input', () => renderCities(trCitySelect, trCitySearch, trCitySelect.value, true));
+
+// Partner star dropdown (optional)
+partnerStarSelect.add(new Option('— မရွေးထားပါ —', ''));
+yatraNames.forEach((name, idx) => {
+  partnerStarSelect.add(new Option(`${mm(idx + 1)}။ ${name}နက္ခတ်`, String(idx)));
+});
+
+function readPart(id, min, max) {
+  const raw = ascii(byId(id).value.trim());
+  const n = Number(raw);
+  if (!/^\d+$/.test(raw) || n < min || n > max) throw new RangeError('Invalid ' + id);
+  return n;
+}
 
 function readBirth() {
-  const readPart = (id, min, max) => {
-    const raw = ascii(byId(id).value.trim());
-    const n = Number(raw);
-    if (!/^\d+$/.test(raw) || n < min || n > max) throw new RangeError('Invalid ' + id);
-    return n;
-  };
   const pad = n => String(n).padStart(2, '0');
   const day = readPart('all-day', 1, 31);
   const month = readPart('all-month', 1, 12);
@@ -162,6 +207,33 @@ function readBirth() {
   };
 }
 
+function readOptionalTransit() {
+  const dIds = ['all-tr-day', 'all-tr-month', 'all-tr-year'];
+  const tIds = ['all-tr-hour', 'all-tr-minute', 'all-tr-second', 'all-tr-period'];
+  const hasDate = dIds.some(id => byId(id).value.trim() !== '');
+  const hasTime = tIds.some(id => byId(id).value.trim() !== '');
+  if (!hasDate && !hasTime) return new Date();
+
+  const nowP = mstParts(new Date());
+  const pad = n => String(n).padStart(2, '0');
+  const day = hasDate ? readPart('all-tr-day', 1, 31) : nowP.day;
+  const month = hasDate ? readPart('all-tr-month', 1, 12) : nowP.month;
+  const year = hasDate ? readPart('all-tr-year', 1900, 2150) : nowP.year;
+  let hour24 = nowP.hour24;
+  let minute = nowP.minute;
+  let second = nowP.second;
+  if (hasTime) {
+    const h = readPart('all-tr-hour', 1, 12);
+    minute = readPart('all-tr-minute', 0, 59);
+    const secRaw = ascii(byId('all-tr-second').value.trim());
+    second = secRaw === '' ? 0 : readPart('all-tr-second', 0, 59);
+    const period = byId('all-tr-period').value;
+    if (period !== 'AM' && period !== 'PM') throw new RangeError('Select Transit AM/PM');
+    hour24 = (h % 12) + (period === 'PM' ? 12 : 0);
+  }
+  return myanmarBirthInstant(`${year}-${pad(month)}-${pad(day)}`, `${pad(hour24)}:${pad(minute)}:${pad(second)}`);
+}
+
 function ekaggalaPos(planet) {
   const start = 276 + 40 / 60;
   const end = 280 + 53 / 60 + 20 / 3600;
@@ -179,6 +251,15 @@ function fullMoonSunrise(isoDateTime, lat, lon) {
   const { sunrise } = solarTimes(full, lat, lon);
   const civil = new Date(Date.parse(full + 'T00:00:00Z') + Math.round(sunrise * 60) * 1000);
   return myanmarInstant(civil.toISOString().slice(0, 19));
+}
+
+function fmtMins(totalMins) {
+  const m = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+  const h24 = Math.floor(m / 60);
+  const min = m % 60;
+  const period = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 || 12;
+  return `${mm(String(h12).padStart(2, '0'))}:${mm(String(min).padStart(2, '0'))} ${period}`;
 }
 
 let tabEntries = [];
@@ -312,17 +393,22 @@ function addNote(panel, text) {
   panel.append(p);
 }
 
-function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
+function toneMap(t) {
+  return t === 'good' ? 'good' : t === 'caution' ? 'alert' : '';
+}
+
+function renderAllChakras(birth, transitInstant, birthTown, transitTown, gender, partnerStarIdx, preserveTabIndex = 0) {
   tablistEl.replaceChildren();
   resultsEl.replaceChildren();
   tabEntries = [];
 
-  const [, , lat, lon] = town;
+  const [, , bLat, bLon] = birthTown;
+  const [trTownMm, , tLat, tLon] = transitTown;
   const birthInstant = birth.instant;
   const transitIsoDate = myanmarDateTime(transitInstant).slice(0, 10);
   const transitIsoDT = myanmarDateTime(transitInstant);
 
-  // Shared core astronomical calculations (computed once)
+  // Shared core astronomical calculations (computed once!)
   const natalMoon27 = janmaAt(birthInstant);
   const natalSun27 = solarNakshatraAt(birthInstant);
   const transitMoon27 = janmaAt(transitInstant);
@@ -338,6 +424,10 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   const natalPanchang = panchangAt(birthInstant);
   const transitPanchang = panchangAt(transitInstant);
   const natalTithiLabel = natalPanchang.tithi === 14 ? 'လပြည့်တီထိ' : natalPanchang.tithi === 29 ? 'လကွယ်တီထိ' : tithiName(natalPanchang.tithi);
+  const transitTithiLabel = transitPanchang.tithi === 14 ? 'လပြည့်တီထိ' : transitPanchang.tithi === 29 ? 'လကွယ်တီထိ' : tithiName(transitPanchang.tithi);
+
+  const natalAngaSnap = computeAngaSnapshot(birthInstant);
+  const transitAngaSnap = computeAngaSnapshot(transitInstant);
 
   let ageInfo = null;
   try {
@@ -346,8 +436,11 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
     ageInfo = null;
   }
 
+  let tabNum = 0;
+  const nextTab = (id, shortLabel, title, href) => createTabPanel(id, ++tabNum, shortLabel, title, href);
+
   // 1. Suriya Chakra (သူရိယစက်)
-  const suriyaCard = createTabPanel('suriya', 1, 'သူရိယစက်', 'သူရိယစက်', '../index.html#suriya');
+  const suriyaCard = nextTab('suriya', 'သူရိယစက်', 'သူရိယစက်', '../index.html#suriya');
   const sNatalSlot = suriyaSlot(natalMoon27.index, natalSun27.index);
   const sNatalReg = suriyaRegions[suriyaSlots[sNatalSlot]];
   const sTransSlot = suriyaSlot(natalMoon27.index, transitSun27.index);
@@ -358,7 +451,7 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   ]);
 
   // 2. Guru Chakra (ဂုရုစက် · ၂၈ လုံးမူ)
-  const guruCard = createTabPanel('guru', 2, 'ဂုရုစက်', 'ဂုရုစက် (၂၈ လုံးမူ)', '../index.html#guru');
+  const guruCard = nextTab('guru', 'ဂုရုစက်', 'ဂုရုစက် (၂၈ လုံးမူ)', '../index.html#guru');
   const gNatalSlot = (natalMoon28.index - natalGuru28.index + 28) % 28;
   const gNatalReg = guruRegions[guruSlots[gNatalSlot]];
   const gTransSlot = (natalMoon28.index - transitGuru28.index + 28) % 28;
@@ -369,8 +462,8 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   ]);
 
   // 3 & 4. Upagraha 27 & 28
-  function buildUpaSection(id, num, shortLabel, title, href, rules, names, nSun, tSun, nMoon, tMoon) {
-    const card = createTabPanel(id, num, shortLabel, title, href);
+  function buildUpaSection(id, shortLabel, title, href, rules, names, nSun, tSun, nMoon, tMoon) {
+    const card = nextTab(id, shortLabel, title, href);
     const len = names.length;
     const checks = [
       ['မူလနေစီး → မူလဇနမ', nSun, nMoon],
@@ -386,11 +479,11 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
       return [label, text, hit ? 'alert' : 'good'];
     }));
   }
-  buildUpaSection('upa27', 3, 'ဥပဂြဟ (၂၇)', 'ဥပဂြဟ (၂၇) လုံးမူ', '../index.html#upagraha', upa27Rules, yatraNames, natalSun27.index, transitSun27.index, natalMoon27.index, transitMoon27.index);
-  buildUpaSection('upa28', 4, 'ဥပဂြဟ (၂၈)', 'ဥပဂြဟ (၂၈) လုံးမူ', '../index.html#upagraha28', upa28Rules, names28, natalSun28.index, transitSun28.index, natalMoon28.index, transitMoon28.index);
+  buildUpaSection('upa27', 'ဥပဂြဟ (၂၇)', 'ဥပဂြဟ (၂၇) လုံးမူ', '../index.html#upagraha', upa27Rules, yatraNames, natalSun27.index, transitSun27.index, natalMoon27.index, transitMoon27.index);
+  buildUpaSection('upa28', 'ဥပဂြဟ (၂၈)', 'ဥပဂြဟ (၂၈) လုံးမူ', '../index.html#upagraha28', upa28Rules, names28, natalSun28.index, transitSun28.index, natalMoon28.index, transitMoon28.index);
 
   // 5. Tripataki (တြိပတာကီစက်)
-  const triCard = createTabPanel('tripataki', 5, 'တြိပတာကီစက်', 'တြိပတာကီစက်', '../index.html#tripataki');
+  const triCard = nextTab('tripataki', 'တြိပတာကီစက်', 'တြိပတာကီစက်', '../index.html#tripataki');
   if (ageInfo) {
     const tri = tripatakiForAge(natalMoon27.index, natalMoon28.index, ageInfo.running);
     const combos = tripatakiCombinationReadings(tri);
@@ -407,7 +500,7 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   }
 
   // 6. Latta Chakra (လတ္တာစက်)
-  const lattaCard = createTabPanel('latta', 6, 'လတ္တာစက်', 'လတ္တာစက်', '../index.html#latta');
+  const lattaCard = nextTab('latta', 'လတ္တာစက်', 'လတ္တာစက်', '../index.html#latta');
   const nLattaEval = evaluateLattaOnStar(natalMoon27.index, natalSnap);
   const tLattaEval = evaluateLattaOnStar(natalMoon27.index, transitSnap);
   const fmtLatta = ev => ev.lattaHits.length
@@ -419,7 +512,7 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   ]);
 
   // 7. Ekaggala Chakra (ဧကဂ္ဂလစက် · ၂၈ လုံးမူ)
-  const ekaCard = createTabPanel('ekaggala', 7, 'ဧကဂ္ဂလစက်', 'ဧကဂ္ဂလစက် (၂၈ လုံးမူ)', '../ketula/index.html');
+  const ekaCard = nextTab('ekaggala', 'ဧကဂ္ဂလစက်', 'ဧကဂ္ဂလစက် (၂၈ လုံးမူ)', '../ketula/index.html');
   function ekaCompare(label, src, dst) {
     const a = ekaggalaPos(src);
     const b = ekaggalaPos(dst);
@@ -439,7 +532,7 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   ]);
 
   // 8. Brahma Pata Chakra (ဗြဟ္မပါဋစက် · ၂၇ လုံးမူ)
-  const brahmaCard = createTabPanel('brahma', 8, 'ဗြဟ္မပါဋစက်', 'ဗြဟ္မပါဋစက် (၂၇ လုံးမူ)', '../brahma/index.html');
+  const brahmaCard = nextTab('brahma', 'ဗြဟ္မပါဋစက်', 'ဗြဟ္မပါဋစက် (၂၇ လုံးမူ)', '../brahma/index.html');
   const bCheck = (label, sunIdx, moonIdx) => {
     const d = suriyaSlot(moonIdx, sunIdx);
     const r = brahmaReadings[Math.floor(d / 3)];
@@ -453,7 +546,7 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   ]);
 
   // 9. Rudra Nakshatra (ရုဒြနက္ခတ် · ၂၈ လုံးမူ)
-  const rudraCard = createTabPanel('rudra', 9, 'ရုဒြနက္ခတ်', 'ရုဒြနက္ခတ် (၂၈ လုံးမူ)', '../rudra/index.html');
+  const rudraCard = nextTab('rudra', 'ရုဒြနက္ခတ်', 'ရုဒြနက္ခတ် (၂၈ လုံးမူ)', '../rudra/index.html');
   const rNatalTargets = rudraTargets(natalSun28.index, false);
   const rTransTargets = rudraTargets(transitSun28.index, false);
   const fmtRudra = (sunIdx, targets, moonIdx, moonLabel) => {
@@ -468,7 +561,7 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   ]);
 
   // 10. Hidden Chakra (လျှို့ဝှက်အပ်သောစက်)
-  const hiddenCard = createTabPanel('hidden', 10, 'လျှို့ဝှက်အပ်သောစက်', 'လျှို့ဝှက်အပ်သောစက်', '../hidden-chakra/index.html');
+  const hiddenCard = nextTab('hidden', 'လျှို့ဝှက်အပ်သောစက်', 'လျှို့ဝှက်အပ်သောစက်', '../hidden-chakra/index.html');
   const hNatalRegs = hiddenChartRegions(natalSun27.index);
   const hNatalMatch = hNatalRegs.find(r => r.stars.includes(natalMoon27.index));
   const hTransRegs = hiddenChartRegions(transitSun27.index);
@@ -479,17 +572,16 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   ]);
 
   // 11. Rikta & Punna (ရိတ္တာနှင့် ပုဏ္ဏာ)
-  const riktaCard = createTabPanel('rikta', 11, 'ရိတ္တာနှင့် ပုဏ္ဏာ', 'ရိတ္တာနှင့် ပုဏ္ဏာ', '../rikta/index.html');
-  const tTithiLabel = transitPanchang.tithi === 14 ? 'လပြည့်တီထိ' : transitPanchang.tithi === 29 ? 'လကွယ်တီထိ' : tithiName(transitPanchang.tithi);
+  const riktaCard = nextTab('rikta', 'ရိတ္တာနှင့် ပုဏ္ဏာ', 'ရိတ္တာနှင့် ပုဏ္ဏာ', '../rikta/index.html');
   addTable(riktaCard, ['အမျိုးအစား', 'မူလ', 'ကောဇာ'], [
     ['စန်းစီးနက္ခတ်', `${star27(natalPanchang.nakshatra)} · ${riktaGroups[natalPanchang.nakshatra % 2]}`, `${star27(transitPanchang.nakshatra)} · ${riktaGroups[transitPanchang.nakshatra % 2]}`],
     ['စန်းစီးရာသီ', `${rashiNames[Math.floor(natalPanchang.moon.longitude / 30)]}ရာသီ · ${riktaGroups[Math.floor(natalPanchang.moon.longitude / 30) % 2]}`, `${rashiNames[Math.floor(transitPanchang.moon.longitude / 30)]}ရာသီ · ${riktaGroups[Math.floor(transitPanchang.moon.longitude / 30) % 2]}`],
     ['နေစီးရာသီ', `${rashiNames[Math.floor(natalPanchang.sun.longitude / 30)]}ရာသီ · ${riktaGroups[Math.floor(natalPanchang.sun.longitude / 30) % 2]}`, `${rashiNames[Math.floor(transitPanchang.sun.longitude / 30)]}ရာသီ · ${riktaGroups[Math.floor(transitPanchang.sun.longitude / 30) % 2]}`],
-    ['တီထိ', `${natalTithiLabel} · ${riktaGroups[tithiGroup(natalPanchang.tithi)]}`, `${tTithiLabel} · ${riktaGroups[tithiGroup(transitPanchang.tithi)]}`],
+    ['တီထိ', `${natalTithiLabel} · ${riktaGroups[tithiGroup(natalPanchang.tithi)]}`, `${transitTithiLabel} · ${riktaGroups[tithiGroup(transitPanchang.tithi)]}`],
   ]);
 
   // 12. Kumbha Chakra (ကုမ္ဘစက်)
-  const kumbhaCard = createTabPanel('kumbha', 12, 'ကုမ္ဘစက်', 'ကုမ္ဘစက်', '../kumbha/index.html');
+  const kumbhaCard = nextTab('kumbha', 'ကုမ္ဘစက်', 'ကုမ္ဘစက်', '../kumbha/index.html');
   const kGroup = (val, base, size) => riktaGroups[((val - base + size) % size) % 2];
   addTable(
     kumbhaCard,
@@ -508,24 +600,30 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   );
 
   // 13. Chandra Chakra (စန္ဒြစက်)
-  const chandraCard = createTabPanel('chandra', 13, 'စန္ဒြစက်', 'စန္ဒြစက်', '../chandra/index.html');
+  const chandraCard = nextTab('chandra', 'စန္ဒြစက်', 'စန္ဒြစက်', '../chandra/index.html');
   const chandraItems = [];
   try {
     const annualAnchorTime = new Date(calculateAnchor(4, transitIsoDT).instant);
     const annualAnchor = janmaAt(annualAnchorTime).index;
     const annualReg = chandraRegions(annualAnchor).find(r => r.stars.includes(natalMoon27.index));
     chandraItems.push(['နှစ်စဉ် စန္ဒြစက်', `အခြေခံ — ${star27(annualAnchor)}\nမူလဇနမ ကျရာဌာန — ${annualReg.name}\n${annualReg.reading}`]);
-  } catch { /* skip if out of range */ }
+  } catch { /* skip */ }
   try {
-    const natalAnchorTime = fullMoonSunrise(birth.isoDateTime, lat, lon);
+    const natalAnchorTime = fullMoonSunrise(birth.isoDateTime, bLat, bLon);
     const natalAnchor = janmaAt(natalAnchorTime).index;
     const natalReg = chandraRegions(natalAnchor).find(r => r.stars.includes(natalMoon27.index));
     chandraItems.push(['မူလ လပြည့်နေထွက် စန္ဒြစက်', `အခြေခံ — ${star27(natalAnchor)}\nမူလဇနမ ကျရာဌာန — ${natalReg.name}\n${natalReg.reading}`]);
-  } catch { /* skip if sunrise unavailable */ }
+  } catch { /* skip */ }
+  try {
+    const monthlyAnchorTime = fullMoonSunrise(transitIsoDT, tLat, tLon);
+    const monthlyAnchor = janmaAt(monthlyAnchorTime).index;
+    const monthlyReg = chandraRegions(monthlyAnchor).find(r => r.stars.includes(natalMoon27.index));
+    chandraItems.push(['လစဉ် ကောဇာ စန္ဒြစက်', `အခြေခံ — ${star27(monthlyAnchor)}\nမူလဇနမ ကျရာဌာန — ${monthlyReg.name}\n${monthlyReg.reading}`]);
+  } catch { /* skip */ }
   if (chandraItems.length) addKvGrid(chandraCard, chandraItems);
 
   // 14. Dasha Yoga (ဒဿယောဂစက်)
-  const dashaCard = createTabPanel('dashayoga', 14, 'ဒဿယောဂစက်', 'ဒဿယောဂစက်', '../index.html#dashayoga');
+  const dashaCard = nextTab('dashayoga', 'ဒဿယောဂစက်', 'ဒဿယောဂစက်', '../index.html#dashayoga');
   const dNatal = evaluateDashaYogaAt(birthInstant);
   const dNatalToTrans = evaluateDashaYogaAt(transitInstant, natalSun27.index);
   const dTrans = evaluateDashaYogaAt(transitInstant);
@@ -547,15 +645,18 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   ]);
 
   // 15. Jamitra & Samghatika (ဇာမိတြနက္ခတ်)
-  const jamitraCard = createTabPanel('jamitra', 15, 'ဇာမိတြနက္ခတ်', 'ဇာမိတြ နှင့် သံဃာဋိကနက္ခတ်', '../index.html#jamitra');
-  const jRes = evaluateNatalJamitra(birthInstant, lat, lon, transitInstant);
+  const jamitraCard = nextTab('jamitra', 'ဇာမိတြနက္ခတ်', 'ဇာမိတြ နှင့် သံဃာဋိကနက္ခတ်', '../index.html#jamitra');
+  const jRes = evaluateNatalJamitra(birthInstant, bLat, bLon, transitInstant);
+  const trLagna = lagnaNakshatraAt(transitInstant, tLat, tLon);
+  const trJamitraIdx = (trLagna.index + 11) % 27;
   addKvGrid(jamitraCard, [
     ['မူလ ဇာမိတြ (လဂ်မှ ၁၂ လုံးမြောက်)', `${star27(jRes.natalJamitraIndex)}\nမူလဂြိုဟ် — ${jRes.natalOnJamitra.map(p => p.name).join('၊ ') || 'မရှိ'}\nကောဇာဂြိုဟ် — ${jRes.transitOnJamitra.map(p => p.name).join('၊ ') || 'မရှိ'}`, jRes.hasNatalDosha ? 'alert' : 'good'],
     ['မူလ သံဃာဋိက (စန်းမှ ၁၆ လုံးမြောက်)', `${star27(jRes.natalSamghatikaIndex)}\nမူလဂြိုဟ် — ${jRes.natalOnSamghatika.map(p => p.name).join('၊ ') || 'မရှိ'}\nကောဇာဂြိုဟ် — ${jRes.transitOnSamghatika.map(p => p.name).join('၊ ') || 'မရှိ'}`],
+    [`ကောဇာ လဂ် ဇာမိတြ (${trTownMm})`, `ကောဇာလဂ် — ${star27(trLagna.index)}\nကောဇာ ဇာမိတြ — ${star27(trJamitraIdx)}\nကောဇာစန်း တိုက်ဆိုင်မှု — ${transitMoon27.index === trJamitraIdx ? '✦ တိုက်ဆိုင်နေသည်' : 'မတိုက်ဆိုင်ပါ'}`],
   ]);
 
   // 16. Meinmamyat Chakra (မိန်းမမြတ်စက်)
-  const mmCard = createTabPanel('meinmamyat', 16, 'မိန်းမမြတ်စက်', 'မိန်းမမြတ်စက်', '../index.html#meinmamyat');
+  const mmCard = nextTab('meinmamyat', 'မိန်းမမြတ်စက်', 'မိန်းမမြတ်စက်', '../index.html#meinmamyat');
   const mmNatal = evaluateMeinmamyatAt(birthInstant);
   const mmN2T = evaluateMeinmamyatAt(transitInstant, natalSun27.index);
   const mmTrans = evaluateMeinmamyatAt(transitInstant);
@@ -566,11 +667,17 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
     ['ကောဇာနေ + ကောဇာစန်း', `${mmTrans.activeBox.direction} — ${mmTrans.activeBox.reading}`, mmTrans.activeBox.good ? 'good' : 'alert'],
   ]);
   if (mmPair) {
-    addNote(mmCard, `နက္ခတ် ၂၃ တွဲ တိုက်ဆိုင်မှု (အမှတ် ${mm(mmPair.number)}) — ${mmPair.reading}`);
+    addNote(mmCard, `မူလနေ+စန်း နက္ခတ် ၂၃ တွဲ တိုက်ဆိုင်မှု (အမှတ် ${mm(mmPair.number)}) — ${mmPair.reading}`);
+  }
+  if (partnerStarIdx !== null) {
+    const pPair = findMeinmamyatPair(natalMoon27.index, partnerStarIdx);
+    addNote(mmCard, pPair
+      ? `ဒုတိယလူ (${star27(partnerStarIdx)}) နှင့် ၂၃ တွဲ တိုက်ဆိုင်မှု (အမှတ် ${mm(pPair.number)}) — ${pPair.reading}`
+      : `မိမိဇနမ (${star27(natalMoon27.index)}) နှင့် ဒုတိယလူ (${star27(partnerStarIdx)}) သည် နက္ခတ် ၂၃ တွဲစာရင်းတွင် မပါဝင်ပါ။`);
   }
 
   // 17. Tara 9 (တာရာကိုးပါးစက်)
-  const taraCard = createTabPanel('tara9', 17, 'တာရာကိုးပါးစက်', 'တာရာကိုးပါးစက်', '../tara-9/index.html');
+  const taraCard = nextTab('tara9', 'တာရာကိုးပါးစက်', 'တာရာကိုးပါးစက်', '../tara-9/index.html');
   const taraIdx = ((transitMoon27.index - natalMoon27.index + 27) % 27) % 9;
   const taraCycle = Math.floor(((transitMoon27.index - natalMoon27.index + 27) % 27) / 9);
   const cycleNames = ['ဇနမ (ရုပ်ပိုင်း)', 'အနုဇနမ (စိတ်ပိုင်း)', 'တြိဇနမ (ဝိညာဉ်ပိုင်း)'];
@@ -593,7 +700,7 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   );
 
   // 18. Wish Direction (ဆုတောင်းပြည့် အရပ်မျက်နှာ)
-  const wishCard = createTabPanel('wish', 18, 'ဆုတောင်းပြည့် အရပ်', 'ဆုတောင်းပြည့် အရပ်မျက်နှာ', '../index.html#wish');
+  const wishCard = nextTab('wish', 'ဆုတောင်းပြည့် အရပ်', 'ဆုတောင်းပြည့် အရပ်မျက်နှာ', '../index.html#wish');
   const wishInfo = wishDirectionForNakshatra(transitMoon27.index);
   addKvGrid(wishCard, [
     [`မိမိအတွက် (${star27(transitMoon27.index)})`, wishInfo.selfText, 'good'],
@@ -601,7 +708,7 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   ]);
 
   // 19. Janma Nakshatra Groups (ဇနမနက္ခတ် ဆက်စပ်နက္ခတ်များ)
-  const janmaCard = createTabPanel('janma', 19, 'ဇနမနက္ခတ်', 'ဇနမနက္ခတ် ဆက်စပ်နက္ခတ်များ', '../janma-nakshatra/index.html');
+  const janmaCard = nextTab('janma', 'ဇနမနက္ခတ်', 'ဇနမနက္ခတ် ဆက်စပ်နက္ခတ်များ', '../janma-nakshatra/index.html');
   addTable(
     janmaCard,
     ['အုပ်စု', 'သက်ဆိုင်ရာ နက္ခတ်များ'],
@@ -612,7 +719,7 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   );
 
   // 20. Kalanala & Rahu Kalanala (ကာလာနလ နှင့် ရာဟုကာလာနလ)
-  const kalaCard = createTabPanel('kalanala', 20, 'ကာလာနလ နှင့် ရာဟု', 'ကာလာနလ နှင့် ရာဟုကာလာနလစက်', '../kalanala/index.html');
+  const kalaCard = nextTab('kalanala', 'ကာလာနလ နှင့် ရာဟု', 'ကာလာနလ နှင့် ရာဟုကာလာနလစက်', '../kalanala/index.html');
   const kalaItems = [];
   try {
     const anchorInfo = calculateAnchor(0, transitIsoDT);
@@ -624,12 +731,12 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
     const c14SlotIdx = (natalMoon28.index - anchorInfo.anchor + 28) % 28;
     const c14Grp = fourteenSlots[c14SlotIdx];
     kalaItems.push(['စတုဒ္ဒဿဂူဍကာလာနလစက်', `ဌာန — ${fourteenGroups[c14Grp]}\n${fourteenReadings[c14Grp]}`]);
-  } catch { /* skip if anchor fails */ }
+  } catch { /* skip */ }
   try {
     const bhumi = calculateBhumi(transitIsoDT);
     const dir = bhumiDirectionOf(natalMoon28.index, bhumi.anchor);
     kalaItems.push(['ကာလရေခါ ဘူမိစက်', `စမှတ် — ${star28(bhumi.anchor)}\nမူလဇနမ အရပ် — ${dir.name} (${dir.reading || ''})`]);
-  } catch { /* skip if bhumi fails */ }
+  } catch { /* skip */ }
   try {
     const rahuNatal28 = ekaggalaPos(natalSnap.byId.rahu).index;
     const rahuPlace = rahuPlacement(rahuNatal28, natalMoon28.index);
@@ -640,26 +747,273 @@ function renderAllChakras(birth, transitInstant, town, preserveTabIndex = 0) {
   } catch { /* skip */ }
   if (kalaItems.length) addKvGrid(kalaCard, kalaItems);
 
+  // 21. Tithi-Set (တိထိစက်)
+  const tithiCard = nextTab('tithi', 'တိထိစက်', 'တိထိစက် (မူလ နှင့် ကောဇာ)', '../tithi-set/index.html');
+  const nTithi = readTithi(birthInstant.getTime());
+  const tTithi = readTithi(transitInstant.getTime());
+  const nTGrp = tithiGroups[nTithi.group];
+  const tTGrp = tithiGroups[tTithi.group];
+  addKvGrid(tithiCard, [
+    ['မူလ ဇာတိတိထိ', `${tithiLabel(nTithi.index)} · ${nTGrp.name} (${nTGrp.direction} · ${nTGrp.color})\nနတ် — ${nTithi.remedy.deity || '—'}\nအစီအရင် — ${nTithi.remedy.arrangement} · ယတြာ — ${nTithi.remedy.yadaya}\nအကျိုး — ${nTithi.remedy.benefit}`],
+    ['ကောဇာ ရောက်ဆဲတိထိ', `${tithiLabel(tTithi.index)} · ${tTGrp.name} (${tTGrp.direction} · ${tTGrp.color})\nယုဂ် — ${tTithi.yugs.map(y => y.name).join('၊ ') || 'မရှိ'}\nအထူးတိထိ — ${tTithi.specialTithis.map(s => s.name).join('၊ ') || 'မရှိ'}`, tTithi.specialTithis.length ? 'good' : ''],
+    ['ကောဇာ တိထိအစီအရင် / ယတြာ', `အစီအရင် — ${tTithi.remedy.arrangement}\nယတြာ — ${tTithi.remedy.yadaya}\nအကျိုး — ${tTithi.remedy.benefit}`],
+  ]);
+
+  // 22. Nadika, Panchang & Akha (နာဒီကာ၊ ပဉ္စာင်္ဂ နှင့် အခါပဒေသာ)
+  const nadikaCard = nextTab('nadika', 'နာဒီကာ / အခါ', `နာဒီကာ၊ ပဉ္စာင်္ဂ နှင့် အခါပဒေသာ (${trTownMm})`, '../index.html#akha');
+  try {
+    const trP = mstParts(transitInstant);
+    const sol = solarTimes(transitIsoDate, tLat, tLon);
+    const curMin = trP.hour24 * 60 + trP.minute + trP.second / 60;
+    const isDay = curMin >= sol.sunrise && curMin < sol.sunset;
+    const period = isDay ? 'day' : 'night';
+    const anchor = isDay ? sol.sunrise : sol.sunset;
+    const limit = isDay ? sol.sunset : sol.sunrise + 1440;
+    const adjMin = !isDay && curMin < sol.sunrise ? curMin + 1440 : curMin;
+    const wins = windowsFor(anchor, limit, 'equal');
+    const activeWin = wins.find(w => adjMin >= w.start && adjMin < w.end) || wins[0];
+    const ruler = getRuler(trP.weekday, activeWin.number, period);
+    const akhaList = akhaMatches(trP.weekday, transitPanchang.tithi, transitPanchang.nakshatra, transitMoon28.index === 21);
+
+    addKvGrid(nadikaCard, [
+      ['နေထွက် / နေဝင်', `နေထွက် — ${fmtMins(sol.sunrise)}\nနေဝင် — ${fmtMins(sol.sunset)}`],
+      ['လက်ရှိ နာဒီကာ (၃၀ ပိုင်း)', `${isDay ? 'နေ့' : 'ည'} အပိုင်း ${mm(activeWin.number)} (${fmtMins(activeWin.start)} – ${fmtMins(activeWin.end)})\nစိုးမိုးဂြိုဟ် — ${ruler}`],
+      ['ပဉ္စာင်္ဂ (ကောဇာ)', `တီထိ — ${transitTithiLabel}\nနက္ခတ် — ${star27(transitPanchang.nakshatra)}\nစန်းရာသီ — ${rashiNames[Math.floor(transitPanchang.moon.longitude / 30)]}ရာသီ`],
+      ['အခါပဒေသာ ယုဂ်များ', akhaList.length ? akhaList.map(a => `${a.name} (${a.type === 'good' ? 'ကောင်း' : 'သတိပြု'})`).join('\n') : 'အထူးယုဂ် မရှိပါ'],
+    ]);
+  } catch {
+    addNote(nadikaCard, 'နေထွက်/နေဝင် တွက်ချက်မှု မရရှိနိုင်ပါ။');
+  }
+
+  // 23. Chandra Story (စန္ဒြဇာတ်လမ်း)
+  const csCard = nextTab('chandra-story', 'စန္ဒြဇာတ်လမ်း', 'စန္ဒြဇာတ်လမ်း (အဝတ္ထာန် · ဝေလာ · ကြိယာ)', '../chandra-story/index.html');
+  const nCs = computeChandraSnapshot(birthInstant);
+  const tCs = computeChandraSnapshot(transitInstant);
+  addKvGrid(csCard, [
+    ['မူလ ရာသီ အဝတ္ထာန် (၁၂ ပုံ)', `${nCs.rashiName} · အပိုင်း ${mm(nCs.rashiAvastha.partNumber)} — ${nCs.rashiAvastha.item.name}\n${nCs.rashiAvastha.item.effect}`, toneMap(nCs.rashiAvastha.item.tone)],
+    ['မူလ နက္ခတ် အဝတ္ထာန် (၁၂ ပုံ)', `${nCs.nakName} — ${nCs.nakAvastha.item.name}\n${nCs.nakAvastha.item.effect}`, toneMap(nCs.nakAvastha.item.tone)],
+    ['မူလ စန္ဒြဝေလာ (၃၆ ပုံ)', `${nCs.vela.item.name}\n${nCs.vela.item.effect}`, toneMap(nCs.vela.item.tone)],
+    ['မူလ စန္ဒြကြိယာ (၆၀ ပုံ)', `${nCs.kriya.item.name}\n${nCs.kriya.item.effect}`, toneMap(nCs.kriya.item.tone)],
+    ['ကောဇာ ရာသီ/နက္ခတ် အဝတ္ထာန်', `ရာသီ — ${tCs.rashiAvastha.item.name} (${tCs.rashiAvastha.item.effect})\nနက္ခတ် — ${tCs.nakAvastha.item.name} (${tCs.nakAvastha.item.effect})`],
+    ['ကောဇာ စန္ဒြဝေလာ / ကြိယာ', `ဝေလာ — ${tCs.vela.item.name} (${tCs.vela.item.effect})\nကြိယာ — ${tCs.kriya.item.name} (${tCs.kriya.item.effect})`],
+  ]);
+
+  // 24. Suriya Nakshatra & Ritual (တနင်္ဂနွေမှ ယူသော နက္ခတ်များ နှင့် အစီအရင်)
+  const snRitCard = nextTab('suriya-nak', 'တနင်္ဂနွေ အစီအရင်', 'တနင်္ဂနွေမှ ယူသော နက္ခတ်များ နှင့် အစီအရင်', '../suriya-nakshatra/index.html');
+  const nSunDer = computeSunDerivedNakshatras(natalSun27.index, natalMoon27.index);
+  const tSunDer = computeSunDerivedNakshatras(transitSun27.index, transitMoon27.index);
+  const tSunRit = computeSunRitual(transitSun27.index, transitMoon27.index, transitInstant, false);
+  addKvGrid(snRitCard, [
+    ['မူလ (ပထမ/ဒုတိယကဏ္ဍ)', `ပထမကဏ္ဍ — ${nSunDer.part1.moon.label}\nဒုတိယကဏ္ဍ — ${nSunDer.part2.moon.label}\nတတိယကဏ္ဍ စိုးမိုးဂြိုဟ် — ${nSunDer.part3MoonRuler.planetName}`, toneMap(nSunDer.part2.moon.tone)],
+    ['ကောဇာ (ပထမ/ဒုတိယကဏ္ဍ)', `ပထမကဏ္ဍ — ${tSunDer.part1.moon.label}\nဒုတိယကဏ္ဍ — ${tSunDer.part2.moon.label}${tSunDer.isRaviYoga ? '\n✦ ရဝိယုဂ် (၄ လုံးမြောက်)' : ''}`, toneMap(tSunDer.part2.moon.tone)],
+    ['ကောဇာ တနင်္ဂနွေ အစီအရင်', `စိုးမိုးဂြိုဟ် — ${tSunRit.activeGroup.planetName} (${tSunRit.activeGroup.starNames.join('၊ ')})\nအကျိုး — ${tSunRit.activeGroup.benefit}\nကာလ — ${tSunRit.activeGroup.moonStart ? formatRange(tSunRit.activeGroup.moonStart, tSunRit.activeGroup.moonEnd) : '—'}`],
+  ]);
+
+  // 25. Kama Shastra (ကာမသျှတ္တရကျမ်း)
+  const kamaCard = nextTab('kama', 'ကာမသျှတ္တရကျမ်း', 'ကာမသျှတ္တရကျမ်း', '../kama/index.html');
+  const selfKamaGrp = kamaGroups.find(g => g.stars.includes(natalMoon27.index));
+  if (partnerStarIdx !== null) {
+    const kRes = compareKamaStars(natalMoon27.index, partnerStarIdx);
+    addKvGrid(kamaCard, [
+      ['မိမိ စန်းစီးနက္ခတ်', `${star27(natalMoon27.index)} · ${kRes.first.name}အုပ်စု`],
+      ['ဒုတိယလူ စန်းစီးနက္ခတ်', `${star27(partnerStarIdx)} · ${kRes.second.name}အုပ်စု`],
+    ]);
+    addNote(kamaCard, kRes.reading);
+  } else {
+    addKvGrid(kamaCard, [
+      ['မိမိ စန်းစီးနက္ခတ် အုပ်စု', `${star27(natalMoon27.index)} · ${selfKamaGrp.name}အုပ်စု`],
+    ]);
+    addNote(kamaCard, 'နှစ်ဦးယှဉ်တွက်ရန် အချက်အလက် ပြန်ပြင်ပြီး "ထပ်ဆောင်း အချက်အလက်များ" ထဲတွင် ဒုတိယလူ စန်းစီးနက္ခတ်ကို ရွေးထည့်နိုင်ပါသည်။');
+  }
+
+  // --- 12 CHAKRAS FROM နက္ခတ္တ ---
+
+  // 26. Nakshatra Anga Phala (နက္ခတ္တ အင်္ဂဖလ)
+  const apCard = nextTab('angaphala', 'နက္ခတ္တ အင်္ဂဖလ', 'နက္ခတ္တ အင်္ဂဖလ နှင့် ၂၇ ရက်စာ', '../nakshatra-angaphala/index.html#angaphala');
+  const apNatal = computeAngaPhalaForSnapshot(natalAngaSnap, natalMoon27.index, false);
+  const apTransit = computeAngaPhalaForSnapshot(transitAngaSnap, natalMoon27.index, false);
+  const apCycles = computeJanmaMoonCycles(natalMoon27.index, transitInstant, 1);
+  addKvGrid(apCard, [
+    ['၂၇ ရက်စာ အတိုဟောနည်း', `${apCycles.active.entryForecast.dayName} (${formatRange(apCycles.active.entry, apCycles.active.exit)})\n${apCycles.active.entryForecast.effect}`, toneMap(apCycles.active.entryForecast.tone)],
+  ]);
+  const apTransById = Object.fromEntries(apTransit.map(x => [x.id, x]));
+  addTable(
+    apCard,
+    ['ဂြိုဟ်', 'မူလ အင်္ဂဖလ', 'ကောဇာ အင်္ဂဖလ'],
+    apNatal.map(nItem => {
+      const tItem = apTransById[nItem.id];
+      return [
+        `${nItem.symbol} ${nItem.name}`,
+        nItem.id === 'moon' ? `ဇနမနက္ခတ် (${nItem.nakName})` : `${mm(nItem.count)} လုံး · ${nItem.anga.main.part} — ${nItem.anga.main.effect}`,
+        `${mm(tItem.count)} လုံး · ${tItem.anga.main.part} — ${tItem.anga.main.effect}`,
+      ];
+    })
+  );
+
+  // 27. Natal Moon to Natal & Transit Planets (မူလစန်းနှင့် မူလ/ကောဇာ ဂြိုဟ်များ)
+  const mpCard = nextTab('moonplanets', 'မူလစန်း+ဂြိုဟ်များ', 'မူလစန်းနှင့် မူလ/ကောဇာ ဂြိုဟ်များ (ဘာဝ ၁၂ ပါး)', '../nakshatra-angaphala/index.html#moonplanets');
+  const moonRashi = natalAngaSnap.moon.rashiIndex;
+  addTable(
+    mpCard,
+    ['ဂြိုဟ်', 'မူလဂြိုဟ် (ဘာဝ)', 'ကောဇာဂြိုဟ် (ဘာဝ)'],
+    TRANSIT_MOON_PLANET_ORDER.map(id => {
+      const tP = transitAngaSnap.planets.find(p => p.id === id);
+      const tH = ((tP.rashiIndex - moonRashi + 12) % 12) + 1;
+      const tR = lookupTransitMoonBhava(id, tH);
+      let nCell = `မူလစန်း (၁ တန့်) · ${natalAngaSnap.moon.rashiName}`;
+      if (MOON_PLANET_ORDER.includes(id)) {
+        const nP = natalAngaSnap.planets.find(p => p.id === id);
+        const nH = ((nP.rashiIndex - moonRashi + 12) % 12) + 1;
+        const nR = lookupMoonBhava(id, nH);
+        nCell = `${nR.bhavaName} (${mm(nH)} တန့်) — ${nR.text}`;
+      }
+      return [`${tP.symbol} ${tP.name}`, nCell, `${tR.bhavaName} (${mm(tH)} တန့်) — ${tR.text}`];
+    })
+  );
+
+  // 28. Mars Nakshatra (အင်္ဂါစီး နက္ခတ်)
+  const marsCard = nextTab('marsnak', 'အင်္ဂါစီး နက္ခတ်', 'အင်္ဂါစီး နက္ခတ်', '../nakshatra-angaphala/index.html#marsnak');
+  const nMars = natalAngaSnap.planets.find(p => p.id === 'mars');
+  const tMars = transitAngaSnap.planets.find(p => p.id === 'mars');
+  const mNN = computeMarsNakshatra(nMars.nakIndex, natalMoon27.index);
+  const mNT = computeMarsNakshatra(nMars.nakIndex, transitMoon27.index);
+  const mTT = computeMarsNakshatra(tMars.nakIndex, transitMoon27.index);
+  addKvGrid(marsCard, [
+    ['မူလအင်္ဂါ + မူလစန်း', `${mNN.marsNakName} → ${mNN.moonNakName} (${mm(mNN.count)} လုံး · ${mNN.activeGroup.label})\n${mNN.activeGroup.effect}`, toneMap(mNN.activeGroup.tone)],
+    ['မူလအင်္ဂါ + ကောဇာစန်း', `${mNT.marsNakName} → ${mNT.moonNakName} (${mm(mNT.count)} လုံး · ${mNT.activeGroup.label})\n${mNT.activeGroup.effect}`, toneMap(mNT.activeGroup.tone)],
+    ['ကောဇာအင်္ဂါ + ကောဇာစန်း', `${mTT.marsNakName} → ${mTT.moonNakName} (${mm(mTT.count)} လုံး · ${mTT.activeGroup.label})\n${mTT.activeGroup.effect}`, toneMap(mTT.activeGroup.tone)],
+  ]);
+
+  // 29. Saturn Nakshatra (စနေကနေ ယူတဲ့ နက္ခတ်)
+  const satCard = nextTab('saturnnak', 'စနေယူ နက္ခတ်', 'စနေကနေ ယူတဲ့ နက္ခတ်', '../nakshatra-angaphala/index.html#saturnnak');
+  const nSat = natalAngaSnap.planets.find(p => p.id === 'saturn');
+  const tSat = transitAngaSnap.planets.find(p => p.id === 'saturn');
+  const sTrans = computeSaturnNakshatra(tSat.nakIndex, natalMoon27.index);
+  const sNatal = computeSaturnNakshatra(nSat.nakIndex, natalMoon27.index);
+  addKvGrid(satCard, [
+    ['ကောဇာစနေ → မူလဇနမ', `${sTrans.saturnNakName} → ${sTrans.janmaNakName} (${mm(sTrans.count)} လုံး · ${sTrans.activeGroup.durationLabel})\n${sTrans.activeGroup.effect}`, toneMap(sTrans.activeGroup.tone)],
+    ['မူလစနေ → မူလဇနမ', `${sNatal.saturnNakName} → ${sNatal.janmaNakName} (${mm(sNatal.count)} လုံး · ${sNatal.activeGroup.durationLabel})\n${sNatal.activeGroup.effect}`, toneMap(sNatal.activeGroup.tone)],
+  ]);
+
+  // 30. Pathi Rahu Chakra (ပထိ ရာဟုစက်)
+  const prCard = nextTab('pathirahu', 'ပထိ ရာဟုစက်', 'ပထိ ရာဟုစက် (၂၈ လုံးမူ)', '../nakshatra-angaphala/index.html#pathirahu');
+  const nPr = computePathiRahu(natalAngaSnap);
+  const tPr = computePathiRahu(transitAngaSnap);
+  addKvGrid(prCard, [
+    ['မူလ — တနင်္ဂနွေ + တနင်္လာ (ဒုတိယနည်း)', `${nPr.sun.group.shortName} (${nPr.sun.nak28.name}) + ${nPr.moon.group.shortName} (${nPr.moon.nak28.name})\n${nPr.method2.text}`, toneMap(nPr.method2.tone)],
+    ['ကောဇာ — တနင်္ဂနွေ + တနင်္လာ (ဒုတိယနည်း)', `${tPr.sun.group.shortName} (${tPr.sun.nak28.name}) + ${tPr.moon.group.shortName} (${tPr.moon.nak28.name})\n${tPr.method2.text}`, toneMap(tPr.method2.tone)],
+    ['မူလ ရာဟု / ကိတ် (ပထမနည်း)', `ရာဟု — ${nPr.rahu.nak28.name} (${nPr.rahu.group.name}): ${nPr.rahu.group.rahuEffect}\nကိတ် — ${nPr.ketu.nak28.name} (${nPr.ketu.group.name}): ${nPr.ketu.group.ketuEffect}`],
+    ['ကောဇာ ရာဟု / ကိတ် (ပထမနည်း)', `ရာဟု — ${tPr.rahu.nak28.name} (${tPr.rahu.group.name}): ${tPr.rahu.group.rahuEffect}\nကိတ် — ${tPr.ketu.nak28.name} (${tPr.ketu.group.name}): ${tPr.ketu.group.ketuEffect}`],
+  ]);
+
+  // 31. Chatu Pabba & Pancha Pabba Chakra (စတုပဗ္ဗစက် နှင့် ပဉ္စပဗ္ဗစက်)
+  const pbCard = nextTab('pabba', 'စတုပဗ္ဗ / ပဉ္စပဗ္ဗ', 'စတုပဗ္ဗစက် နှင့် ပဉ္စပဗ္ဗစက်', '../nakshatra-angaphala/index.html#pabba');
+  const selfNak28Num = siderealToNak28(natalAngaSnap.moon.lon).num;
+  const targetNak28Num = partnerStarIdx !== null
+    ? (partnerStarIdx >= 21 ? partnerStarIdx + 2 : partnerStarIdx + 1)
+    : siderealToNak28(transitAngaSnap.moon.lon).num;
+  const pbRes = computePabba(selfNak28Num, gender, targetNak28Num);
+  addKvGrid(pbCard, [
+    ['သုံးရမည့်စက် / မိမိအုပ်စု', `${pbRes.chakraName} (${pbRes.starGender.label})\nမိမိ — ${pbRes.initiatorNakName} (${pbRes.initGroup.name})`],
+    [partnerStarIdx !== null ? 'ဒုတိယလူနှင့် ယှဉ်ချက်' : 'ကောဇာစန်းနှင့် ယှဉ်ချက်', `${pbRes.targetNakName} (${pbRes.targetGroup.name})\n${pbRes.comparison.verdict}\n${pbRes.comparison.detail}`, toneMap(pbRes.comparison.tone)],
+  ]);
+
+  // 32. House / City Conquest Nakshatras (မြို့သိမ်း၊ အိမ်သိမ်းတဲ့ နက္ခတ်တွေ)
+  const hnCard = nextTab('housenak', 'မြို့သိမ်း/အိမ်သိမ်း', 'မြို့သိမ်း၊ အိမ်သိမ်းတဲ့ နက္ခတ်တွေ', '../nakshatra-angaphala/index.html#housenak');
+  const hnRes = computeHouseNakshatra(transitSun27.index, transitMoon27.index);
+  addKvGrid(hnCard, [
+    ['ကောဇာနေ → ကောဇာစန်း', `${hnRes.sunNakName} → ${hnRes.moonNakName} (${mm(hnRes.count)} လုံး · ${hnRes.activeGroup.origin})\n${hnRes.activeGroup.effect}`, toneMap(hnRes.activeGroup.tone)],
+  ]);
+
+  // 33. Paduma Chakra (ပဒုမ္မာစက်)
+  const pdCard = nextTab('paduma', 'ပဒုမ္မာစက်', 'ပဒုမ္မာစက် (စနေ)', '../nakshatra-angaphala/index.html#paduma');
+  const nPd = findPadumaZone(nSat.nakIndex);
+  const tPd = findPadumaZone(tSat.nakIndex);
+  addKvGrid(pdCard, [
+    ['မူလစနေ ပဒုမ္မာစက်', `${nPd.nakName} → ${nPd.zone.name} (ကျောပေးရန်)\nသမသတ် (တိုင်ပင်/အလှူ) — ${nPd.opposite.name} (${nPd.opposite.counselGroup})\nယတြာနေရာ — ${nPd.zone.yatraPlace}`],
+    ['ကောဇာစနေ ပဒုမ္မာစက်', `${tPd.nakName} → ${tPd.zone.name} (ကျောပေးရန်)\nသမသတ် (တိုင်ပင်/အလှူ) — ${tPd.opposite.name} (${tPd.opposite.counselGroup})\nယတြာနေရာ — ${tPd.zone.yatraPlace}`],
+  ]);
+
+  // 34. Sun Pata & Ravi Yoga (ရှာမပြီးသေးသော နက္ခတ်များ)
+  const spCard = nextTab('sunpata', 'ပါတ / ရဝိယုဂ်', 'ရှာမပြီးသေးသော နက္ခတ်များ (ပါတ / ရဝိယုဂ်)', '../nakshatra-angaphala/index.html#sunpata');
+  const nSp = computeSunPata(natalSun27.index, natalAngaSnap.planets);
+  const tSp = computeSunPata(transitSun27.index, transitAngaSnap.planets);
+  addTable(
+    spCard,
+    ['အမည် (လုံးမြောက်)', 'မူလနေမှ နက္ခတ် (ဂြိုဟ်)', 'ကောဇာနေမှ နက္ခတ် (ဂြိုဟ်)'],
+    nSp.items.map((nit, idx) => {
+      const tit = tSp.items[idx];
+      return {
+        hit: nit.hasMoon || tit.hasMoon || tit.nakIndex === natalMoon27.index,
+        cells: [
+          `${nit.name} (${mm(nit.count)})`,
+          `${nit.nakName}${nit.occupants.length ? ` · ${nit.occupants.map(o => o.symbol + o.name).join(' ')}` : ''}`,
+          `${tit.nakName}${tit.occupants.length ? ` · ${tit.occupants.map(o => o.symbol + o.name).join(' ')}` : ''}`,
+        ],
+      };
+    })
+  );
+
+  // 35. Nakshatra Dika Chakra (နက္ခတ္တ ဒိက စက်)
+  const dkCard = nextTab('dika', 'နက္ခတ္တ ဒိက စက်', 'နက္ခတ္တ ဒိက စက် (အရပ် ၈ မျက်နှာ)', '../nakshatra-angaphala/index.html#dika');
+  const birthWeekday = mstParts(birthInstant).weekday;
+  const nDk = computeDikaChakra(natalAngaSnap, birthWeekday);
+  const tDk = computeDikaChakra(transitAngaSnap, birthWeekday);
+  addKvGrid(dkCard, [
+    ['မူလ ချမ်းသာ/ကျော်ကြား နက္ခတ်ဝင် ဂြိုဟ်', `${mm(nDk.wealthPlanets.length)} လုံး (${nDk.hasWealthYoga ? '၃ လုံးနှင့်အထက် ★ ထင်ရှား' : '၃ လုံးအောက်'})\n${nDk.wealthPlanets.map(p => `${p.symbol}${p.name} (${p.dika.dir.shortName})`).join('၊ ') || 'မရှိ'}`, nDk.hasWealthYoga ? 'good' : ''],
+    ['မူလ မွေးနံဂြိုဟ် အရပ်', nDk.birthDayPlanet ? `${nDk.birthDayPlanet.symbol} ${nDk.birthDayPlanet.name} → ${nDk.birthDayPlanet.dika.dir.name} (${nDk.birthDayPlanet.dika.nak28.name})${nDk.birthDayPlanet.dika.isWealthStar ? ' ★ ချမ်းသာနက္ခတ်' : ''}` : '—'],
+    ['ကောဇာ ချမ်းသာ/ကျော်ကြား နက္ခတ်ဝင် ဂြိုဟ်', `${mm(tDk.wealthPlanets.length)} လုံး\n${tDk.wealthPlanets.map(p => `${p.symbol}${p.name} (${p.dika.dir.shortName})`).join('၊ ') || 'မရှိ'}`, tDk.hasWealthYoga ? 'good' : ''],
+  ]);
+
+  // 36. Kulakula Chakra (သရောဒယရဲ့ ကုလာကုလစက်)
+  const kkCard = nextTab('kulakula', 'ကုလာကုလစက်', 'သရောဒယရဲ့ ကုလာကုလစက်', '../nakshatra-angaphala/index.html#kulakula');
+  const nKk = computeKulakula(natalAngaSnap, birthInstant);
+  const tKk = computeKulakula(transitAngaSnap, transitInstant);
+  const kkLabel = cls => (CLASS_META[cls] || CLASS_META.kulakula).short;
+  addKvGrid(kkCard, [
+    ['မူလ (နက္ခတ် + တိထိ + နေ့)', `${nKk.trioVerdict}\nစန်း — ${nKk.moonNak28.name} (${kkLabel(nKk.moonCls)}) · တိထိ — ${nKk.tithi.paksha} ${mm(nKk.tithi.tithi15)} (${kkLabel(nKk.tithi.cls)}) · နေ့ — ${nKk.weekday.name} (${kkLabel(nKk.weekday.cls)})`, nKk.trioCounts.kula > nKk.trioCounts.akula ? 'good' : nKk.trioCounts.akula > nKk.trioCounts.kula ? 'alert' : ''],
+    ['ကောဇာ (နက္ခတ် + တိထိ + နေ့)', `${tKk.trioVerdict}\nစန်း — ${tKk.moonNak28.name} (${kkLabel(tKk.moonCls)}) · တိထိ — ${tKk.tithi.paksha} ${mm(tKk.tithi.tithi15)} (${kkLabel(tKk.tithi.cls)}) · နေ့ — ${tKk.weekday.name} (${kkLabel(tKk.weekday.cls)})`, tKk.trioCounts.kula > tKk.trioCounts.akula ? 'good' : tKk.trioCounts.akula > tKk.trioCounts.kula ? 'alert' : ''],
+  ]);
+
+  // 37. Janma 6 & Upagraha (ဇနမ ခြောက်ပါးနှင့် ဥပဂြဟ)
+  const j6Card = nextTab('janma6upa', 'ဇနမ ၆ ပါး ဥပဂြဟ', 'ဇနမ ခြောက်ပါးနှင့် ဥပဂြဟ (၂၇ နှင့် ၂၈ လုံးမူ)', '../nakshatra-angaphala/index.html#janma6upa');
+  const tJ6 = evaluateJanma6Upagraha(natalMoon27.index, transitAngaSnap, transitAngaSnap.planets);
+  const nJ6 = evaluateJanma6Upagraha(natalMoon27.index, natalAngaSnap, natalAngaSnap.planets);
+  const fmtJ6Hits = items => {
+    const hits = items.filter(it => it.readings.length);
+    return hits.length
+      ? hits.map(it => it.readings.map(r => `⚠ ${it.name} (${it.name27}) · ${r.upaName} — ${r.text}`).join('\n')).join('\n')
+      : '✓ ဥပဂြဟ ကင်းသည်';
+  };
+  addKvGrid(j6Card, [
+    ['ကောဇာနေ → ဇနမ ၆ ပါး (၂၇ လုံးမူ)', fmtJ6Hits(tJ6.hits27), tJ6.hits27.some(x => x.readings.length) ? 'alert' : 'good'],
+    ['ကောဇာနေ → ဇနမ ၆ ပါး (၂၈ လုံးမူ)', fmtJ6Hits(tJ6.hits28), tJ6.hits28.some(x => x.readings.length) ? 'alert' : 'good'],
+    ['မူလနေ → ဇနမ ၆ ပါး (၂၇ လုံးမူ)', fmtJ6Hits(nJ6.hits27), nJ6.hits27.some(x => x.readings.length) ? 'alert' : 'good'],
+    ['မူလနေ → ဇနမ ၆ ပါး (၂၈ လုံးမူ)', fmtJ6Hits(nJ6.hits28), nJ6.hits28.some(x => x.readings.length) ? 'alert' : 'good'],
+  ]);
+
   activateTab(preserveTabIndex, false);
 }
 
-let lastBirth = null;
-let lastTown = null;
+let lastState = null;
 
 form.addEventListener('submit', event => {
   event.preventDefault();
   errorEl.hidden = true;
   try {
     const birth = readBirth();
-    const town = cities[Number(citySelect.value)];
-    if (!town) throw new RangeError('Select city');
-    const transitRaw = byId('all-transit').value;
-    const transitInstant = transitRaw ? myanmarBirthInstant(...transitRaw.split('T')) : new Date();
+    const birthTown = cities[Number(citySelect.value)];
+    if (!birthTown) throw new RangeError('Select city');
+    const trCityVal = trCitySelect.value;
+    const transitTown = trCityVal !== '' && cities[Number(trCityVal)] ? cities[Number(trCityVal)] : birthTown;
+    const transitInstant = readOptionalTransit();
+    const gender = byId('all-gender').value || 'male';
+    const partnerRaw = partnerStarSelect.value;
+    const partnerStarIdx = partnerRaw !== '' ? Number(partnerRaw) : null;
 
-    lastBirth = birth;
-    lastTown = town;
+    lastState = { birth, birthTown, transitTown, gender, partnerStarIdx };
 
-    renderAllChakras(birth, transitInstant, town, 0);
+    renderAllChakras(birth, transitInstant, birthTown, transitTown, gender, partnerStarIdx, 0);
     form.hidden = true;
     outputSection.hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -676,9 +1030,19 @@ byId('all-edit-btn').addEventListener('click', () => {
 });
 
 byId('all-recalc-now').addEventListener('click', () => {
-  if (!lastBirth || !lastTown) return;
-  byId('all-transit').value = '';
-  renderAllChakras(lastBirth, new Date(), lastTown, activeTabIndex);
+  if (!lastState) return;
+  ['all-tr-day', 'all-tr-month', 'all-tr-year', 'all-tr-hour', 'all-tr-minute', 'all-tr-second', 'all-tr-period'].forEach(id => {
+    byId(id).value = '';
+  });
+  renderAllChakras(
+    lastState.birth,
+    new Date(),
+    lastState.birthTown,
+    lastState.transitTown,
+    lastState.gender,
+    lastState.partnerStarIdx,
+    activeTabIndex
+  );
 });
 
 tabPrevBtn.addEventListener('click', () => activateTab(activeTabIndex - 1, true));

@@ -37,6 +37,28 @@
   font-weight: 700;
 }
 
+.all-extra-fields {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #f5fbff;
+}
+
+.all-extra-fields summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--sky-accent);
+}
+
+.all-extra-body {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
 /* Result toolbar */
 .all-toolbar {
   display: flex;
