@@ -2409,72 +2409,289 @@ byId('tri-quick-form').addEventListener('submit', event => {
 
 let wishTransitInstant;
 
-function buildWishCompassSvg(selfAngle, blessingAngle) {
+const wishCompassDirNames = [
+  'မြောက်အရပ်', 'အရှေ့မြောက်ထောင့်', 'အရှေ့အရပ်', 'အရှေ့တောင်ထောင့်',
+  'တောင်အရပ်', 'အနောက်တောင်ထောင့်', 'အနောက်အရပ်', 'အနောက်မြောက်ထောင့်',
+];
+
+const wishCompassState = {
+  active: false,
+  heading: null,
+  smoothHeading: null,
+  hasAbsolute: false,
+  sensorReceived: false,
+  status: '',
+  timeoutId: null,
+  widgets: [],
+};
+
+function wishHeadingLabel(deg) {
+  const normalized = ((deg % 360) + 360) % 360;
+  return wishCompassDirNames[Math.round(normalized / 45) % 8];
+}
+
+function wishSignedAngleDiff(fromDeg, toDeg) {
+  return ((toDeg - fromDeg + 540) % 360) - 180;
+}
+
+function extractCompassHeading(event) {
+  if (typeof event.webkitCompassHeading === 'number' && !Number.isNaN(event.webkitCompassHeading)) {
+    return ((event.webkitCompassHeading % 360) + 360) % 360;
+  }
+  if (typeof event.alpha === 'number' && !Number.isNaN(event.alpha)) {
+    const screenAngle = window.screen?.orientation?.angle ?? window.orientation ?? 0;
+    return ((360 - event.alpha + screenAngle) % 360 + 360) % 360;
+  }
+  return null;
+}
+
+function onWishCompassOrientation(event) {
+  if (event.type === 'deviceorientationabsolute') {
+    wishCompassState.hasAbsolute = true;
+  } else if (wishCompassState.hasAbsolute && !event.webkitCompassHeading) {
+    return;
+  }
+  const heading = extractCompassHeading(event);
+  if (heading === null) return;
+  wishCompassState.sensorReceived = true;
+  if (wishCompassState.timeoutId) {
+    clearTimeout(wishCompassState.timeoutId);
+    wishCompassState.timeoutId = null;
+  }
+  wishCompassState.status = '';
+  wishCompassState.heading = heading;
+  if (wishCompassState.smoothHeading === null) {
+    wishCompassState.smoothHeading = heading;
+  } else {
+    const currentMod = ((wishCompassState.smoothHeading % 360) + 360) % 360;
+    wishCompassState.smoothHeading += wishSignedAngleDiff(currentMod, heading);
+  }
+  syncWishCompassWidgets();
+}
+
+function stopWishCompassSensor() {
+  wishCompassState.active = false;
+  wishCompassState.heading = null;
+  wishCompassState.smoothHeading = null;
+  wishCompassState.hasAbsolute = false;
+  wishCompassState.sensorReceived = false;
+  wishCompassState.status = '';
+  if (wishCompassState.timeoutId) {
+    clearTimeout(wishCompassState.timeoutId);
+    wishCompassState.timeoutId = null;
+  }
+  window.removeEventListener('deviceorientationabsolute', onWishCompassOrientation, true);
+  window.removeEventListener('deviceorientation', onWishCompassOrientation, true);
+  syncWishCompassWidgets();
+}
+
+async function startWishCompassSensor() {
+  if (typeof window.DeviceOrientationEvent === 'undefined') {
+    wishCompassState.status = 'ဤစက်တွင် သံလိုက်အိမ်မြှောင် ဆင်ဆာ မပါဝင်ပါ — အပေါ်ဘက်သည် မြောက်အရပ် (၀°) ဖြစ်ပြီး မျှားပြရာအရပ်သို့ မျက်နှာမူပါ။';
+    syncWishCompassWidgets();
+    return;
+  }
+  try {
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const permission = await DeviceOrientationEvent.requestPermission();
+      if (permission !== 'granted') {
+        wishCompassState.status = 'သံလိုက်အိမ်မြှောင် ဖတ်ခွင့် မရရှိပါ။ စက်၏ Motion & Orientation ခွင့်ပြုချက်ကို ဖွင့်ပေးပါ။';
+        syncWishCompassWidgets();
+        return;
+      }
+    }
+  } catch {
+    wishCompassState.status = 'သံလိုက်အိမ်မြှောင် ဖတ်ခွင့် တောင်းခံ၍ မရပါ။ HTTPS စာမျက်နှာတွင် ဖွင့်သုံးပါ။';
+    syncWishCompassWidgets();
+    return;
+  }
+  wishCompassState.active = true;
+  wishCompassState.hasAbsolute = false;
+  wishCompassState.sensorReceived = false;
+  wishCompassState.heading = null;
+  wishCompassState.smoothHeading = null;
+  wishCompassState.status = 'သံလိုက်အိမ်မြှောင် ချိတ်ဆက်နေပါသည်… ဖုန်းကို ရေပြင်ညီထားပြီး လှည့်ကြည့်ပါ။';
+  window.addEventListener('deviceorientationabsolute', onWishCompassOrientation, true);
+  window.addEventListener('deviceorientation', onWishCompassOrientation, true);
+  if (wishCompassState.timeoutId) clearTimeout(wishCompassState.timeoutId);
+  wishCompassState.timeoutId = setTimeout(() => {
+    if (wishCompassState.active && !wishCompassState.sensorReceived) {
+      wishCompassState.status = 'သံလိုက်အိမ်မြှောင် ဆင်ဆာ မတွေ့ပါ (ဖုန်း/တက်ဘလက်တွင်သာ အလိုအလျောက် လှည့်နိုင်ပါသည်) — အပေါ်ဘက်သည် မြောက်အရပ် (၀°) ဖြစ်ပါသည်။';
+      syncWishCompassWidgets();
+    }
+  }, 1800);
+  syncWishCompassWidgets();
+}
+
+function syncWishCompassWidgets() {
+  const { active, heading, smoothHeading, status } = wishCompassState;
+  for (const w of wishCompassState.widgets) {
+    w.toggleBtn.setAttribute('aria-pressed', String(active));
+    w.toggleBtn.textContent = active ? 'သံလိုက်အိမ်မြှောင် ပိတ်မည်' : 'သံလိုက်အိမ်မြှောင် ဖွင့်မည်';
+    w.wrapEl.classList.toggle('is-live', active && heading !== null);
+    if (active && heading !== null && smoothHeading !== null) {
+      const roundedHeading = Math.round(((heading % 360) + 360) % 360) % 360;
+      const diff = wishSignedAngleDiff(heading, w.targetAngle);
+      const absDiff = Math.abs(diff);
+      const aligned = absDiff <= 15;
+      w.dialEl.style.transform = `rotate(${-smoothHeading.toFixed(1)}deg)`;
+      w.wrapEl.classList.toggle('is-aligned', aligned);
+      w.headingEl.textContent = `လက်ရှိမျက်နှာမူရာ — ${mm(roundedHeading)}° (${wishHeadingLabel(roundedHeading)})`;
+      w.guidanceEl.hidden = false;
+      w.guidanceEl.className = 'wish-compass-guidance ' + (aligned ? 'is-ok' : 'is-turn');
+      w.guidanceEl.textContent = aligned
+        ? `✓ ${w.targetName}သို့ မှန်ကန်စွာ မျက်နှာမူနေပါပြီ`
+        : diff > 0
+          ? `ညာဘက်သို့ ${mm(Math.round(absDiff))}° လှည့်ပါ ↻`
+          : `ဘယ်ဘက်သို့ ${mm(Math.round(absDiff))}° လှည့်ပါ ↺`;
+    } else {
+      w.dialEl.style.transform = 'rotate(0deg)';
+      w.wrapEl.classList.remove('is-aligned');
+      w.headingEl.textContent = `ဦးတည်ရန် — ${w.targetName} (${mm(w.targetAngle)}°)`;
+      w.guidanceEl.hidden = true;
+      w.guidanceEl.textContent = '';
+    }
+    w.statusEl.textContent = status;
+    w.statusEl.hidden = !status;
+  }
+}
+
+function createWishCompassWidget({ targetAngle, targetName, accent, softFill, ariaLabel }) {
   const ns = 'http://www.w3.org/2000/svg';
+  const wrap = document.createElement('div');
+  wrap.className = 'wish-card-compass';
+  wrap.style.setProperty('--compass-accent', accent);
+
+  const pointerHint = document.createElement('div');
+  pointerHint.className = 'wish-compass-pointer';
+  pointerHint.innerHTML = '<span class="wish-pointer-tri" aria-hidden="true">▲</span><span>သင်မျက်နှာမူရာ</span>';
+
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '-46 -18 352 296');
+  svg.setAttribute('viewBox', '-48 -24 356 308');
   svg.setAttribute('class', 'wish-compass-svg');
-  svg.setAttribute('aria-label', 'အရပ် ၈ မျက်နှာ သံလိုက်အိမ်မြှောင်');
-  const cx = 130, cy = 130, r = 86;
+  svg.setAttribute('aria-label', ariaLabel);
+  const cx = 130, cy = 130, r = 84;
+
+  const dial = document.createElementNS(ns, 'g');
+  dial.setAttribute('class', 'wish-compass-dial');
+  dial.style.transformOrigin = `${cx}px ${cy}px`;
+
   const ring = document.createElementNS(ns, 'circle');
   ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', r);
   ring.setAttribute('fill', '#ffffff'); ring.setAttribute('stroke', '#9fcce8'); ring.setAttribute('stroke-width', '2');
-  svg.append(ring);
+  dial.append(ring);
+
   const inner = document.createElementNS(ns, 'circle');
   inner.setAttribute('cx', cx); inner.setAttribute('cy', cy); inner.setAttribute('r', 44);
   inner.setAttribute('fill', 'none'); inner.setAttribute('stroke', '#d7ebf8'); inner.setAttribute('stroke-dasharray', '3 3');
-  svg.append(inner);
+  dial.append(inner);
+
+  // Target ±22.5° highlighted sector wedge
+  const startRad = (targetAngle - 22.5 - 90) * Math.PI / 180;
+  const endRad = (targetAngle + 22.5 - 90) * Math.PI / 180;
+  const sx = cx + Math.cos(startRad) * (r - 2);
+  const sy = cy + Math.sin(startRad) * (r - 2);
+  const ex = cx + Math.cos(endRad) * (r - 2);
+  const ey = cy + Math.sin(endRad) * (r - 2);
+  const wedge = document.createElementNS(ns, 'path');
+  wedge.setAttribute('d', `M ${cx} ${cy} L ${sx.toFixed(2)} ${sy.toFixed(2)} A ${r - 2} ${r - 2} 0 0 1 ${ex.toFixed(2)} ${ey.toFixed(2)} Z`);
+  wedge.setAttribute('fill', softFill);
+  dial.append(wedge);
+
+  for (let deg = 0; deg < 360; deg += 15) {
+    const rad = (deg - 90) * Math.PI / 180;
+    const isMajor = deg % 45 === 0;
+    const tick = document.createElementNS(ns, 'line');
+    tick.setAttribute('x1', cx + Math.cos(rad) * (r - (isMajor ? 8 : 4)));
+    tick.setAttribute('y1', cy + Math.sin(rad) * (r - (isMajor ? 8 : 4)));
+    tick.setAttribute('x2', cx + Math.cos(rad) * r);
+    tick.setAttribute('y2', cy + Math.sin(rad) * r);
+    tick.setAttribute('stroke', deg === 0 ? '#c62828' : isMajor ? '#546b7d' : '#b7d2e4');
+    tick.setAttribute('stroke-width', deg === 0 ? '2.5' : isMajor ? '1.6' : '1');
+    dial.append(tick);
+  }
+
+  // Red North marker triangle on rim
+  const nTri = document.createElementNS(ns, 'polygon');
+  nTri.setAttribute('points', `${cx},${cy - r - 5} ${cx - 5},${cy - r + 5} ${cx + 5},${cy - r + 5}`);
+  nTri.setAttribute('fill', '#c62828');
+  dial.append(nTri);
+
   const labels = [
     [0, 'မြောက်'], [45, 'အရှေ့မြောက်'], [90, 'အရှေ့'], [135, 'အရှေ့တောင်'],
     [180, 'တောင်'], [225, 'အနောက်တောင်'], [270, 'အနောက်'], [315, 'အနောက်မြောက်'],
   ];
   for (const [deg, text] of labels) {
     const rad = (deg - 90) * Math.PI / 180;
-    const tick = document.createElementNS(ns, 'line');
-    tick.setAttribute('x1', cx + Math.cos(rad) * (r - 6));
-    tick.setAttribute('y1', cy + Math.sin(rad) * (r - 6));
-    tick.setAttribute('x2', cx + Math.cos(rad) * r);
-    tick.setAttribute('y2', cy + Math.sin(rad) * r);
-    tick.setAttribute('stroke', '#647889'); tick.setAttribute('stroke-width', '1.5');
-    svg.append(tick);
     const lbl = document.createElementNS(ns, 'text');
     lbl.setAttribute('x', cx + Math.cos(rad) * (r + 22));
     lbl.setAttribute('y', cy + Math.sin(rad) * (r + 22) + 4);
     lbl.setAttribute('text-anchor', 'middle');
-    lbl.setAttribute('class', 'wish-compass-label');
+    const isTarget = deg === targetAngle;
+    lbl.setAttribute('class', 'wish-compass-label' + (deg === 0 ? ' is-north' : '') + (isTarget ? ' is-target' : ''));
+    if (isTarget) lbl.setAttribute('fill', accent);
     lbl.textContent = text;
-    svg.append(lbl);
+    dial.append(lbl);
   }
-  const drawArrow = (deg, color, len) => {
-    const rad = (deg - 90) * Math.PI / 180;
-    const x2 = cx + Math.cos(rad) * len;
-    const y2 = cy + Math.sin(rad) * len;
-    const line = document.createElementNS(ns, 'line');
-    line.setAttribute('x1', cx); line.setAttribute('y1', cy);
-    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-    line.setAttribute('stroke', color); line.setAttribute('stroke-width', '4');
-    line.setAttribute('stroke-linecap', 'round');
-    const headLen = 11;
-    const a1 = rad + Math.PI * 0.82;
-    const a2 = rad - Math.PI * 0.82;
-    const poly = document.createElementNS(ns, 'polygon');
-    poly.setAttribute('points', `${x2},${y2} ${x2 + Math.cos(a1) * headLen},${y2 + Math.sin(a1) * headLen} ${x2 + Math.cos(a2) * headLen},${y2 + Math.sin(a2) * headLen}`);
-    poly.setAttribute('fill', color);
-    svg.append(line, poly);
-  };
-  drawArrow(selfAngle, '#15547b', r - 12);
-  drawArrow(blessingAngle, '#854078', r - 22);
+
+  // Target prayer direction arrow
+  const tRad = (targetAngle - 90) * Math.PI / 180;
+  const len = r - 12;
+  const x2 = cx + Math.cos(tRad) * len;
+  const y2 = cy + Math.sin(tRad) * len;
+  const line = document.createElementNS(ns, 'line');
+  line.setAttribute('x1', cx); line.setAttribute('y1', cy);
+  line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+  line.setAttribute('stroke', accent); line.setAttribute('stroke-width', '4.5');
+  line.setAttribute('stroke-linecap', 'round');
+  const headLen = 12;
+  const a1 = tRad + Math.PI * 0.82;
+  const a2 = tRad - Math.PI * 0.82;
+  const poly = document.createElementNS(ns, 'polygon');
+  poly.setAttribute('points', `${x2},${y2} ${x2 + Math.cos(a1) * headLen},${y2 + Math.sin(a1) * headLen} ${x2 + Math.cos(a2) * headLen},${y2 + Math.sin(a2) * headLen}`);
+  poly.setAttribute('fill', accent);
+  dial.append(line, poly);
+
   const dot = document.createElementNS(ns, 'circle');
-  dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', 5);
+  dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', 5.5);
   dot.setAttribute('fill', '#142e45');
-  svg.append(dot);
-  return svg;
+  dial.append(dot);
+
+  svg.append(dial);
+
+  const headingEl = document.createElement('p');
+  headingEl.className = 'wish-compass-heading';
+  headingEl.textContent = `ဦးတည်ရန် — ${targetName} (${mm(targetAngle)}°)`;
+
+  const guidanceEl = document.createElement('p');
+  guidanceEl.className = 'wish-compass-guidance';
+  guidanceEl.hidden = true;
+
+  const toggleBtn = document.createElement('button');
+  toggleBtn.type = 'button';
+  toggleBtn.className = 'wish-compass-toggle';
+  toggleBtn.setAttribute('aria-pressed', 'false');
+  toggleBtn.textContent = 'သံလိုက်အိမ်မြှောင် ဖွင့်မည်';
+  toggleBtn.addEventListener('click', () => {
+    if (wishCompassState.active) stopWishCompassSensor();
+    else startWishCompassSensor();
+  });
+
+  const statusEl = document.createElement('p');
+  statusEl.className = 'hint wish-compass-status';
+  statusEl.setAttribute('role', 'status');
+  statusEl.hidden = true;
+
+  wrap.append(pointerHint, svg, headingEl, guidanceEl, toggleBtn, statusEl);
+  wishCompassState.widgets.push({ targetAngle, targetName, accent, wrapEl: wrap, dialEl: dial, headingEl, guidanceEl, statusEl, toggleBtn });
+  return wrap;
 }
 
 function renderWishDirection(instant = wishTransitInstant || new Date()) {
   const live = byId('wish-live');
   const tableWrap = byId('wish-table');
   live.replaceChildren();
+  wishCompassState.widgets = [];
   const moon = janmaAt(instant);
   const info = wishDirectionForNakshatra(moon.index);
   const { entry, exit } = solarNakshatraWindow(instant, janmaAt);
@@ -2497,20 +2714,26 @@ function renderWishDirection(instant = wishTransitInstant || new Date()) {
   const selfCard = document.createElement('article');
   selfCard.className = 'entry wish-card-self';
   selfCard.innerHTML = `<h3>မိမိအတွက် ဆုတောင်းပြည့် အရပ်မျက်နှာ</h3><p class="wish-dir-main">${info.selfText}</p><p class="hint">မိမိ လိုရာ ဆုတစ်ခုတည်းကိုသာ တောင်းပါ။</p>`;
+  selfCard.append(createWishCompassWidget({
+    targetAngle: info.selfAngle,
+    targetName: info.self,
+    accent: '#15547b',
+    softFill: 'rgba(21, 84, 123, 0.16)',
+    ariaLabel: 'မိမိအတွက် ဆုတောင်းပြည့် သံလိုက်အိမ်မြှောင်',
+  }));
   const blessCard = document.createElement('article');
   blessCard.className = 'entry wish-card-blessing';
   blessCard.innerHTML = `<h3>သူတစ်ပါးကို ဆုပေးလျှင်လည်း ပြည့်စေသော အရပ်</h3><p class="wish-dir-main">${info.blessingText}</p><p class="hint">သူတစ်ပါးကို ဆုပေးရန်နှင့် မိမိအတွက်ပါ အသုံးပြုနိုင်ပါသည်။</p>`;
+  blessCard.append(createWishCompassWidget({
+    targetAngle: info.blessingAngle,
+    targetName: info.blessing,
+    accent: '#854078',
+    softFill: 'rgba(133, 64, 120, 0.16)',
+    ariaLabel: 'သူတစ်ပါးကို ဆုပေးရန် သံလိုက်အိမ်မြှောင်',
+  }));
   grid.append(selfCard, blessCard);
   live.append(grid);
-
-  const compassWrap = document.createElement('div');
-  compassWrap.className = 'wish-compass-wrap';
-  compassWrap.append(buildWishCompassSvg(info.selfAngle, info.blessingAngle));
-  const legend = document.createElement('p');
-  legend.className = 'wish-legend';
-  legend.innerHTML = '<span class="wish-legend-item"><span class="wish-dot-self">●</span> မိမိအတွက် ဆုတောင်းရန်</span><span class="wish-legend-item"><span class="wish-dot-blessing">●</span> သူတစ်ပါးကို ဆုပေးရန် / မိမိအတွက်</span>';
-  compassWrap.append(legend);
-  live.append(compassWrap);
+  syncWishCompassWidgets();
 
   const table = document.createElement('table');
   table.className = 'tri-readings-table latta-table wish-table';
@@ -3694,6 +3917,7 @@ byId('meinmamyat-pairs-form')?.addEventListener('submit', (event) => {
 
 function showPage() {
   const rawHash = window.location.hash.slice(1);
+  if (rawHash !== 'wish-result' && wishCompassState.active) stopWishCompassSensor();
   const hash = machineResults.has(rawHash) ? rawHash.replace(/(?:-(?:natal|transit))?-result$/, '') : ['practice', 'yatra7', 'yatra-food', 'yatra8'].includes(rawHash) ? 'yatra'
     : ['suriya-result', 'guru-result', 'upagraha-result', 'upagraha28-result', 'tripataki-result', 'panchang-result', 'akha-result'].includes(rawHash) ? rawHash.slice(0, -7) : rawHash;
   const route = /^nakshatra\/([0-6])\/([1-9]|[12][0-9]|30)\/(calculator|catalog)$/.exec(hash);

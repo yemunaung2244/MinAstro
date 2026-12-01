@@ -1224,20 +1224,59 @@ html { touch-action: pan-x pan-y; }
   color: #854078;
 }
 
-.wish-compass-wrap {
-  margin-top: 18px;
-  padding: 16px;
+.wish-card-compass {
+  margin-top: 6px;
+  padding: 12px 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fbfdff;
+  border-radius: 14px;
+  background: #ffffff;
   text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+.wish-card-compass.is-live {
+  border-color: var(--compass-accent, #15547b);
+}
+
+.wish-card-compass.is-aligned {
+  border-color: #1f7a4c;
+  background: #f2fbf5;
+  box-shadow: 0 0 0 3px rgba(31, 122, 76, 0.16);
+}
+
+.wish-compass-pointer {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: .76rem;
+  font-weight: 800;
+  color: var(--compass-accent, #15547b);
+  line-height: 1.2;
+}
+
+.wish-card-compass.is-aligned .wish-compass-pointer {
+  color: #1f7a4c;
+}
+
+.wish-pointer-tri {
+  font-size: .95rem;
+  line-height: 1;
 }
 
 .wish-compass-svg {
   display: block;
-  width: min(100%, 340px);
+  width: min(100%, 280px);
   height: auto;
   margin-inline: auto;
+}
+
+.wish-compass-dial {
+  transition: transform .12s linear;
+  will-change: transform;
 }
 
 .wish-compass-label {
@@ -1246,24 +1285,65 @@ html { touch-action: pan-x pan-y; }
   fill: var(--ink);
 }
 
-.wish-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 16px;
-  margin-top: 10px;
+.wish-compass-label.is-north {
+  fill: #c62828;
+  font-weight: 800;
+}
+
+.wish-compass-label.is-target {
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.wish-compass-heading {
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.wish-compass-guidance {
+  padding: 5px 12px;
+  border-radius: 999px;
   font-size: .84rem;
-  color: var(--muted);
+  font-weight: 800;
 }
 
-.wish-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.wish-compass-guidance.is-ok {
+  background: #dcfce7;
+  color: #166534;
 }
 
-.wish-dot-self { color: #15547b; font-weight: 900; }
-.wish-dot-blessing { color: #854078; font-weight: 900; }
+.wish-compass-guidance.is-turn {
+  background: #e6f4ff;
+  color: #15547b;
+}
+
+.wish-compass-toggle {
+  min-height: 42px;
+  padding: 7px 16px;
+  border: 1px solid var(--compass-accent, #15547b);
+  border-radius: 999px;
+  background: #f5fbff;
+  color: var(--compass-accent, #15547b);
+  font-size: .86rem;
+  font-weight: 750;
+}
+
+.wish-compass-toggle:hover {
+  background: #e4f4ff;
+}
+
+.wish-compass-toggle[aria-pressed="true"] {
+  background: var(--compass-accent, #15547b);
+  color: #ffffff;
+}
+
+.wish-compass-status {
+  font-size: .78rem;
+  line-height: 1.5;
+  max-width: 34ch;
+}
 
 .tri-table-scroll,
 .tri-board-scroll {
@@ -1389,16 +1469,14 @@ html { touch-action: pan-x pan-y; }
   .wish-dir-main {
     font-size: 1.12rem;
   }
-  .wish-compass-wrap {
-    padding: 12px 8px;
+  .wish-card-compass {
+    padding: 10px 8px 12px;
   }
   .wish-compass-svg {
-    width: min(100%, 300px);
+    width: min(100%, 260px);
   }
-  .wish-legend {
-    font-size: .8rem;
-    line-height: 1.5;
-    gap: 4px 12px;
+  .wish-compass-toggle {
+    width: 100%;
   }
   #wish-table {
     overflow-x: visible;
