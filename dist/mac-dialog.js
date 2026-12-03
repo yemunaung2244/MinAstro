@@ -1,4 +1,4 @@
-// Automatically enhance every <dialog> with a sticky deeper-blue header bar (title + MacBook red close button).
+// 2026 Minimalist Custom Dialog enhancer: sticky frosted header + MacBook red exit button.
 (() => {
   function enhanceDialog(dialog) {
     if (!(dialog instanceof HTMLDialogElement) || dialog.dataset.macDialog === 'true') return;
@@ -23,7 +23,6 @@
     if (titleEl) {
       header.append(titleEl);
       if (existingWrapper) {
-        // Remove empty legacy header wrapper if only hidden close controls remain
         const remainingVisible = [...existingWrapper.children].filter(
           (el) => el.tagName !== 'FORM' && !el.classList.contains('dialog-close') && el.dataset.macLegacyClose !== 'true'
         );
@@ -49,6 +48,11 @@
 
     header.append(closeBtn);
     dialog.prepend(header);
+
+    // Subtle scrolled state on sticky header
+    dialog.addEventListener('scroll', () => {
+      header.classList.toggle('is-scrolled', dialog.scrollTop > 6);
+    }, { passive: true });
 
     // Clicking on the backdrop closes the dialog smoothly
     dialog.addEventListener('click', (e) => {

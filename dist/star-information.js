@@ -348,6 +348,9 @@ export function openStarInformation(name) {
     const starDialogBody = document.createElement('div');
     starDialogBody.className = 'star-information-body';
     starDialog.append(header, starDialogBody);
+    starDialog.addEventListener('scroll', () => {
+      header.classList.toggle('is-scrolled', starDialog.scrollTop > 6);
+    }, { passive: true });
     starDialog.addEventListener('click', (e) => {
       if (e.target === starDialog) starDialog.close();
     });

@@ -1,37 +1,38 @@
-/* Unified macOS-style Dialog with Sticky Deeper-Blue Header & MacBook Red Exit Button */
+/* 2026 Minimalist Custom Dialog — Airy Frosted Glass, Sticky Seamless Header & MacBook Exit Button */
 dialog {
   box-sizing: border-box;
-  border: 1px solid #7eb3d6;
-  border-radius: 20px;
-  background: linear-gradient(180deg, #ffffff 0%, #f0f8ff 100%);
-  color: #102a40;
+  width: min(92vw, 44rem);
+  max-width: min(92vw, 44rem);
+  max-height: 86dvh;
+  padding: 0 26px 26px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #1e293b;
   box-shadow:
-    0 24px 64px rgba(10, 36, 58, 0.30),
-    0 6px 20px rgba(10, 36, 58, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  padding: 0 22px 22px;
-  max-width: min(94vw, 48rem);
-  max-height: 88dvh;
+    0 32px 72px -12px rgba(15, 23, 42, 0.22),
+    0 12px 28px -8px rgba(15, 23, 42, 0.10),
+    0 0 0 1px rgba(255, 255, 255, 0.7) inset;
   overflow: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 
 dialog[open] {
-  animation: macDialogPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: macDialogIn2026 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 dialog::backdrop {
-  background: rgba(10, 30, 48, 0.48);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: macBackdropFade 0.18s ease-out;
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  animation: macBackdropIn2026 0.2s ease-out;
 }
 
-@keyframes macDialogPop {
+@keyframes macDialogIn2026 {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.965);
+    transform: translateY(14px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -39,12 +40,12 @@ dialog::backdrop {
   }
 }
 
-@keyframes macBackdropFade {
+@keyframes macBackdropIn2026 {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-/* Sticky deeper-blue header bar containing title + MacBook exit button */
+/* Seamless sticky frosted header: blends cleanly at top, frosted divider on scroll */
 .mac-dialog-header {
   position: sticky;
   top: 0;
@@ -52,13 +53,20 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin: 0 -22px 16px;
-  padding: 13px 16px 13px 22px;
-  background: linear-gradient(135deg, #0d456b 0%, #165e8c 55%, #1d6fa3 100%);
-  color: #ffffff;
-  border-bottom: 1px solid #0a3452;
-  box-shadow: 0 3px 12px rgba(10, 38, 62, 0.22);
+  gap: 14px;
+  margin: 0 -26px 14px;
+  padding: 20px 22px 14px 26px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.mac-dialog-header.is-scrolled {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.14);
 }
 
 .mac-dialog-header h2,
@@ -66,105 +74,110 @@ dialog::backdrop {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  color: #ffffff !important;
-  font-size: clamp(1.04rem, 2.7vw, 1.24rem) !important;
-  font-weight: 800 !important;
-  line-height: 1.4 !important;
+  color: #0f172a !important;
+  font-size: clamp(1.08rem, 2.6vw, 1.28rem) !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.01em;
+  line-height: 1.38 !important;
   min-width: 0;
   flex: 1 1 auto;
   overflow-wrap: anywhere;
 }
 
-/* MacBook traffic-light red circular close button */
+/* Modern flat-refined MacBook red circular exit button */
 .mac-dialog-close {
   flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px !important;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px !important;
   padding: 0 !important;
   margin: 0 !important;
   border-radius: 50% !important;
-  border: 1px solid #d93b34 !important;
-  background: linear-gradient(180deg, #ff6c64 0%, #ff5f57 52%, #f14a42 100%) !important;
-  color: #5a0704 !important;
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.26),
-    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(224, 68, 62, 0.85) !important;
+  background: #ff5f57 !important;
+  color: #5c0905 !important;
+  box-shadow: 0 1px 3px rgba(255, 95, 87, 0.28);
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif !important;
-  font-size: 18px !important;
-  font-weight: 700 !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
   line-height: 1 !important;
   cursor: pointer;
-  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, box-shadow 0.16s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .mac-dialog-close:hover {
   transform: scale(1.08);
-  filter: brightness(1.05);
-  background: linear-gradient(180deg, #ff5b52 0%, #ff473e 55%, #e53a32 100%) !important;
-  color: #3d0200 !important;
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.52);
+  background: #ff473e !important;
+  color: #3d0300 !important;
+  box-shadow: 0 4px 12px rgba(255, 95, 87, 0.38);
 }
 
 .mac-dialog-close:active {
-  transform: scale(0.94);
-  background: #d93a32 !important;
-  color: #2b0000 !important;
+  transform: scale(0.92);
+  background: #e03c34 !important;
 }
 
 .mac-dialog-close:focus-visible {
-  outline: 3px solid rgba(255, 255, 255, 0.65);
+  outline: 2.5px solid rgba(255, 95, 87, 0.5);
   outline-offset: 2px;
 }
 
-/* Hide legacy duplicate close buttons inside enhanced dialogs */
+/* Clean body typography inside custom dialogs */
+dialog[data-mac-dialog="true"] p {
+  color: #334155;
+  line-height: 1.78;
+}
+
+dialog[data-mac-dialog="true"] h3 {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* Hide legacy duplicate close buttons */
 dialog[data-mac-dialog="true"] form[method="dialog"],
 dialog[data-mac-dialog="true"] .dialog-close,
 dialog[data-mac-dialog="true"] [data-mac-legacy-close="true"] {
   display: none !important;
 }
 
-/* Nice scrollbar inside macOS-style dialog */
+/* Minimal hairline scrollbar */
 dialog::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 dialog::-webkit-scrollbar-track {
   background: transparent;
 }
 dialog::-webkit-scrollbar-thumb {
-  background: rgba(16, 73, 110, 0.28);
+  background: rgba(15, 23, 42, 0.16);
   border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
 }
 dialog::-webkit-scrollbar-thumb:hover {
-  background: rgba(16, 73, 110, 0.45);
-  background-clip: content-box;
+  background: rgba(15, 23, 42, 0.30);
 }
 
 @media (max-width: 640px) {
   dialog {
-    padding: 0 16px 18px;
-    border-radius: 18px;
+    width: min(94vw, 44rem);
+    max-width: min(94vw, 44rem);
+    padding: 0 18px 20px;
+    border-radius: 22px;
   }
   .mac-dialog-header {
-    margin: 0 -16px 14px;
-    padding: 12px 14px 12px 16px;
+    margin: 0 -18px 12px;
+    padding: 16px 16px 12px 18px;
   }
   .mac-dialog-close {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px !important;
-    font-size: 19px !important;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px !important;
+    font-size: 18px !important;
   }
 }
 

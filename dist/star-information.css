@@ -1,16 +1,23 @@
-@import url('./mac-dialog.css?v=20261204-v2');
+@import url('./mac-dialog.css?v=20261204-v3');
 
 .star-information-dialog {
-  width: min(94vw, 48rem);
-  max-height: 88dvh;
+  width: min(92vw, 44rem);
+  max-height: 86dvh;
   box-sizing: border-box;
   overflow: auto;
   overflow-wrap: anywhere;
 }
-.star-information-dialog h3 { margin: 1.15rem 0 0.35rem; padding-top: 0.75rem; border-top: 1px solid #d7ebf8; font-size: 1.02rem; color: #15547b; }
-.star-information-dialog h3:first-child { margin-top: 0.5rem; padding-top: 0; border-top: 0; }
-.star-information-dialog p { white-space: pre-line; margin: 0 0 0.65rem; line-height: 1.72; }
-.star-information-dialog button:not(.mac-dialog-close) { min-height: 44px; font: inherit; }
+.star-information-dialog h3 {
+  margin: 1.25rem 0 0.45rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+.star-information-dialog h3:first-child { margin-top: 0.25rem; padding-top: 0; border-top: 0; }
+.star-information-dialog p { white-space: pre-line; margin: 0 0 0.7rem; line-height: 1.78; color: #334155; }
+.star-information-dialog button:not(.mac-dialog-close) { min-height: 40px; font: inherit; }
 
 button[data-star-information]:not(.star-list-button) {
   display: inline;
@@ -27,25 +34,26 @@ button[data-star-information]:not(.star-list-button) {
 }
 
 .pariyaya-viewer {
-  margin: 0.4rem 0 0.85rem;
+  margin: 0.5rem 0 0.95rem;
 }
 
 .pariyaya-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.9rem;
 }
 
 .pariyaya-chip,
 .star-information-dialog .pariyaya-chip {
-  min-height: 36px;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid #b8d8ec;
+  min-height: 34px;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgba(15, 23, 42, 0.10);
   border-radius: 999px;
-  background: #ffffff;
-  color: #154566;
-  font-size: 0.88rem;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 600;
   line-height: 1.35;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -53,16 +61,17 @@ button[data-star-information]:not(.star-list-button) {
 
 .pariyaya-chip:hover,
 .star-information-dialog .pariyaya-chip:hover {
-  background: #e6f4fd;
-  border-color: #7eb6d9;
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.18);
+  color: #0f172a;
 }
 
 .pariyaya-chip[aria-pressed="true"],
 .star-information-dialog .pariyaya-chip[aria-pressed="true"] {
-  background: #15547b;
-  border-color: #15547b;
+  background: #0f172a;
+  border-color: #0f172a;
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .pariyaya-list {
@@ -71,22 +80,22 @@ button[data-star-information]:not(.star-list-button) {
 }
 
 .pariyaya-item {
-  padding: 0.75rem 0.95rem;
-  border: 1px solid #d4e8f6;
-  border-radius: 12px;
-  background: #ffffff;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 14px;
+  background: #f8fafc;
 }
 
 .pariyaya-list.is-single .pariyaya-item {
-  padding: 0.95rem 1.1rem;
-  border-color: #8cc2e3;
-  background: #f0f8ff;
+  padding: 1rem 1.15rem;
+  border-color: rgba(15, 23, 42, 0.12);
+  background: #f8fafc;
 }
 
 .pariyaya-label {
   font-weight: 700;
-  font-size: 0.95rem;
-  color: #15547b;
+  font-size: 0.92rem;
+  color: #0f172a;
   margin-bottom: 0.35rem;
 }
 
@@ -94,6 +103,6 @@ button[data-star-information]:not(.star-list-button) {
 .star-information-dialog .pariyaya-value {
   margin: 0;
   white-space: pre-line;
-  line-height: 1.75;
-  color: #142e45;
+  line-height: 1.78;
+  color: #334155;
 }
