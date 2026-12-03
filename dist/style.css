@@ -2075,3 +2075,119 @@ main :where(th, td) { border: 1px solid #aacbdf; }
 .jamitra-summary-table th { width: 42%; }
 .jamitra-summary-table :is(th, td) { overflow-wrap: anywhere; }
 :is(#jamitra, #meinmamyat) .tri-table-scroll { overflow-x: visible; }
+
+/* Metta (မေတ္တာပို့) page */
+.metta-controls {
+  margin-block: 14px 16px;
+}
+.metta-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.metta-quick-btn {
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #9fcce8;
+  border-radius: 12px;
+  background: #eaf6ff;
+  color: #15547b;
+  font-size: .9rem;
+  font-weight: 750;
+  text-align: center;
+}
+.metta-quick-btn:hover {
+  background: #15547b;
+  border-color: #15547b;
+  color: #ffffff;
+}
+.metta-select-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.metta-prayer-card {
+  background: linear-gradient(180deg, #f3faff 0%, #ffffff 100%);
+  border-color: #9fcce8;
+  padding: clamp(16px, 3vw, 24px);
+  margin-bottom: 16px;
+}
+.metta-prayer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.metta-prayer-head h2 {
+  font-size: clamp(1.08rem, 3vw, 1.32rem);
+  color: #12486b;
+}
+.metta-copy-btn {
+  min-height: 40px;
+  padding: 5px 14px;
+  background: #ffffff;
+}
+.metta-prayer-body {
+  display: grid;
+  gap: 12px;
+  font-size: .98rem;
+  line-height: 1.9;
+  color: #142e45;
+}
+.metta-chant-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #e8f5ff;
+  border: 1px solid #c3e2f4;
+  text-align: center;
+  font-weight: 750;
+  color: #103d5c;
+}
+.metta-sharing-lines {
+  padding: 12px;
+  border-radius: 12px;
+  background: #eef8f2;
+  border: 1px solid #c0e2ce;
+  text-align: center;
+  font-weight: 750;
+  color: #1c4e36;
+  display: grid;
+  gap: 4px;
+}
+.metta-chapter-card {
+  padding: clamp(16px, 3vw, 24px);
+  gap: 12px;
+  line-height: 1.9;
+}
+.metta-chapter-card h2 {
+  font-size: clamp(1.06rem, 2.8vw, 1.28rem);
+  color: #12486b;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.metta-quote {
+  margin: 4px 0;
+  padding: 12px 16px;
+  border-inline-start: 4px solid #15547b;
+  border-radius: 10px;
+  background: #f2f9ff;
+  display: grid;
+  gap: 10px;
+}
+@media (max-width: 670px) {
+  .metta-select-row {
+    grid-template-columns: 1fr;
+  }
+  .metta-chant-grid {
+    font-size: .86rem;
+    padding: 10px 6px;
+    gap: 6px 4px;
+  }
+}

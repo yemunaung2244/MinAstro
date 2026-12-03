@@ -4051,6 +4051,141 @@ byId('meinmamyat-pairs-form')?.addEventListener('submit', (event) => {
   window.location.hash = 'meinmamyat-pairs-result';
 });
 
+// --- Metta (မေတ္တာပို့) ---
+const mettaPlanets = [
+  'တနင်္ဂနွေဂြိုဟ်', 'တနင်္လာဂြိုဟ်', 'အင်္ဂါဂြိုဟ်', 'ဗုဒ္ဓဟူးဂြိုဟ်',
+  'ကြာသပတေးဂြိုဟ်', 'သောကြာဂြိုဟ်', 'စနေဂြိုဟ်', 'ရာဟုဂြိုဟ်', 'ကိတ်ဂြိုဟ်',
+];
+const mettaPlanetSelect = byId('metta-planet');
+const mettaStarSelect = byId('metta-star');
+let mettaCurrentTarget = { name: mettaPlanets[0], isPlanet: true };
+
+if (mettaPlanetSelect && mettaStarSelect) {
+  mettaPlanetSelect.add(new Option('— ဂြိုဟ် ရွေးပါ —', ''));
+  mettaPlanets.forEach((p, idx) => mettaPlanetSelect.add(new Option(`${mm(idx + 1)}။ ${p}`, p)));
+  mettaStarSelect.add(new Option('— နက္ခတ် ရွေးပါ —', ''));
+  yatraNames.forEach((n, idx) => mettaStarSelect.add(new Option(`${mm(idx + 1)}။ ${n}နက္ခတ်`, `${n}နက္ခတ်`)));
+}
+
+function buildMettaPlainText(targetName, isPlanet) {
+  const rulerPhrase = isPlanet ? `${targetName}မင်းနှင့်တကွ ${targetName}၏` : `${targetName}နှင့်တကွ ${targetName}၏`;
+  return [
+    `${targetName}၏ လွှမ်းမိုးမှုမှ ကင်းလွတ်တော်မူပြီးကြသည်ဖြစ်၍ သံသရာ တစ်ဖက်ကမ်းသို့ ကူးမြောက် ရောက်ရှိတော်မူပြီးကြကုန်သော ဘုရားရှင်တို့နှင့်တကွ ရဟန္တာ အရှင်သူမြတ်များအား ရိုသေမြတ်နိုးစွာ ကန်တော့ပါ၏။`,
+    `ဤသို့ ကန်တော့ရသော အကျိုးအားကြောင့် ဘုရားတပြည့်တော် နှင့်တကွ ဘုရားတပြည့်တော်အပေါ်တွင် ကျေးဇူးရှိကြကုန်သူ အလုံးစုံ၊ ဘုရားတပြည့်တော်နှင့် ဆက်စပ်ပတ်သက်ကြကုန်သူ အလုံးစုံ၊ ဘုရားတပြည့်တော် သွားလေရာ လာလေရာတွင် မှီတင်းနေထိုင်ကြကုန်သူ အလုံးစုံ - ထိုအလုံးစုံကုန်သော လူ နတ် ဗြဟ္မာ သတ္တဝါ ဝေနေယျာအားလုံးတို့သည် ${targetName}မှ ဖော်ပြသော ဆိုးကျိုး အထွေထွေတို့မှ ကင်းလွတ်ငြိမ်းလျက် ကောင်းကျိုး အထွေထွေတို့ကို ကောင်းမွန်ထင်ရှားစွာ ရရှိပိုင်ဆိုင်ကြရပါစေသတည်း။`,
+    `${rulerPhrase} လွှမ်းမိုးမှုအောက်တွင် ရှိခဲ့ ရှိဆဲဖြစ်သော အလုံးစုံကုန်သော လူ နတ် ဗြဟ္မာ သတ္တဝါ ဝေနေယျာအားလုံးတို့သည် -`,
+    'ကျန်းမာကြပါစေ။   ကျန်းမာကြပါစေ။   ကျန်းမာကြပါစေ။\nချမ်းသာကြပါစေ။   ချမ်းသာကြပါစေ။   ချမ်းသာကြပါစေ။\nကျန်းမာကြပါစေ။   ကျန်းမာကြပါစေ။   ကျန်းမာကြပါစေ။\nချမ်းသာကြပါစေ။   ချမ်းသာကြပါစေ။   ချမ်းသာကြပါစေ။\nကျန်းမာကြပါစေ။   ကျန်းမာကြပါစေ။   ကျန်းမာကြပါစေ။\nချမ်းသာကြပါစေ။   ချမ်းသာကြပါစေ။   ချမ်းသာကြပါစေ။',
+    'အသင်တို့ ပေးပို့သော မေတ္တာဓါတ်များကို အကျွန်ုပ်မှ နှစ်သက်မြတ်နိုးစွာ ခံယူပါ၏။ အကျွန်ုပ်အား ရင်မှ ဖွားသော သားအရင်းပမာ မေတ္တာထားတော်မူနိုင်ကြပါစေ။',
+    'အသင်တို့အား အကျွန်ုပ် ပြုခဲ့ပြီးသမျှသော ကုသိုလ်ကောင်းမှု အလုံးစုံတို့ကို ထပ်တူ ထပ်မျှ ရရှိကြစေရန် အမျှအတမ်း ပေးဝေပါ၏။ မကြားခြင်း၊ မသိခြင်း၊ မရရှိခြင်းဟူ၍ မရှိကြပါပဲ ကြားသိရရှိကြသည်ဖြစ်၍ ဝမ်းမြောက်ဝမ်းသာ သာဓု အနုမောဒနာ ခေါ်ဆိုတော်မူနိုင်ကြပါစေကုန်သတည်း။',
+    'အကျွန်ုပ်မှလည်း အသင်တို့ ပေးဝေအပ်သော အမျှအတမ်းတို့ကို လှိုက်လှဲကြည်ညိုစွာဖြင့် သာဓုခေါ်ဆိုအပ်ပါကုန်၏။',
+    'ကုသိုလ် အမျှ အမျှ အမျှ - သာဓု သာဓု သာဓု\nကုသိုလ် အမျှ အမျှ အမျှ - သာဓု သာဓု သာဓု\nကုသိုလ် အမျှ အမျှ အမျှ - သာဓု သာဓု သာဓု',
+  ].join('\n\n');
+}
+
+function renderMettaPrayer(targetName, isPlanet) {
+  mettaCurrentTarget = { name: targetName, isPlanet };
+  const heading = byId('metta-prayer-heading');
+  const body = byId('metta-prayer-body');
+  if (!heading || !body) return;
+  heading.textContent = `${targetName} မေတ္တာပို့ ဖတ်စာ`;
+  const status = byId('metta-copy-status');
+  if (status) status.hidden = true;
+  body.replaceChildren();
+
+  const rulerPhrase = isPlanet ? `${targetName}မင်းနှင့်တကွ ${targetName}၏` : `${targetName}နှင့်တကွ ${targetName}၏`;
+  const addP = (text) => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    body.append(p);
+  };
+  addP(`${targetName}၏ လွှမ်းမိုးမှုမှ ကင်းလွတ်တော်မူပြီးကြသည်ဖြစ်၍ သံသရာ တစ်ဖက်ကမ်းသို့ ကူးမြောက် ရောက်ရှိတော်မူပြီးကြကုန်သော ဘုရားရှင်တို့နှင့်တကွ ရဟန္တာ အရှင်သူမြတ်များအား ရိုသေမြတ်နိုးစွာ ကန်တော့ပါ၏။`);
+  addP(`ဤသို့ ကန်တော့ရသော အကျိုးအားကြောင့် ဘုရားတပြည့်တော် နှင့်တကွ ဘုရားတပြည့်တော်အပေါ်တွင် ကျေးဇူးရှိကြကုန်သူ အလုံးစုံ၊ ဘုရားတပြည့်တော်နှင့် ဆက်စပ်ပတ်သက်ကြကုန်သူ အလုံးစုံ၊ ဘုရားတပြည့်တော် သွားလေရာ လာလေရာတွင် မှီတင်းနေထိုင်ကြကုန်သူ အလုံးစုံ - ထိုအလုံးစုံကုန်သော လူ နတ် ဗြဟ္မာ သတ္တဝါ ဝေနေယျာအားလုံးတို့သည် ${targetName}မှ ဖော်ပြသော ဆိုးကျိုး အထွေထွေတို့မှ ကင်းလွတ်ငြိမ်းလျက် ကောင်းကျိုး အထွေထွေတို့ကို ကောင်းမွန်ထင်ရှားစွာ ရရှိပိုင်ဆိုင်ကြရပါစေသတည်း။`);
+  addP(`${rulerPhrase} လွှမ်းမိုးမှုအောက်တွင် ရှိခဲ့ ရှိဆဲဖြစ်သော အလုံးစုံကုန်သော လူ နတ် ဗြဟ္မာ သတ္တဝါ ဝေနေယျာအားလုံးတို့သည် -`);
+
+  const chantGrid = document.createElement('div');
+  chantGrid.className = 'metta-chant-grid';
+  for (let row = 0; row < 6; row++) {
+    const phrase = row % 2 === 0 ? 'ကျန်းမာကြပါစေ။' : 'ချမ်းသာကြပါစေ။';
+    for (let col = 0; col < 3; col++) {
+      const span = document.createElement('span');
+      span.textContent = phrase;
+      chantGrid.append(span);
+    }
+  }
+  body.append(chantGrid);
+
+  addP('အသင်တို့ ပေးပို့သော မေတ္တာဓါတ်များကို အကျွန်ုပ်မှ နှစ်သက်မြတ်နိုးစွာ ခံယူပါ၏။ အကျွန်ုပ်အား ရင်မှ ဖွားသော သားအရင်းပမာ မေတ္တာထားတော်မူနိုင်ကြပါစေ။');
+  addP('အသင်တို့အား အကျွန်ုပ် ပြုခဲ့ပြီးသမျှသော ကုသိုလ်ကောင်းမှု အလုံးစုံတို့ကို ထပ်တူ ထပ်မျှ ရရှိကြစေရန် အမျှအတမ်း ပေးဝေပါ၏။ မကြားခြင်း၊ မသိခြင်း၊ မရရှိခြင်းဟူ၍ မရှိကြပါပဲ ကြားသိရရှိကြသည်ဖြစ်၍ ဝမ်းမြောက်ဝမ်းသာ သာဓု အနုမောဒနာ ခေါ်ဆိုတော်မူနိုင်ကြပါစေကုန်သတည်း။');
+  addP('အကျွန်ုပ်မှလည်း အသင်တို့ ပေးဝေအပ်သော အမျှအတမ်းတို့ကို လှိုက်လှဲကြည်ညိုစွာဖြင့် သာဓုခေါ်ဆိုအပ်ပါကုန်၏။');
+
+  const shareBox = document.createElement('div');
+  shareBox.className = 'metta-sharing-lines';
+  for (let i = 0; i < 3; i++) {
+    const line = document.createElement('p');
+    line.textContent = 'ကုသိုလ် အမျှ အမျှ အမျှ - သာဓု သာဓု သာဓု';
+    shareBox.append(line);
+  }
+  body.append(shareBox);
+}
+
+function refreshMettaLive() {
+  const todayDate = myanmarNow().slice(0, 10);
+  const todayPlanet = mettaPlanets[weekdayFor(todayDate)] || mettaPlanets[0];
+  const todayStar = `${yatraNames[janmaAt(new Date()).index]}နက္ခတ်`;
+  const pBtn = byId('metta-today-planet');
+  const sBtn = byId('metta-today-star');
+  if (pBtn) {
+    pBtn.textContent = `ယနေ့ နေ့နံ — ${todayPlanet}`;
+    pBtn.dataset.target = todayPlanet;
+  }
+  if (sBtn) {
+    sBtn.textContent = `ယနေ့ စန်းယှဉ် — ${todayStar}`;
+    sBtn.dataset.target = todayStar;
+  }
+  if (mettaPlanetSelect && !mettaPlanetSelect.value && mettaStarSelect && !mettaStarSelect.value) {
+    mettaPlanetSelect.value = todayPlanet;
+    renderMettaPrayer(todayPlanet, true);
+  }
+}
+
+mettaPlanetSelect?.addEventListener('change', () => {
+  if (!mettaPlanetSelect.value) return;
+  if (mettaStarSelect) mettaStarSelect.value = '';
+  renderMettaPrayer(mettaPlanetSelect.value, true);
+});
+mettaStarSelect?.addEventListener('change', () => {
+  if (!mettaStarSelect.value) return;
+  if (mettaPlanetSelect) mettaPlanetSelect.value = '';
+  renderMettaPrayer(mettaStarSelect.value, false);
+});
+byId('metta-today-planet')?.addEventListener('click', (event) => {
+  const val = event.currentTarget.dataset.target || mettaPlanets[0];
+  if (mettaPlanetSelect) mettaPlanetSelect.value = val;
+  if (mettaStarSelect) mettaStarSelect.value = '';
+  renderMettaPrayer(val, true);
+});
+byId('metta-today-star')?.addEventListener('click', (event) => {
+  const val = event.currentTarget.dataset.target || `${yatraNames[0]}နက္ခတ်`;
+  if (mettaStarSelect) mettaStarSelect.value = val;
+  if (mettaPlanetSelect) mettaPlanetSelect.value = '';
+  renderMettaPrayer(val, false);
+});
+byId('metta-copy-btn')?.addEventListener('click', async () => {
+  const text = buildMettaPlainText(mettaCurrentTarget.name, mettaCurrentTarget.isPlanet);
+  const status = byId('metta-copy-status');
+  try {
+    await navigator.clipboard.writeText(text);
+    if (status) {
+      status.textContent = `${mettaCurrentTarget.name} မေတ္တာပို့ ဖတ်စာကို ကူးယူပြီးပါပြီ။`;
+      status.hidden = false;
+    }
+  } catch {
+    if (status) {
+      status.textContent = 'အလိုအလျောက် ကူးယူ၍ မရပါ — စာသားကို ဖိရွေးပြီး ကူးယူနိုင်ပါသည်။';
+      status.hidden = false;
+    }
+  }
+});
+
 function showPage() {
   const rawHash = window.location.hash.slice(1);
   if (rawHash !== 'wish-result' && wishCompassState.active) stopWishCompassSensor();
@@ -4065,7 +4200,7 @@ function showPage() {
   const generalLinks = [...generalTabs.querySelectorAll('[data-yatra-tab]')];
   const isGeneralPage = generalLinks.some(link => link.dataset.yatraTab === hash);
   const page = entry ? 'nakshatra-detail'
-    : ['catalog', 'calculator', 'suriya', 'guru', 'upagraha', 'upagraha28', 'tripataki', 'latta', 'dashayoga', 'jamitra', 'meinmamyat', 'wish', 'panchang', 'akha', 'saved', 'books'].includes(hash) || isGeneralPage || isYatraPage ? hash : 'home';
+    : ['catalog', 'calculator', 'suriya', 'guru', 'upagraha', 'upagraha28', 'tripataki', 'latta', 'dashayoga', 'jamitra', 'meinmamyat', 'wish', 'metta', 'panchang', 'akha', 'saved', 'books'].includes(hash) || isGeneralPage || isYatraPage ? hash : 'home';
   byId('akha').hidden = page !== 'akha';
   const showAkhaResult = rawHash === 'akha-result' && akhaHasResult;
   byId('akha-form-title').hidden = showAkhaResult;
@@ -4102,6 +4237,12 @@ function showPage() {
   const isBooks = page === 'books';
   byId('books').hidden = !isBooks;
   if (isBooks) byId('books-title').focus();
+  const isMetta = page === 'metta';
+  if (byId('metta')) byId('metta').hidden = !isMetta;
+  if (isMetta) {
+    refreshMettaLive();
+    byId('metta-title')?.focus();
+  }
   const isSaved = page === 'saved';
   byId('saved-charts').hidden = !isSaved;
   if (isSaved) renderSavedCharts();
@@ -4151,8 +4292,8 @@ function showPage() {
       }
     }
   }
-  byId('nadika-hero').hidden = isHome || isSuriya || isUpa || isYatraPage || page === 'tripataki' || page === 'latta' || page === 'dashayoga' || page === 'jamitra' || page === 'meinmamyat' || page === 'wish' || page === 'panchang' || page === 'akha' || isSaved || isBooks;
-  byId('nadika-tabs').hidden = isHome || isSuriya || isUpa || isYatraPage || page === 'tripataki' || page === 'latta' || page === 'dashayoga' || page === 'jamitra' || page === 'meinmamyat' || page === 'wish' || page === 'panchang' || page === 'akha' || isSaved || isBooks;
+  byId('nadika-hero').hidden = isHome || isSuriya || isUpa || isYatraPage || page === 'tripataki' || page === 'latta' || page === 'dashayoga' || page === 'jamitra' || page === 'meinmamyat' || page === 'wish' || page === 'panchang' || page === 'akha' || isSaved || isBooks || isMetta;
+  byId('nadika-tabs').hidden = isHome || isSuriya || isUpa || isYatraPage || page === 'tripataki' || page === 'latta' || page === 'dashayoga' || page === 'jamitra' || page === 'meinmamyat' || page === 'wish' || page === 'panchang' || page === 'akha' || isSaved || isBooks || isMetta;
   byId('nakshatra-detail').hidden = !entry;
   if (entry) {
     renderNakshatraDetail(entry, route[3]);
