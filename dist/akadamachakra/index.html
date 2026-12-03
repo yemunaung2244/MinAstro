@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dff3ff">
+  <meta name="description" content="သရောဒယကျမ်းလာ အ က ဍ မ စက် — နာမည်အက္ခရာတွက်ချက်ခြင်း၊ ဖို/မ/နပုန်း၊ ရာသီထောက်ကြည့်ခြင်းနှင့် ယတြာချေခြင်း">
+  <title>အ က ဍ မ စက်</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="module" src="app.js?v=2"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell nav">
+      <a class="brand" href="../index.html#home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>အ က ဍ မ စက်</span>
+        <span class="brand-sub">· သရောဒယ</span>
+      </a>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a class="save-chart-link" href="../index.html#home">← ပင်မစာမျက်နှာ</a>
+        <button type="button" id="open-saved-btn" class="save-chart-link">Saved</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell app-main">
+    <div class="page-title-block">
+      <h1>အ က ဍ မ စက်</h1>
+      <p class="hint">နာမည်အက္ခရာ (၃) စားအကြွင်း၊ အစ/အဆုံး ရာသီနှင့် ဓာတ်၊ ဆက်ဆံပတ်သက်မှု ရာသီထောက်ကြည့်ခြင်းနှင့် ယတြာချေခြင်း</p>
+    </div>
+
+    <nav class="mode-tabs" aria-label="အ က ဍ မ စက် မီနူး">
+      <a href="#calc" data-tab="calc" aria-current="page">တွက်ချက်ရန်</a>
+      <a href="#results" data-tab="results">ရလဒ်</a>
+      <a href="#table" data-tab="table">ရာသီအက္ခရာဇယား</a>
+      <a href="#guide" data-tab="guide">ကျမ်းပါလမ်းညွှန်</a>
+    </nav>
+
+    <!-- TAB 1: CALCULATOR -->
+    <section id="panel-calc">
+      <form id="akdm-form" class="panel controls">
+        <div class="form-two-col">
+          <label class="field">
+            မိမိ နာမည် / စကားလုံး
+            <input id="primary-name" type="text" maxlength="120" placeholder="ဥပမာ — မင်းနိုင်" required autocomplete="off">
+            <small>မြန်မာ သို့မဟုတ် အင်္ဂလိပ် (ဥပမာ XAU) ထည့်သွင်းတွက်ချက်နိုင်သည်</small>
+          </label>
+          <label class="field">
+            ဆက်ဆံပတ်သက်မည့် အမည် (ရွေးချယ်ထည့်နိုင်သည်)
+            <input id="target-name" type="text" maxlength="120" placeholder="ဥပမာ — နက္ခတ်မှတ်စု၊ ရန်ကုန်၊ တနင်္ဂနွေ" autocomplete="off">
+            <small>သက်ရှိ/သက်မဲ့၊ စာအုပ်၊ မြို့၊ ဂြိုဟ် သို့မဟုတ် ယတြာပစ္စည်းအမည်</small>
+          </label>
+        </div>
+
+        <div class="quick-examples" id="quick-examples">
+          <span class="quick-examples-label">စာအုပ်ပါ ဥပမာများ −</span>
+        </div>
+
+        <div class="wish-actions">
+          <button class="janma-submit" type="submit"><span aria-hidden="true">✦</span> တွက်ချက်မည်</button>
+          <button class="akha-edit" type="button" id="save-btn">သိမ်းမည်</button>
+          <button class="akha-edit" type="button" id="clear-btn">ရှင်းလင်းမည်</button>
+        </div>
+        <p id="calc-error" class="error-msg" role="status"></p>
+      </form>
+
+    </section>
+
+    <section id="panel-results" hidden>
+      <h2>တွက်ချက်မှု ရလဒ်</h2>
+      <p id="results-empty" class="hint" hidden>ရလဒ်ကြည့်ရန် <a href="#calc">နာမည်ထည့်ပြီး တွက်ချက်ပါ</a>။</p>
+      <div id="calc-output" class="results-stack" aria-live="polite"></div>
+    </section>
+
+    <!-- TAB 2: 12-RASHI REFERENCE TABLE -->
+    <section id="panel-table" hidden>
+      <div class="panel controls">
+        <div class="form-two-col">
+          <label class="field">
+            ရာသီ / အက္ခရာ / ဂဏန်း / အရောင် ရှာရန်
+            <input id="ref-search" type="search" placeholder="ဥပမာ — မိဿ၊ မ၊ ၅၊ အနီရောင်">
+          </label>
+          <label class="field">
+            ဓာတ်ကြီး ၄ ပါးဖြင့် စစ်ထုတ်ရန်
+            <select id="ref-element">
+              <option value="all">အားလုံး (၁၂ ရာသီ · အက္ခရာ ၄၈ လုံး)</option>
+              <option value="တေဇော">တေဇောဓာတ် (မိဿ၊ သိဟ်၊ ဓနု)</option>
+              <option value="ပထဝီ">ပထဝီဓာတ် (ပြိဿ၊ ကန်၊ မကာရ)</option>
+              <option value="ဝါယော">ဝါယောဓာတ် (မေထုန်၊ တူ၊ ကုမ္ဘ)</option>
+              <option value="အာပေါ">အာပေါဓာတ် (ကရကဋ်၊ ဗြိစ္ဆာ၊ မိန်)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="ref-cards" class="rashi-cards-grid"></div>
+    </section>
+
+    <!-- TAB 3: GUIDE -->
+    <section id="panel-guide" hidden>
+      <div class="guide-stack">
+        <article class="entry">
+          <h2>အသုံးပြုနည်း — ပထမ အဆင့်</h2>
+          <p>နာမည်မှာပါတဲ့ အက္ခရာ အားလုံးရဲ့ သတ်မှတ်ဂဏန်းတွေကို ပေါင်းပြီး <strong>(၃) နဲ့ စား</strong> ပါ။</p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>အကြွင်း</th>
+                  <th>ဖို / မ</th>
+                  <th>အမျိုးအစား</th>
+                  <th>အကျိုးပေး</th>
+                  <th>တည်ရာ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>အကြွင်း ၁</strong></td>
+                  <td>အဖို</td>
+                  <td>ဇီဝ</td>
+                  <td>လာဘ် ရခြင်း</td>
+                  <td>ကောင်းကင်</td>
+                </tr>
+                <tr>
+                  <td><strong>အကြွင်း ၂</strong></td>
+                  <td>အမ</td>
+                  <td>ဓာတု</td>
+                  <td>လာဘ် မရခြင်း</td>
+                  <td>မြေအောက်</td>
+                </tr>
+                <tr>
+                  <td><strong>အကြွင်း ၀</strong></td>
+                  <td>နပုန်း</td>
+                  <td>မူလ</td>
+                  <td>ဆုံးရှုံး ပျက်ပြားခြင်း</td>
+                  <td>မြေပေါ်</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">ဥပမာ − <strong>မင်းနိုင်</strong> တွင် မင်း (၅) + နိုင် (၈) = ၁၃၊ (၃) ဖြင့်စားလျှင် <strong>အကြွင်း ၁</strong> (အဖို၊ ဇီဝ၊ လာဘ်ရခြင်း)။ မင်း (မိဿ) မှ နိုင် (ဗြိစ္ဆာ) သို့ တစ်တန့် – ရှစ်တန့်။ မိဿ (တေဇော) နှင့် ဗြိစ္ဆာ (အာပေါ)။</p>
+        </article>
+
+        <article class="entry">
+          <h2>အသုံးပြုနည်း — ဒုတိယ အဆင့် (ရာသီထောက်ကြည့်ခြင်း)</h2>
+          <p>မိမိ နာမည် အစစာလုံး ရှိရာ ရာသီကနေ မိမိ ဆက်ဆံ ပတ်သက်ရမယ့် သက်ရှိသက်မဲ့တို့ရဲ့ နာမည် အစစာလုံး ရှိရာ ရာသီကို ထောက်ကြည့်ပါ။</p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ရာသီအုပ်စု</th>
+                  <th>ကျရောက်သည့် တန့် (ဘာဝ)</th>
+                  <th>အဟော</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>ပထမရာသီ</strong></td>
+                  <td>၁ တန့်၊ ၅ တန့်၊ ၉ တန့်</td>
+                  <td>လိုရာ ပြီးမြောက်ခြင်း။</td>
+                </tr>
+                <tr>
+                  <td><strong>ဒုတိယရာသီ</strong></td>
+                  <td>၂ တန့်၊ ၆ တန့်၊ ၁၀ တန့်</td>
+                  <td>လိုရာ အကျိုး ရရှိအောင် မိမိဘက်မှ ထိုက်သင့်သော ကံ၊ ဉာဏ်၊ လုံ့လ ဝီရိယ စိုက်ထုတ်ရခြင်း။</td>
+                </tr>
+                <tr>
+                  <td><strong>တတိယရာသီ</strong></td>
+                  <td>၃ တန့်၊ ၇ တန့်၊ ၁၁ တန့်</td>
+                  <td>လိုရာ အကျိုး အလွန် လွယ်ကူစွာ ပြီးမြောက်ခြင်း။</td>
+                </tr>
+                <tr>
+                  <td><strong>စတုတ္ထရာသီ</strong></td>
+                  <td>၄ တန့်၊ ၈ တန့်၊ ၁၂ တန့်</td>
+                  <td>ရန်ဘက်ကျခြင်း။</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">ဥပမာ − မင်းနိုင် (မိဿ) မှ နက္ခတ်မှတ်စု (န – ဗြိစ္ဆာ) သို့ ထောက်လျှင် <strong>စတုတ္ထရာသီ (ရှစ်တန့်ဘာဝ)</strong> တွင် ကျသည်။</p>
+        </article>
+
+        <article class="entry">
+          <h2>အဆင့်မြင့် အသုံးပြုနည်း</h2>
+          <ul class="guide-list">
+            <li><strong>အစစာလုံး နှင့် အဆုံးစာလုံး ရာသီ −</strong> နာမည်အစစာလုံး တည်ရာ ရာသီကို <em>“ရုပ်သက်၊ နာမ်သက်၊ ဓာတ်သက် အလုံးစုံတို့ တည်ရာ ရာသီ”</em> ဟု ခေါ်သည်။ နာမည် နောက်ဆုံးစာလုံး တည်ရာ ရာသီသည် အစစာလုံးက ဖော်ပြနေသော ရုပ်သက်၊ နာမ်သက်၊ ဓာတ်သက် အလုံးစုံကို မည်သို့ အားဖြည့်ကူညီပေးနေသနည်းကို ကြည့်ရန် ဖြစ်သည်။</li>
+            <li><strong>လဂ်တပ်၍ ဟောခြင်း −</strong> နာမည် အစစာလုံး ရှိရာ ရာသီကို လဂ်တပ်ပြီး မူလ/ကောဇာ ဂြိုဟ်စီးဂြိုဟ်မြင်များနှင့် တွဲဖက်ဟောပြောနိုင်သည်။</li>
+            <li><strong>ဘာသာစကားအားလုံးတွင် အသုံးပြုနိုင်ခြင်း −</strong> အခေါ်အဝေါ် ပြောင်းလဲသည်နှင့် တန်ဖိုးနှင့် အကျိုးသက်ရောက်မှု ပြောင်းလဲသည်။ ဥပမာ − တနင်္ဂနွေကို ဟင်ဒီလို ရဝိ၊ အင်္ဂလိပ်လို Sun၊ ဗမာစကားမှာ ရွှေ၊ စတော့ဈေးကွက်တွင် XAU ဟု သတ်မှတ်သည်။ အင်္ဂလိပ်သရ ၅ လုံး <code>a, e, i, o, u</code> သည် <code>အ၊ ဧ (အေ)၊ အိ၊ ဩ (အို)၊ ဥ</code> တို့နှင့် အတူတူဖြစ်သည်။</li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h2>ယတြာ ချေခြင်း</h2>
+          <p>မိမိ နာမည် အစစာလုံး ရှိရာ ရာသီမှ <strong>သုံးတန့် (၃)၊ ခုနစ်တန့် (၇)၊ ဆယ့်တစ်တန့် (၁၁)</strong> တို့တွင် <strong>ကောဇာ တနင်္လာ</strong> သို့မဟုတ် ဇီဝကာရက <strong>ကောဇာ ကြာသပတေး</strong> ရောက်ရှိချိန်၌ မိမိ အစစာလုံး ရာသီ၏ <strong>သတ်မှတ်အရောင်ရှိသော ပစ္စည်းများ</strong>ကို ဘုရားလှူဒါန်းခြင်းဖြင့် ရုပ်၊ နာမ်၊ ဓာတ် အားလုံး အားပြည့်စင်ကြယ်လာစေသည်။</p>
+          <p class="hint">ထပ်မံ အစဉ်အကြယ် တွက်လိုပါက လှူဒါန်းမည့် ပစ္စည်းအမည် (ဥပမာ − နှင်းဆီပန်း) ကိုပါ ဖို/မ/နပုန်းနှင့် ရာသီ ချိန်ဆတွက်ချက်နိုင်ပါသည်။</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Saved Entries Dialog -->
+  <dialog id="saved-dialog" class="app-dialog" aria-labelledby="saved-dialog-title">
+    <div class="dialog-head">
+      <h2 id="saved-dialog-title">သိမ်းထားသော အ က ဍ မ စက် တွက်ကိန်းများ</h2>
+      <form method="dialog"><button class="dialog-close" autofocus>ပိတ်ရန်</button></form>
+    </div>
+    <p id="saved-status" class="hint"></p>
+    <div id="saved-list" class="saved-list"></div>
+  </dialog>
+
+  <!-- Syllable Override Dialog -->
+  <dialog id="override-dialog" class="app-dialog" aria-labelledby="override-dialog-title">
+    <div class="dialog-head">
+      <h2 id="override-dialog-title">အက္ခရာ ပြင်ဆင်ရွေးချယ်ရန်</h2>
+      <form method="dialog"><button class="dialog-close">ပိတ်ရန်</button></form>
+    </div>
+    <p id="override-hint" class="hint"></p>
+    <div id="override-grid" class="override-grid"></div>
+  </dialog>
+</body>
+</html>
