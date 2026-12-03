@@ -1,0 +1,172 @@
+/* Unified macOS-style Dialog & Fixed Top-Right MacBook Exit Button */
+dialog {
+  box-sizing: border-box;
+  border: 1px solid rgba(176, 212, 236, 0.92);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4faff 100%);
+  color: #142e45;
+  box-shadow:
+    0 24px 64px rgba(13, 38, 60, 0.26),
+    0 6px 20px rgba(13, 38, 60, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  padding: 20px 22px 22px;
+  max-width: min(94vw, 48rem);
+  max-height: 88dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+dialog[open] {
+  animation: macDialogPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+dialog::backdrop {
+  background: rgba(14, 34, 52, 0.44);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: macBackdropFade 0.18s ease-out;
+}
+
+@keyframes macDialogPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes macBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Sticky top-right bar that floats without shifting dialog flow */
+.mac-dialog-close-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: flex-end;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  margin: -4px -4px 0 0;
+}
+
+/* MacBook traffic-light red circular close button */
+.mac-dialog-close {
+  pointer-events: auto;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid #e0443e !important;
+  background: linear-gradient(180deg, #ff6c64 0%, #ff5f57 52%, #f14a42 100%) !important;
+  color: #5a0704 !important;
+  box-shadow:
+    0 2px 8px rgba(224, 68, 62, 0.34),
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mac-dialog-close:hover {
+  transform: scale(1.08);
+  filter: brightness(1.04);
+  background: linear-gradient(180deg, #ff5b52 0%, #ff473e 55%, #e53a32 100%) !important;
+  color: #3d0200 !important;
+  box-shadow:
+    0 4px 12px rgba(224, 68, 62, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.mac-dialog-close:active {
+  transform: scale(0.94);
+  background: #d93a32 !important;
+  color: #2b0000 !important;
+}
+
+.mac-dialog-close:focus-visible {
+  outline: 3px solid rgba(255, 95, 87, 0.45);
+  outline-offset: 2px;
+}
+
+/* Keep dialog titles clear of the pinned top-right exit button */
+dialog[data-mac-dialog="true"] > h2:first-of-type,
+dialog[data-mac-dialog="true"] .dialog-head,
+dialog[data-mac-dialog="true"] .controls-head,
+dialog[data-mac-dialog="true"] .all-saved-head {
+  padding-inline-end: 42px;
+}
+
+dialog[data-mac-dialog="true"] > h2:first-of-type {
+  margin-top: 0;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #d5e9f6;
+  color: #103b59;
+  font-size: clamp(1.08rem, 2.8vw, 1.32rem);
+}
+
+/* Hide legacy duplicate close buttons inside enhanced dialogs */
+dialog[data-mac-dialog="true"] form[method="dialog"],
+dialog[data-mac-dialog="true"] .dialog-close,
+dialog[data-mac-dialog="true"] [data-mac-legacy-close="true"] {
+  display: none !important;
+}
+
+/* Nice scrollbar inside macOS-style dialog */
+dialog::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+dialog::-webkit-scrollbar-track {
+  background: transparent;
+}
+dialog::-webkit-scrollbar-thumb {
+  background: rgba(21, 84, 123, 0.22);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+dialog::-webkit-scrollbar-thumb:hover {
+  background: rgba(21, 84, 123, 0.38);
+  background-clip: content-box;
+}
+
+@media (max-width: 640px) {
+  dialog {
+    padding: 16px 16px 18px;
+    border-radius: 18px;
+  }
+  .mac-dialog-close {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px !important;
+    font-size: 19px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open],
+  dialog::backdrop {
+    animation: none;
+  }
+}

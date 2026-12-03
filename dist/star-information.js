@@ -332,16 +332,29 @@ export function openStarInformation(name) {
     starDialog.id = 'star-information';
     starDialog.setAttribute('aria-labelledby', 'star-information-title');
     starDialog.className = 'star-information-dialog';
+    starDialog.dataset.macDialog = 'true';
+    const closeBar = document.createElement('div');
+    closeBar.className = 'mac-dialog-close-bar';
+    const starClose = document.createElement('button');
+    starClose.type = 'button';
+    starClose.className = 'mac-dialog-close';
+    starClose.setAttribute('aria-label', 'ပိတ်ရန်');
+    starClose.title = 'ပိတ်ရန်';
+    starClose.textContent = '×';
+    starClose.addEventListener('click', () => starDialog.close());
+    closeBar.append(starClose);
     const starDialogTitle = document.createElement('h2');
     starDialogTitle.id = 'star-information-title';
     const starDialogBody = document.createElement('div');
-    const starClose = document.createElement('button');
-    starClose.textContent = 'ပိတ်ရန်';
-    starClose.addEventListener('click', () => starDialog.close());
-    starDialog.append(starDialogTitle, starDialogBody, starClose);
+    starDialogBody.className = 'star-information-body';
+    starDialog.append(closeBar, starDialogTitle, starDialogBody);
+    starDialog.addEventListener('click', (e) => {
+      if (e.target === starDialog) starDialog.close();
+    });
     document.body.append(starDialog);
   }
-  const [starDialogTitle, starDialogBody] = starDialog.children;
+  const starDialogTitle = starDialog.querySelector('#star-information-title');
+  const starDialogBody = starDialog.querySelector('.star-information-body');
   const index = yatraNames.indexOf(name);
   starDialogTitle.textContent = name + 'နက္ခတ်';
   starDialogBody.replaceChildren();
