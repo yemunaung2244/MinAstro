@@ -333,8 +333,10 @@ export function openStarInformation(name) {
     starDialog.setAttribute('aria-labelledby', 'star-information-title');
     starDialog.className = 'star-information-dialog';
     starDialog.dataset.macDialog = 'true';
-    const closeBar = document.createElement('div');
-    closeBar.className = 'mac-dialog-close-bar';
+    const header = document.createElement('div');
+    header.className = 'mac-dialog-header';
+    const starDialogTitle = document.createElement('h2');
+    starDialogTitle.id = 'star-information-title';
     const starClose = document.createElement('button');
     starClose.type = 'button';
     starClose.className = 'mac-dialog-close';
@@ -342,12 +344,10 @@ export function openStarInformation(name) {
     starClose.title = 'ပိတ်ရန်';
     starClose.textContent = '×';
     starClose.addEventListener('click', () => starDialog.close());
-    closeBar.append(starClose);
-    const starDialogTitle = document.createElement('h2');
-    starDialogTitle.id = 'star-information-title';
+    header.append(starDialogTitle, starClose);
     const starDialogBody = document.createElement('div');
     starDialogBody.className = 'star-information-body';
-    starDialog.append(closeBar, starDialogTitle, starDialogBody);
+    starDialog.append(header, starDialogBody);
     starDialog.addEventListener('click', (e) => {
       if (e.target === starDialog) starDialog.close();
     });
