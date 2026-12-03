@@ -2250,3 +2250,131 @@ main :where(th, td) { border: 1px solid #aacbdf; }
   display: grid;
   gap: 10px;
 }
+#metta-tantra-card {
+  margin-top: 16px;
+}
+.metta-tantra-sub {
+  margin: 8px 0 2px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #15547b;
+}
+.metta-tantra-live {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid #82b7d5;
+  border-radius: 12px;
+  background: #eaf6ff;
+}
+.metta-tantra-live-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.metta-tantra-live-title {
+  font-weight: 800;
+  color: #103b59;
+}
+.metta-tantra-live-dirs,
+.metta-tantra-janma-ul {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 4px;
+  font-size: .92rem;
+}
+.metta-tantra-groups {
+  display: grid;
+  gap: 10px;
+}
+.metta-tantra-group {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9fcff;
+  display: grid;
+  gap: 8px;
+}
+.metta-tantra-group.is-active {
+  border-color: #15547b;
+  background: #eef8ff;
+  box-shadow: 0 0 0 2px #15547b1a;
+}
+.metta-tantra-group h4 {
+  margin: 0;
+  font-size: .94rem;
+  color: #12486b;
+}
+.metta-tantra-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.metta-tantra-chip {
+  padding: 5px 10px;
+  border: 1px solid #b5d4e6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #142e45;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.metta-tantra-chip:hover {
+  border-color: #15547b;
+  background: #e1f2fc;
+}
+.metta-tantra-chip.is-today {
+  background: #15547b;
+  border-color: #15547b;
+  color: #ffffff;
+}
+.metta-tantra-special {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.metta-tantra-special > div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f7fbff;
+}
+.metta-tantra-special dt {
+  font-weight: 800;
+  color: #15547b;
+}
+.metta-tantra-special dd {
+  margin: 2px 0 0;
+}
+.metta-tantra-janma-box {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #9fcce8;
+  border-radius: 12px;
+  background: #f2f9ff;
+}
+.metta-tantra-practice-list {
+  display: grid;
+  gap: 10px;
+}
+.metta-tantra-practice-item {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fafdff;
+}
+.metta-tantra-practice-item h4 {
+  margin: 0 0 6px;
+  font-size: .95rem;
+  color: #12486b;
+}
+.metta-tantra-practice-item ul {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 4px;
+}

@@ -4070,12 +4070,96 @@ const mettaGuardianDays = [
   { day: 6, label: 'စနေနေ့', east: 'အဿလိဿနက္ခတ်', south: 'ဝိသာခါနက္ခတ်', west: 'သရဝဏ်နက္ခတ်', north: 'ဘရဏီနက္ခတ်' },
 ];
 
+const mettaTantraGroups = [
+  {
+    id: 'east-north',
+    title: 'အရှေ့အရပ် သို့မဟုတ် မြောက်အရပ်',
+    directions: [
+      { name: 'အရှေ့အရပ်', note: 'မိမိအဖို့ လေးစားပူဇော်ထိုက်သော (သက်ရှိထင်ရှား ရှိနေဆဲ) အမိ၊ အဖ၊ ဆရာ၊ သက်ကြီးဝါကြီး၊ ကျေးဇူးရှင်များအား မေတ္တာပို့ရန်။' },
+      { name: 'မြောက်အရပ်', note: 'မိမိ ကိုးကွယ်အားထားရာဖြစ်သော နတ်ဗြဟ္မာ အစရှိသည်တို့အား မေတ္တာပို့ရန်၊ မေတ္တာတောင်းခံရန်။' },
+    ],
+    practiceTitle: 'မြောက်အရပ် နက္ခတ်အုပ်စု ကျင့်စဉ်',
+    practiceItems: [
+      'အသုဘသညာ ပွားများခြင်း။',
+      'မရဏာနုဿတိ ပွားများခြင်း။',
+      'ယမမင်း (ပဉ္စမတွဲ ဘရဏီနက္ခတ်အကြောင်းမှ ကျင့်စဉ်များ)။',
+    ],
+    stars: [
+      [0, 'အဿဝဏီနက္ခတ်'], [1, 'ဘရဏီနက္ခတ်'], [9, 'မာဃနက္ခတ်'],
+      [10, 'ပြုဗ္ဗာဖလဂုဏီနက္ခတ်'], [11, 'ဥတြဖလဂုဏီနက္ခတ်'], [14, 'သွာတိနက္ခတ်'],
+      [15, 'ဝိသာခါနက္ခတ်'], [24, 'ပြုဗ္ဗာဘဒြပိုဒ်နက္ခတ်'], [25, 'ဥတြဘဒြပိုဒ်နက္ခတ်'],
+    ],
+  },
+  {
+    id: 'center',
+    title: 'အလယ်ဗဟို၊ အထက်နှင့် အောက်',
+    directions: [
+      { name: 'အလယ်ဗဟို (အထက် / အောက်)', note: 'မိမိကိုယ်မိမိ မေတ္တာပို့ရန်၊ သူတော်ကောင်းတို့ ပို့သသော မေတ္တာကို အထူးပြုခံယူရန် (အထက်အရပ်ဆိုလျှင် ပက်လက်လှဲလျောင်းရင်း မေတ္တာပို့နိုင်)။' },
+    ],
+    practiceTitle: 'အလယ်ဗဟို နက္ခတ်အုပ်စု ကျင့်စဉ်',
+    practiceItems: [
+      'မေတ္တာ ခံယူခြင်း။',
+      'သစ်ပင် စိုက်ခြင်း။',
+      'မိမိနှင့် ဆက်စပ်လာသမျှသော သက်ရှိ သက်မဲ့ အလုံးစုံကို မိမိ တတ်စွမ်းသည့်ဘက်မှ ကာကွယ်ခြင်း၊ ကူညီခြင်း၊ စောင့်ရှောက်ခြင်း။',
+    ],
+    stars: [
+      [2, 'ကြတ္တိကာနက္ခတ်'], [3, 'ရောဟဏီနက္ခတ်'], [7, 'ဖုသျှနက္ခတ်'],
+      [8, 'အဿလိဿနက္ခတ်'], [13, 'စိတြနက္ခတ်'], [21, 'သရဝဏ်နက္ခတ်'],
+      [22, 'ဓနသိဒ္ဓိနက္ခတ်'], [23, 'သတ္တဘိသနက္ခတ်'], [26, 'ရေဝတီနက္ခတ်'],
+    ],
+  },
+  {
+    id: 'west-south',
+    title: 'အနောက်အရပ် သို့မဟုတ် တောင်အရပ်',
+    directions: [
+      { name: 'အနောက်အရပ်', note: 'မိမိ၏ လက်အောက်ငယ်သား၊ တပြည့်၊ သားသမီး၊ အခြွေအရံတို့အား မေတ္တာပို့ရန်။' },
+      { name: 'တောင်အရပ်', note: 'မိမိအဖို့ လေးစားပူဇော်ထိုက်သော (သေလွန်ပြီးဖြစ်သော) အမိအဖ၊ ဆရာ၊ သက်ကြီးဝါကြီး၊ ကျေးဇူးရှင်များအား မေတ္တာပို့ရန်။' },
+    ],
+    practiceTitle: 'တောင်အရပ် နက္ခတ်အုပ်စု ကျင့်စဉ်',
+    practiceItems: [
+      'ဝစီကံ သီလလေးပါး။',
+      'ဗြဟ္မစိုရ်တရား လေးပါး။',
+      'ကတိသစ္စာ အထူး တည်ကြည်ခြင်း။',
+    ],
+    stars: [
+      [4, 'မိဂသီနက္ခတ်'], [5, 'အဒြနက္ခတ်'], [6, 'ပုဏ္ဏဖုသျှနက္ခတ်'],
+      [12, 'ဟဿတနက္ခတ်'], [16, 'အနုရာဓနက္ခတ်'], [17, 'ဇေဋ္ဌနက္ခတ်'],
+      [18, 'မူလနက္ခတ်'], [19, 'ပြုဗ္ဗာသာန်နက္ခတ်'], [20, 'ဥတြသာန်နက္ခတ်'],
+    ],
+  },
+];
+
+const mettaTantraJanmaSelect = byId('metta-tantra-janma');
 if (mettaPlanetSelect && mettaStarSelect) {
   mettaPlanetSelect.add(new Option('— ဂြိုဟ် ရွေးပါ —', ''));
   mettaPlanets.forEach((p, idx) => mettaPlanetSelect.add(new Option(`${mm(idx + 1)}။ ${p}`, p)));
   mettaStarSelect.add(new Option('— နက္ခတ် ရွေးပါ —', ''));
   yatraNames.forEach((n, idx) => mettaStarSelect.add(new Option(`${mm(idx + 1)}။ ${n}နက္ခတ်`, `${n}နက္ခတ်`)));
   mettaStarSelect.add(new Option('၂၈။ အဘီဇိနက္ခတ်', 'အဘီဇိနက္ခတ်'));
+}
+if (mettaTantraJanmaSelect) {
+  mettaTantraJanmaSelect.add(new Option('— မိမိ ဇနမနက္ခတ် ရွေးပါ —', ''));
+  yatraNames.forEach((n, idx) => mettaTantraJanmaSelect.add(new Option(`${mm(idx + 1)}။ ${n}နက္ခတ်`, String(idx))));
+  mettaTantraJanmaSelect.addEventListener('change', () => {
+    const box = byId('metta-tantra-janma-result');
+    if (!box) return;
+    box.replaceChildren();
+    if (mettaTantraJanmaSelect.value === '') return;
+    const idx = Number(mettaTantraJanmaSelect.value);
+    const grp = mettaTantraGroups.find(g => g.stars.some(([i]) => i === idx));
+    if (!grp) return;
+    const h = document.createElement('p');
+    h.className = 'metta-tantra-live-title';
+    h.textContent = `${yatraNames[idx]}နက္ခတ် → ${grp.practiceTitle}`;
+    const ul = document.createElement('ul');
+    ul.className = 'metta-tantra-janma-ul';
+    for (const item of grp.practiceItems) {
+      const li = document.createElement('li');
+      li.textContent = item;
+      ul.append(li);
+    }
+    box.append(h, ul);
+  });
 }
 
 function buildMettaPlainText(targetName, isPlanet) {
@@ -4229,11 +4313,67 @@ function renderMettaGuardianNakshatras(todayDay) {
   tableWrap.append(table);
 }
 
+function renderMettaTantra(todayMoonIdx) {
+  const liveWrap = byId('metta-tantra-live');
+  const groupsWrap = byId('metta-tantra-groups');
+  if (!liveWrap || !groupsWrap) return;
+
+  const activeGrp = mettaTantraGroups.find(g => g.stars.some(([i]) => i === todayMoonIdx)) || mettaTantraGroups[0];
+  const todayStarName = `${yatraNames[todayMoonIdx]}နက္ခတ်`;
+
+  liveWrap.replaceChildren();
+  const liveHead = document.createElement('div');
+  liveHead.className = 'metta-tantra-live-head';
+  const titleEl = document.createElement('p');
+  titleEl.className = 'metta-tantra-live-title';
+  titleEl.textContent = `ယခု ကောဇာစန်းယှဉ် — ${todayStarName} → ${activeGrp.title}`;
+  const openBtn = document.createElement('button');
+  openBtn.type = 'button';
+  openBtn.className = 'akha-edit metta-copy-btn';
+  openBtn.textContent = `${todayStarName} မေတ္တာပို့ ဖွင့်ရန်`;
+  openBtn.addEventListener('click', () => selectMettaStarAndScroll(todayStarName));
+  liveHead.append(titleEl, openBtn);
+  liveWrap.append(liveHead);
+
+  const dirList = document.createElement('ul');
+  dirList.className = 'metta-tantra-live-dirs';
+  for (const d of activeGrp.directions) {
+    const li = document.createElement('li');
+    const strong = document.createElement('strong');
+    strong.textContent = `${d.name} — `;
+    li.append(strong, d.note);
+    dirList.append(li);
+  }
+  liveWrap.append(dirList);
+
+  groupsWrap.replaceChildren();
+  for (const grp of mettaTantraGroups) {
+    const card = document.createElement('section');
+    card.className = 'metta-tantra-group' + (grp.id === activeGrp.id ? ' is-active' : '');
+    const h = document.createElement('h4');
+    h.textContent = `${grp.title} (နက္ခတ် ၉ လုံး)` + (grp.id === activeGrp.id ? ' · ယခုရောက်ဆဲ' : '');
+    card.append(h);
+    const chips = document.createElement('div');
+    chips.className = 'metta-tantra-chips';
+    for (const [idx, label] of grp.stars) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'metta-tantra-chip' + (idx === todayMoonIdx ? ' is-today' : '');
+      btn.textContent = label + (idx === todayMoonIdx ? ' ★' : '');
+      btn.addEventListener('click', () => selectMettaStarAndScroll(label));
+      chips.append(btn);
+    }
+    card.append(chips);
+    groupsWrap.append(card);
+  }
+}
+
 function refreshMettaLive() {
   const todayDate = myanmarNow().slice(0, 10);
   const todayDay = weekdayFor(todayDate);
   const todayPlanet = mettaPlanets[todayDay] || mettaPlanets[0];
-  const todayStar = `${yatraNames[janmaAt(new Date()).index]}နက္ခတ်`;
+  const todayMoonIdx = janmaAt(new Date()).index;
+  const todayStar = `${yatraNames[todayMoonIdx]}နက္ခတ်`;
   const pBtn = byId('metta-today-planet');
   const sBtn = byId('metta-today-star');
   if (pBtn) {
@@ -4249,6 +4389,7 @@ function refreshMettaLive() {
     renderMettaPrayer(todayPlanet, true);
   }
   renderMettaGuardianNakshatras(todayDay);
+  renderMettaTantra(todayMoonIdx);
 }
 
 mettaPlanetSelect?.addEventListener('change', () => {
