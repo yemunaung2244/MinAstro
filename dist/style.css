@@ -2191,3 +2191,62 @@ main :where(th, td) { border: 1px solid #aacbdf; }
     gap: 6px 4px;
   }
 }
+.metta-guardian-today {
+  display: grid;
+  gap: 8px;
+  margin-block: 4px 8px;
+}
+.metta-guardian-today h3 {
+  font-size: 1rem;
+  color: #15547b;
+}
+.metta-dir-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.metta-dir-card {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid #9fcce8;
+  border-radius: 12px;
+  background: #eff8ff;
+  text-align: left;
+  color: #142e45;
+}
+.metta-dir-card:hover {
+  background: #dff1ff;
+  border-color: #15547b;
+}
+.metta-dir-label {
+  font-size: .78rem;
+  font-weight: 750;
+  color: #46667f;
+}
+.metta-dir-star {
+  font-size: .98rem;
+  font-weight: 800;
+  color: #103b59;
+}
+.metta-dir-action {
+  font-size: .75rem;
+  font-weight: 700;
+  color: #15547b;
+}
+.metta-tbl-star-btn {
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: #15547b;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.metta-guardian-rules {
+  margin: 0;
+  padding-inline-start: 22px;
+  display: grid;
+  gap: 10px;
+}

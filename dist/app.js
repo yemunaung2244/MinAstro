@@ -4060,11 +4060,22 @@ const mettaPlanetSelect = byId('metta-planet');
 const mettaStarSelect = byId('metta-star');
 let mettaCurrentTarget = { name: mettaPlanets[0], isPlanet: true };
 
+const mettaGuardianDays = [
+  { day: 0, label: 'တနင်္ဂနွေနေ့', east: 'ကြတ္တိကာနက္ခတ်', south: 'မာဃနက္ခတ်', west: 'အနုရာဓနက္ခတ်', north: 'ဓနသိဒ္ဓိနက္ခတ်' },
+  { day: 1, label: 'တနင်္လာနေ့', east: 'ရောဟဏီနက္ခတ်', south: 'ပြုဗ္ဗာဖလဂုဏီနက္ခတ်', west: 'ဇေဋ္ဌနက္ခတ်', north: 'သတ္တဘိသနက္ခတ်' },
+  { day: 2, label: 'အင်္ဂါနေ့', east: 'မိဂသီနက္ခတ်', south: 'ဥတြဖလဂုဏီနက္ခတ်', west: 'မူလနက္ခတ်', north: 'ပြုဗ္ဗာဘဒြပိုဒ်နက္ခတ်' },
+  { day: 3, label: 'ဗုဒ္ဓဟူးနေ့', east: 'အဒြနက္ခတ်', south: 'ဟဿတနက္ခတ်', west: 'ပြုဗ္ဗာသာန်နက္ခတ်', north: 'ဥတြဘဒြပိုဒ်နက္ခတ်' },
+  { day: 4, label: 'ကြာသပတေးနေ့', east: 'ပုဏ္ဏဖုသျှနက္ခတ်', south: 'စိတြနက္ခတ်', west: 'ဥတြသာန်နက္ခတ်', north: 'ရေဝတီနက္ခတ်' },
+  { day: 5, label: 'သောကြာနေ့', east: 'ဖုသျှနက္ခတ်', south: 'သွာတိနက္ခတ်', west: 'အဘီဇိနက္ခတ်', north: 'အဿဝဏီနက္ခတ်' },
+  { day: 6, label: 'စနေနေ့', east: 'အဿလိဿနက္ခတ်', south: 'ဝိသာခါနက္ခတ်', west: 'သရဝဏ်နက္ခတ်', north: 'ဘရဏီနက္ခတ်' },
+];
+
 if (mettaPlanetSelect && mettaStarSelect) {
   mettaPlanetSelect.add(new Option('— ဂြိုဟ် ရွေးပါ —', ''));
   mettaPlanets.forEach((p, idx) => mettaPlanetSelect.add(new Option(`${mm(idx + 1)}။ ${p}`, p)));
   mettaStarSelect.add(new Option('— နက္ခတ် ရွေးပါ —', ''));
   yatraNames.forEach((n, idx) => mettaStarSelect.add(new Option(`${mm(idx + 1)}။ ${n}နက္ခတ်`, `${n}နက္ခတ်`)));
+  mettaStarSelect.add(new Option('၂၈။ အဘီဇိနက္ခတ်', 'အဘီဇိနက္ခတ်'));
 }
 
 function buildMettaPlainText(targetName, isPlanet) {
@@ -4127,9 +4138,101 @@ function renderMettaPrayer(targetName, isPlanet) {
   body.append(shareBox);
 }
 
+function selectMettaStarAndScroll(starName) {
+  if (mettaPlanetSelect) mettaPlanetSelect.value = '';
+  if (mettaStarSelect) {
+    const match = [...mettaStarSelect.options].find(opt => opt.value === starName);
+    mettaStarSelect.value = match ? match.value : '';
+  }
+  renderMettaPrayer(starName, false);
+  byId('metta-prayer-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderMettaGuardianNakshatras(todayDay) {
+  const todayWrap = byId('metta-guardian-today');
+  const tableWrap = byId('metta-guardian-table');
+  if (!todayWrap || !tableWrap) return;
+
+  const todayEntry = mettaGuardianDays[todayDay] || mettaGuardianDays[0];
+  const dirs = [
+    ['east', '၁။ အရှေ့အရပ်'],
+    ['south', '၂။ တောင်အရပ်'],
+    ['west', '၃။ အနောက်အရပ်'],
+    ['north', '၄။ မြောက်အရပ်'],
+  ];
+
+  todayWrap.replaceChildren();
+  const todayTitle = document.createElement('h4');
+  todayTitle.textContent = `ယနေ့ (${todayEntry.label}) အရပ်စောင့် နက္ခတ် (၄) လုံး — မနက် မိုးလင်းချိန် မေတ္တာပို့ရန် အစဉ်`;
+  todayWrap.append(todayTitle);
+
+  const grid = document.createElement('div');
+  grid.className = 'metta-dir-grid';
+  for (const [key, dirLabel] of dirs) {
+    const starName = todayEntry[key];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'metta-dir-card';
+    btn.addEventListener('click', () => selectMettaStarAndScroll(starName));
+    const lbl = document.createElement('span');
+    lbl.className = 'metta-dir-label';
+    lbl.textContent = dirLabel;
+    const star = document.createElement('span');
+    star.className = 'metta-dir-star';
+    star.textContent = starName;
+    const act = document.createElement('span');
+    act.className = 'metta-dir-action';
+    act.textContent = 'မေတ္တာပို့ ဖတ်စာ ဖွင့်ရန် →';
+    btn.append(lbl, star, act);
+    grid.append(btn);
+  }
+  todayWrap.append(grid);
+
+  tableWrap.replaceChildren();
+  const table = document.createElement('table');
+  table.className = 'tri-readings-table latta-table';
+  const headers = ['နေ့', 'အရှေ့အရပ်', 'တောင်အရပ်', 'အနောက်အရပ်', 'မြောက်အရပ်'];
+  const thead = document.createElement('thead');
+  const htr = document.createElement('tr');
+  headers.forEach(text => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = text;
+    htr.append(th);
+  });
+  thead.append(htr);
+  const tbody = document.createElement('tbody');
+  for (const item of mettaGuardianDays) {
+    const tr = document.createElement('tr');
+    if (item.day === todayDay) tr.className = 'tri-row-active';
+    const dayTh = document.createElement('th');
+    dayTh.scope = 'row';
+    dayTh.textContent = item.label + (item.day === todayDay ? ' (ယနေ့)' : '');
+    tr.append(dayTh);
+    for (const [idx, key] of ['east', 'south', 'west', 'north'].entries()) {
+      const td = document.createElement('td');
+      const mLbl = document.createElement('span');
+      mLbl.className = 'latta-cell-label';
+      mLbl.setAttribute('aria-hidden', 'true');
+      mLbl.textContent = headers[idx + 1];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'metta-tbl-star-btn';
+      btn.textContent = item[key];
+      btn.addEventListener('click', () => selectMettaStarAndScroll(item[key]));
+      td.append(mLbl, btn);
+      tr.append(td);
+    }
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  tableWrap.append(table);
+}
+
 function refreshMettaLive() {
   const todayDate = myanmarNow().slice(0, 10);
-  const todayPlanet = mettaPlanets[weekdayFor(todayDate)] || mettaPlanets[0];
+  const todayDay = weekdayFor(todayDate);
+  const todayPlanet = mettaPlanets[todayDay] || mettaPlanets[0];
   const todayStar = `${yatraNames[janmaAt(new Date()).index]}နက္ခတ်`;
   const pBtn = byId('metta-today-planet');
   const sBtn = byId('metta-today-star');
@@ -4145,6 +4248,7 @@ function refreshMettaLive() {
     mettaPlanetSelect.value = todayPlanet;
     renderMettaPrayer(todayPlanet, true);
   }
+  renderMettaGuardianNakshatras(todayDay);
 }
 
 mettaPlanetSelect?.addEventListener('change', () => {
