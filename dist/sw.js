@@ -1,4 +1,4 @@
-const CACHE_NAME = 'minastro-app-shell-v20';
+const CACHE_NAME = 'minastro-app-shell-v21';
 const CORE_ASSETS = [
   './',
   './index.html',

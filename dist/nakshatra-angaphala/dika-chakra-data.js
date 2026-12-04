@@ -70,9 +70,9 @@ export const DIKA_DIRECTIONS = {
 };
 
 export const DIKA_GRID_ORDER = [
-  'northwest', 'north', 'northeast',
-  'west', 'center', 'east',
-  'southwest', 'south', 'southeast',
+  'northeast', 'east', 'southeast',
+  'north', 'center', 'south',
+  'northwest', 'west', 'southwest',
 ];
 
 // Weekday (0=Sun..6=Sat) -> planet id for မွေးနံဂြိုဟ်
