@@ -124,8 +124,13 @@ function readSavedCharts() {
   }
 }
 
+const savedTransitFieldPattern = /^(all-tr-|jamitra-nt-|mm-nt-)|^(latta-natal-transit|dasha-natal-transit|tri-target-date)$/;
+
 function savedChartSignature(record) {
-  return JSON.stringify({ type: record.type, fields: record.fields, extra: record.extra ?? {} });
+  const fields = (record.fields ?? []).filter(([id]) => !savedTransitFieldPattern.test(id));
+  const extra = record.extra ? { ...record.extra } : {};
+  delete extra.transit;
+  return JSON.stringify({ type: record.type, fields, extra });
 }
 
 function saveChart(type, extra = {}) {
@@ -188,6 +193,7 @@ function openSavedChart(record) {
       renderLocations('');
     }
     for (const [id, value] of record.fields) {
+      if (savedTransitFieldPattern.test(id)) continue;
       const field = byId(id);
       if (field?.form === chartForm) field.value = value;
     }
@@ -199,16 +205,36 @@ function openSavedChart(record) {
       byId('result').focus();
       return;
     }
+    // Always use live current transit when opening saved natal+transit charts
     if (formId === 'upagraha-form') {
-      upaTransitInstant = record.extra?.transit ? new Date(record.extra.transit) : undefined;
-      byId('upa-transit-time').value = record.extra?.transit ? myanmarDateTimeValue(upaTransitInstant) : '';
+      upaTransitInstant = undefined;
+      byId('upa-transit-time').value = '';
+    }
+    if (formId === 'janma-form') {
+      byId('goza-custom-time').value = '';
+    }
+    if (record.type === 'tripataki') {
+      byId('tri-target-date').value = myanmarNow().slice(0, 10);
+    }
+    if (record.type === 'latta' && byId('latta-natal-transit')) {
+      byId('latta-natal-transit').value = '';
+    }
+    if (record.type === 'dashayoga' && byId('dasha-natal-transit')) {
+      byId('dasha-natal-transit').value = '';
+    }
+    if (record.type === 'jamitra') {
+      for (const part of ['day', 'month', 'year', 'hour', 'minute', 'second', 'period']) {
+        const el = byId('jamitra-nt-' + part);
+        if (el) el.value = '';
+      }
+    }
+    if (record.type === 'meinmamyat') {
+      for (const part of ['day', 'month', 'year', 'hour', 'minute', 'second', 'period']) {
+        const el = byId('mm-nt-' + part);
+        if (el) el.value = '';
+      }
     }
     chartForm.requestSubmit();
-    if (formId === 'janma-form' && record.extra?.transit && birthStarIndex !== undefined) {
-      const instant = new Date(record.extra.transit);
-      byId('goza-custom-time').value = myanmarDateTimeValue(instant);
-      updateGoza(instant);
-    }
   } finally {
     restoringChart = false;
   }

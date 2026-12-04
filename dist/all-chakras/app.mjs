@@ -461,7 +461,8 @@ function renderPersonHeader(birth, transitInstant, town, gender) {
   const trP = mstParts(transitInstant);
   const tH12 = String(trP.hour24 % 12 || 12).padStart(2, '0');
   const tPeriod = trP.hour24 >= 12 ? 'PM' : 'AM';
-  const transitStr = `${mm(`${String(trP.day).padStart(2, '0')}/${String(trP.month).padStart(2, '0')}/${trP.year}`)} · ${mm(`${tH12}:${String(trP.minute).padStart(2, '0')}`)} ${tPeriod}`;
+  const isLiveNow = Math.abs(Date.now() - transitInstant.getTime()) <= 5 * 60 * 1000;
+  const transitStr = `${mm(`${String(trP.day).padStart(2, '0')}/${String(trP.month).padStart(2, '0')}/${trP.year}`)} · ${mm(`${tH12}:${String(trP.minute).padStart(2, '0')}`)} ${tPeriod}${isLiveNow ? ' (လက်ရှိကောဇာ)' : ''}`;
 
   const topRow = document.createElement('div');
   topRow.className = 'all-person-top';
@@ -1807,7 +1808,8 @@ function readSavedRecords() {
 }
 
 function savedSignature(record) {
-  return JSON.stringify({ type: record.type, fields: record.fields });
+  const natalFields = (record.fields ?? []).filter(([id]) => !id.startsWith('all-tr-'));
+  return JSON.stringify({ type: record.type, fields: natalFields });
 }
 
 function autoSaveAllChakras(town) {
@@ -1848,9 +1850,12 @@ function openSavedRecord(record) {
     citySearch.value = '';
     renderCities('');
     for (const [id, val] of record.fields ?? []) {
+      if (id.startsWith('all-tr-')) continue;
       const el = byId(id);
       if (el) el.value = val ?? '';
     }
+    // Always calculate with live current transit when opening a Saved chart
+    fillTransitWithNow(new Date());
     const dialog = byId('all-saved-dialog');
     if (dialog?.open) dialog.close();
     runAllChakrasSubmit();
