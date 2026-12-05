@@ -1,3 +1,4 @@
+import { connectJanmaPositions, janmaIndexAtInputTime } from '../janma-position.js';
 import {litFraction, showMoon} from './moon.mjs?v=20261127b';
 import {inputKey, savedInput, validateInput} from './calculation-input.mjs?v=20261127b';
 import {
@@ -375,3 +376,5 @@ function calculate() {
   }
 }
 calculate();
+
+connectJanmaPositions(document.getElementById('result'), () => janmaIndexAtInputTime(savedInput()?.birth));

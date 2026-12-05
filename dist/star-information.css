@@ -106,3 +106,14 @@ button[data-star-information]:not(.star-list-button) {
   line-height: 1.78;
   color: #334155;
 }
+
+.janma-ordinal {
+  display: inline-block;
+  margin-inline-start: .35em;
+  padding: .05em .45em;
+  border-radius: .5em;
+  background: var(--soft, #e8f4fb);
+  color: var(--ink, #183347);
+  font-weight: 650;
+  white-space: nowrap;
+}

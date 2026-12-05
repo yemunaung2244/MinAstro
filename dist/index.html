@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/nakshatra-180.png">
   <title>Nakshatra (နက္ခတ်)</title>
   <link rel="stylesheet" href="style.css?v=20261203-v3">
-  <link rel="stylesheet" href="star-information.css?v=20261204-v3">
+  <link rel="stylesheet" href="star-information.css?v=janma-ordinal">
   <script type="module" src="app.js?v=saved-chart-picker"></script>
   <script>
     if ('serviceWorker' in navigator) {
@@ -126,7 +126,7 @@
             <select id="metta-planet"></select>
           </label>
           <label class="field">နက္ခတ် (၂၇) လုံး ရွေးရန်
-            <select id="metta-star" data-saved-input></select>
+            <select id="metta-star" data-saved-input data-janma-result="metta-tantra-janma-result"></select>
           </label>
         </div>
       </div>
@@ -302,7 +302,7 @@
             <legend>မွေးသက္ကရာဇ်</legend>
             <label>ရက်<input id="tri-day" type="text" inputmode="numeric" maxlength="2" required></label>
             <label>လ<input id="tri-month" type="text" inputmode="numeric" maxlength="2" required></label>
-            <label>နှစ်<input id="tri-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="tri-" data-saved-city="tri-city" data-saved-name="tripataki-form-name"></label>
+            <label>နှစ်<input id="tri-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="tri-" data-saved-city="tri-city" data-saved-name="tripataki-form-name" data-janma-result="tripataki-output"></label>
           </fieldset>
           <fieldset class="janma-parts">
             <legend>မွေးချိန်</legend>
@@ -321,7 +321,7 @@
       <div id="tri-panel-quick" hidden>
         <form id="tri-quick-form" class="controls">
           <label class="field">ဇနမနက္ခတ်
-            <select id="tri-quick-star" data-saved-input></select>
+            <select id="tri-quick-star" data-saved-input data-janma-result="tripataki-output"></select>
           </label>
           <label class="field">ရောက်ဆဲအသက် (၁ – ၁၀၀)
             <input id="tri-quick-age" type="number" min="1" max="100" value="1" required>
@@ -403,7 +403,7 @@
             <legend>မွေးသက္ကရာဇ်</legend>
             <label>ရက်<input id="latta-day" type="text" inputmode="numeric" maxlength="2" required></label>
             <label>လ<input id="latta-month" type="text" inputmode="numeric" maxlength="2" required></label>
-            <label>နှစ်<input id="latta-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="latta-" data-saved-city="latta-city" data-saved-name="latta-natal-form-name"></label>
+            <label>နှစ်<input id="latta-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="latta-" data-saved-city="latta-city" data-saved-name="latta-natal-form-name" data-janma-result="latta-natal-result"></label>
           </fieldset>
           <fieldset class="janma-parts">
             <legend>မွေးချိန်</legend>
@@ -458,7 +458,7 @@
             <legend>မွေးသက္ကရာဇ်</legend>
             <label>ရက်<input id="dasha-day" type="text" inputmode="numeric" maxlength="2" required></label>
             <label>လ<input id="dasha-month" type="text" inputmode="numeric" maxlength="2" required></label>
-            <label>နှစ်<input id="dasha-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="dasha-" data-saved-city="dasha-city" data-saved-name="dasha-natal-form-name"></label>
+            <label>နှစ်<input id="dasha-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="dasha-" data-saved-city="dasha-city" data-saved-name="dasha-natal-form-name" data-janma-result="dasha-natal-result"></label>
           </fieldset>
           <fieldset class="janma-parts">
             <legend>မွေးချိန်</legend>
@@ -507,7 +507,7 @@
             <legend>မွေးသက္ကရာဇ်</legend>
             <label>ရက်<input id="jamitra-day" type="text" inputmode="numeric" maxlength="2" required></label>
             <label>လ<input id="jamitra-month" type="text" inputmode="numeric" maxlength="2" required></label>
-            <label>နှစ်<input id="jamitra-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="jamitra-" data-saved-city="jamitra-city" data-saved-name="jamitra-natal-form-name"></label>
+            <label>နှစ်<input id="jamitra-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="jamitra-" data-saved-city="jamitra-city" data-saved-name="jamitra-natal-form-name" data-janma-result="jamitra-natal-result"></label>
           </fieldset>
           <fieldset class="janma-parts">
             <legend>မွေးချိန်</legend>
@@ -609,7 +609,7 @@
             <legend>မွေးသက္ကရာဇ်</legend>
             <label>ရက်<input id="mm-day" type="text" inputmode="numeric" maxlength="2" required></label>
             <label>လ<input id="mm-month" type="text" inputmode="numeric" maxlength="2" required></label>
-            <label>နှစ်<input id="mm-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="mm-" data-saved-city="mm-city" data-saved-name="meinmamyat-natal-form-name"></label>
+            <label>နှစ်<input id="mm-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="mm-" data-saved-city="mm-city" data-saved-name="meinmamyat-natal-form-name" data-janma-result="meinmamyat-natal-result"></label>
           </fieldset>
           <fieldset class="janma-parts">
             <legend>မွေးချိန်</legend>
@@ -692,7 +692,7 @@
           <legend>မွေးသက္ကရာဇ်</legend>
           <label>ရက်<input id="akha-birth-day" type="text" inputmode="numeric" maxlength="2"></label>
           <label>လ<input id="akha-birth-month" type="text" inputmode="numeric" maxlength="2"></label>
-          <label>နှစ်<input id="akha-birth-year" type="text" inputmode="numeric" maxlength="4" data-saved-input data-saved-parts="akha-birth-" data-saved-city="akha-birth-city" data-saved-name="akha-form-name"></label>
+          <label>နှစ်<input id="akha-birth-year" type="text" inputmode="numeric" maxlength="4" data-saved-input data-saved-parts="akha-birth-" data-saved-city="akha-birth-city" data-saved-name="akha-form-name" data-janma-result="akha-output"></label>
         </fieldset>
         <fieldset class="janma-parts">
           <legend>မွေးချိန်</legend>
@@ -728,7 +728,7 @@
           <legend>မွေးသက္ကရာဇ်</legend>
           <label>ရက်<input id="upa-day" type="text" inputmode="numeric" maxlength="2" required></label>
           <label>လ<input id="upa-month" type="text" inputmode="numeric" maxlength="2" required></label>
-          <label>နှစ်<input id="upa-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="upa-" data-saved-city="upa-city" data-saved-name="upagraha-form-name"></label>
+          <label>နှစ်<input id="upa-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="upa-" data-saved-city="upa-city" data-saved-name="upagraha-form-name" data-janma-result="upa-output"></label>
         </fieldset>
         <fieldset class="janma-parts">
           <legend>မွေးချိန်</legend>
@@ -789,7 +789,7 @@
           <legend>မွေးသက္ကရာဇ်</legend>
           <label>ရက်<input id="janma-day" type="text" inputmode="numeric" maxlength="2" required></label>
           <label>လ<input id="janma-month" type="text" inputmode="numeric" maxlength="2" required></label>
-          <label>နှစ်<input id="janma-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="janma-" data-saved-city="janma-city" data-saved-name="janma-form-name"></label>
+          <label>နှစ်<input id="janma-year" type="text" inputmode="numeric" maxlength="4" required data-saved-input data-saved-parts="janma-" data-saved-city="janma-city" data-saved-name="janma-form-name" data-janma-result="suriya-output"></label>
         </fieldset>
         <fieldset class="janma-parts">
           <legend>မွေးချိန်</legend>

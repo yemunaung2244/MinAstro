@@ -19,7 +19,7 @@
     <form id="chart-form" class="panel controls">
       <p class="hint">နှစ်ဦး၏ မွေးချိန် စန်းယှဉ်နက္ခတ်ကို အခြေခံ၍ တွက်သည်။ အချိန်ကို မြန်မာစံတော်ချိန်ဖြင့် ထည့်ပါ။</p>
       <label class="field">အမျိုးသား မွေးရက်နှင့် မွေးချိန်
-        <input name="man" type="datetime-local" step="1" required data-saved-input>
+        <input name="man" type="datetime-local" step="1" required data-saved-input data-janma-result="output">
       </label>
       <label class="field">အမျိုးသမီး မွေးရက်နှင့် မွေးချိန်
         <input name="woman" type="datetime-local" step="1" required data-saved-input>
@@ -30,7 +30,7 @@
     <form id="star-form" class="panel controls" hidden>
       <p class="hint">အမျိုးသားနှင့် အမျိုးသမီး၏ စန်းစီးနက္ခတ်ကို တိုက်ရိုက်ရွေးချယ်၍ တွက်နိုင်သည်။</p>
       <label class="field">အမျိုးသား စန်းစီးနက္ခတ်
-        <select name="manStar" required data-saved-input></select>
+        <select name="manStar" required data-saved-input data-janma-result="output"></select>
       </label>
       <label class="field">အမျိုးသမီး စန်းစီးနက္ခတ်
         <select name="womanStar" required data-saved-input></select>

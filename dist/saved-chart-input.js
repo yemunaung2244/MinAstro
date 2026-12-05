@@ -1,3 +1,4 @@
+import { connectJanmaInputs } from './janma-position.js';
 import { janmaAt, myanmarBirthInstant } from './janma.js';
 import { yatraNames } from './star-information.js';
 import { TOWNS } from './sayar-min-naing/towns.js';
@@ -164,3 +165,5 @@ for (const anchor of anchors) {
     picker.value = '';
   });
 }
+
+connectJanmaInputs();

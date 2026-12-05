@@ -417,6 +417,22 @@ const starAliases = [
   ['ဇေဌ', 'ဇေဋ္ဌ'],
 ];
 
+const janmaStarLookup = new Map(yatraNames.map((name, index) => [name, index]));
+for (const [alias, canonical] of [...starAliases, ['အဿလိဿ', 'အဿလိသ'], ['စိတြ', 'စိတ္တ'],
+  ['ဥတြဖလဂုဏီ', 'ဥတ္တရဖလဂုဏီ'], ['ဥတြသာန်', 'ဥတ္တရာသာဠ်'],
+  ['သတ္တဘီသ', 'သတ္တဘိသျှ'], ['ဥတြဘဒြပိုဒ်', 'ဥတ္တရဘဒြပိုဒ်']]) {
+  const index = janmaStarLookup.get(canonical) ?? janmaStarLookup.get({
+    'ပြုဗ္ဗာသာဠ်': 'ပြုဗ္ဗာသဠ်', 'ဥတ္တရာသာဠ်': 'ဥတ္တရာသဠ်', 'သတ္တဘိသျှ': 'သတ္တဘိသ',
+  }[canonical]);
+  if (index !== undefined) janmaStarLookup.set(alias, index);
+}
+
+export function nakshatraIndexForName(text) {
+  const name = text.trim().replace(/^[၀-၉\d]+[။.)\s]+/, '')
+    .replace(/\s*\([၀-၉\d]+\)\s*$/, '').replace(/နက္ခတ်$/, '').trim();
+  return janmaStarLookup.get(name) ?? -1;
+}
+
 // Limit plain-text linking to rendered content. Interactive chart controls use
 // their own handlers so their selection and Vedha behavior remain intact.
 export function connectStarInformation(root, displayNames = chartNames) {

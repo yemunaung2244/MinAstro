@@ -314,6 +314,10 @@ function getAnchor(method, birth, now, birthDate, city) {
 function showResult({instants, values}) {
   const birthDate = new Date(instants[0]);
   const birth = moonStar(birthDate);
+  if (!results.hasAttribute('data-janma-connected')) {
+    results.setAttribute('data-janma-connected', '');
+    import('../janma-position.js').then(({connectJanmaPositions}) => connectJanmaPositions(results, () => birth.index));
+  }
   const city = MYANMAR_CITIES[values.places];
   const instant = new Date();
   const now = moonStar(instant);

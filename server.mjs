@@ -12,6 +12,7 @@ const assets = new Map([
   ['/myanmar-calendar.js', ['myanmar-calendar.js', 'text/javascript']],
   ['/akha.js', ['akha.js', 'text/javascript']],
   ['/panchang.js', ['panchang.js', 'text/javascript']],
+  ['/janma-position.js', ['janma-position.js', 'text/javascript']],
   ['/saved-chart-input.js', ['saved-chart-input.js', 'text/javascript']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/nadika.js', ['nadika.js', 'text/javascript']],

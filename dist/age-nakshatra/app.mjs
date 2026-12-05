@@ -1,3 +1,4 @@
+import { connectJanmaPositions } from '../janma-position.js';
 import { janmaAt, myanmarBirthInstant } from '../janma.js';
 import { yatraNames, connectStarInformation } from '../star-information.js';
 import { rashiNames } from '../jamitra.js';
@@ -93,6 +94,7 @@ if (form) {
     myanmarBirthInstant(saved.target, '00:00');
     render(birth, saved.target, runningAgeAt(date, saved.target).completed);
     connectStarInformation(result);
+    connectJanmaPositions(result, () => birth.index);
     result.hidden = false;
     find('age-title').focus();
   } catch (cause) {

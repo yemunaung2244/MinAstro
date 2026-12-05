@@ -1,9 +1,9 @@
-const CACHE_NAME = 'minastro-app-shell-v23';
+const CACHE_NAME = 'minastro-app-shell-v24';
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css?v=20261203-v3',
-  './star-information.css?v=20261204-v3',
+  './star-information.css?v=janma-ordinal',
   './mac-dialog.css?v=20261204-v3',
   './mac-dialog.js?v=20261204-v3',
   './app.js?v=saved-chart-picker',
@@ -16,6 +16,7 @@ const CORE_ASSETS = [
   './jamitra.js',
   './janma.js',
   './saved-chart-input.js',
+  './janma-position.js',
   './rahu-kalanala/cities.mjs',
   './sayar-min-naing/towns.js',
   './latta.js',
