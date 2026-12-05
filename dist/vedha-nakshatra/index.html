@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ဝေဒနက္ခတ်များ · MinAstro</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="shell catalog">
+  <a class="back-home" href="../index.html#home">ပင်မစာမျက်နှာ</a>
+  <h1>ဝေဒနက္ခတ်များ</h1>
+  <form id="vedha-form" class="panel controls">
+    <label class="field">မူလ မွေးရက်နှင့် မွေးချိန် (မြန်မာစံတော်ချိန်)
+      <input name="birth" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required>
+    </label>
+    <label class="field">တိုက်စစ်မည့် ဇာတာ
+      <select name="mode"><option value="transit">ကောဇာ</option><option value="person">ဒုတိယလူ၏ မွေးဇာတာ</option></select>
+    </label>
+    <label class="field"><span id="comparison-label">ကောဇာရက်နှင့် အချိန် (မြန်မာစံတော်ချိန်)</span>
+      <input name="comparison" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required>
+    </label>
+    <button class="janma-submit" type="submit">ဝေဒတွက်မည်</button>
+    <p id="input-error" role="alert" hidden>ရက်စွဲနှင့် အချိန်ကို ပြန်စစ်ပါ။</p>
+    <p id="storage-error" role="alert" hidden>ရလဒ်ဖွင့်ရန် ဘရောက်ဇာတွင် ဆိုက်ဒေတာ သိမ်းခွင့်ပြုပြီး ပြန်တွက်ပါ။</p>
+  </form>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

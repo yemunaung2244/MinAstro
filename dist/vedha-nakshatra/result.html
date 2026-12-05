@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ဝေဒနက္ခတ် ရလဒ် · MinAstro</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../star-information.css">
+  <style>
+    .vedha-table { overflow-x: auto; }
+    .vedha-table table { min-width: 39rem; }
+    .vedha-match { background: #fff1d6; color: #34240a; }
+  </style>
+</head>
+<body>
+<main class="shell catalog">
+  <a class="back-home" href="index.html">အချက်အလက် ပြန်ပြင်ရန်</a>
+  <h1 id="result-title" tabindex="-1">ဝေဒနက္ခတ်များ</h1>
+  <p id="missing" hidden>အချက်အလက် ထည့်ပြီး တွက်ပါ။</p>
+  <section id="result" hidden>
+    <h2 id="verdict"></h2>
+    <p id="dates"></p>
+    <p>စန်းယှဉ်နက္ခတ်ကို ဦးစွာစစ်ပြီး တူညီသော ဂြိုဟ်ချင်း၏ အစီးနက္ခတ်ကို ဆက်တိုက်စစ်ထားသည်။ နက္ခတ် ၂၇ လုံးမူကို သုံးသည်။</p>
+    <div class="vedha-table" role="region" aria-label="ဝေဒ တိုက်စစ်ရလဒ်" tabindex="0">
+      <table class="tri-readings-table">
+        <thead><tr><th scope="col">ဂြိုဟ်</th><th scope="col">မူလအစီး</th><th scope="col">မူလအစီး၏ ဝေဒဖက်</th><th scope="col" id="comparison-column">တိုက်စစ်အစီး</th><th scope="col">ရလဒ်</th></tr></thead>
+        <tbody id="comparison-rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <details class="tri-guide">
+    <summary>ကျမ်းပါ ဝေဒနက္ခတ်ဇယား</summary>
+    <p>ဝေဒဖက်ကို နှစ်ဖက်လုံး ပြန်လှန်ယူသည်။ မိဂသီတွင် စိတ္တနှင့် ဓနသိဒ္ဓိ ဟူ၍ ဝေဒဖက်နှစ်လုံး ရှိသည်။</p>
+    <table class="tri-readings-table">
+      <thead><tr><th scope="col">နက္ခတ်</th><th scope="col">ဝေဒဖက်</th></tr></thead>
+      <tbody id="reference-rows"></tbody>
+    </table>
+  </details>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
