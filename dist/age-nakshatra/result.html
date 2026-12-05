@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>သက်ရောက်နက္ခတ် · ဒဿာနက္ခတ် ရလဒ် · MinAstro</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../star-information.css">
+  <style>
+    .age-tables { overflow-x: auto; }
+    .age-tables table { min-width: 36rem; }
+    .age-tables tr[aria-current="true"] { background: #dceffb; color: #142a3a; }
+  </style>
+</head>
+<body>
+<main class="shell catalog">
+  <a class="back-home" href="../index.html#home">← ပင်မစာမျက်နှာ</a>
+  <h1>သက်ရောက်နက္ခတ် · ဒဿာနက္ခတ်</h1>
+  <a class="back-home" href="index.html">← အချက်အလက် ပြန်ပြင်ရန်</a>
+  <p id="age-missing" hidden>အချက်အလက် ထည့်ပြီး တွက်ပါ။</p>
+  <section id="age-result" hidden>
+    <h2 id="age-title" tabindex="-1">ရွေးထားသောရက်၏ ရလဒ်</h2>
+    <p id="age-summary"></p>
+    <div class="age-tables" role="region" aria-label="ရွေးထားသောရက်၏ နက္ခတ်ဇယား" tabindex="0">
+      <table class="tri-readings-table">
+        <thead><tr><th scope="col">တွက်နည်း</th><th scope="col">နက္ခတ်</th><th scope="col">ပါဒ</th><th scope="col">ရပ်တည်ရာရာသီ</th><th scope="col">ရာသီဓာတ်</th><th scope="col">နက္ခတ်ဓာတ်</th></tr></thead>
+        <tbody id="age-current"></tbody>
+      </table>
+    </div>
+    <details class="tri-guide">
+      <summary id="age-cycle-label">နှစ်အလိုက် ဇယား</summary>
+      <div class="age-tables" role="region" aria-label="နှစ်အလိုက် နက္ခတ်ဇယား" tabindex="0">
+        <table class="tri-readings-table">
+          <thead><tr><th scope="col">အသက်ပြည့် → ပြည့်မည့်နှစ်</th><th scope="col">ပါဒ</th><th scope="col">သက်ရောက်နက္ခတ်</th><th scope="col">ရပ်တည်ရာရာသီနှင့် ဓာတ်</th><th scope="col">ဒဿာနက္ခတ်</th><th scope="col">ရပ်တည်ရာရာသီနှင့် ဓာတ်</th></tr></thead>
+          <tbody id="age-cycle"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

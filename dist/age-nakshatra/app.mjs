@@ -9,7 +9,7 @@ const form = find('age-form');
 const result = find('age-result');
 const current = find('age-current');
 const cycle = find('age-cycle');
-const error = find('age-error');
+const storageKey = 'minastro-age-nakshatra-input';
 const types = ['သက်ရောက်နက္ခတ်', 'ဒဿာနက္ခတ်'];
 const mm = value => String(value).replace(/\d/g, digit => '၀၁၂၃၄၅၆၇၈၉'[Number(digit)]);
 const star = position => yatraNames[position.starIndex] + 'နက္ခတ်';
@@ -52,24 +52,51 @@ function render(birth, date, completed) {
   }
 }
 
-form.elements.target.value = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Yangon' }).format(new Date());
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  const [date, time] = form.elements.birth.value.split('T');
-  const target = form.elements.target.value;
+let saved;
+try {
+  saved = JSON.parse(sessionStorage.getItem(storageKey));
+} catch {
+  saved = null;
+}
+
+if (form) {
+  const { birth, target } = form.elements;
+  birth.value = saved?.birth ?? '';
+  target.value = saved?.target ?? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Yangon' }).format(new Date());
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const error = find('age-error');
+    const [date, time] = birth.value.split('T');
+    try {
+      myanmarBirthInstant(date, time);
+      myanmarBirthInstant(target.value, '00:00');
+      runningAgeAt(date, target.value);
+    } catch (cause) {
+      if (!(cause instanceof RangeError)) throw cause;
+      error.hidden = false;
+      return;
+    }
+    error.hidden = true;
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ birth: birth.value, target: target.value }));
+    } catch {
+      find('age-storage-error').hidden = false;
+      return;
+    }
+    location.assign('result.html');
+  });
+} else {
   try {
+    if (!saved?.birth || !saved?.target) throw new RangeError('Missing age input');
+    const [date, time] = saved.birth.split('T');
     const birth = janmaAt(myanmarBirthInstant(date, time));
-    myanmarBirthInstant(target, '00:00');
-    render(birth, target, runningAgeAt(date, target).completed);
+    myanmarBirthInstant(saved.target, '00:00');
+    render(birth, saved.target, runningAgeAt(date, saved.target).completed);
+    connectStarInformation(result);
+    result.hidden = false;
+    find('age-title').focus();
   } catch (cause) {
     if (!(cause instanceof RangeError)) throw cause;
-    result.hidden = true;
-    error.hidden = false;
-    return;
+    find('age-missing').hidden = false;
   }
-  error.hidden = true;
-  result.hidden = false;
-  find('age-title').focus();
-});
-
-connectStarInformation(result);
+}
