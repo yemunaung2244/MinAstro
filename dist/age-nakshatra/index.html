@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>သက်ရောက်နက္ခတ် · ဒဿာနက္ခတ် · MinAstro</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../star-information.css">
+  <style>
+    .age-tables { overflow-x: auto; }
+    .age-tables table { min-width: 36rem; }
+    .age-tables tr[aria-current="true"] { background: #dceffb; color: #142a3a; }
+  </style>
+</head>
+<body>
+<main class="shell catalog">
+  <a class="back-home" href="../index.html#home">← ပင်မစာမျက်နှာ</a>
+  <h1>သက်ရောက်နက္ခတ် · ဒဿာနက္ခတ်</h1>
+  <form id="age-form" class="panel controls">
+    <label class="field">မွေးရက်နှင့် မွေးချိန် (မြန်မာစံတော်ချိန်)
+      <input name="birth" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required>
+    </label>
+    <label class="field">တွက်လိုသည့်ရက် (မြန်မာစံတော်ချိန်)
+      <input name="target" type="date" min="0001-01-01" max="9999-12-31" required>
+    </label>
+    <button class="janma-submit" type="submit">တွက်မည်</button>
+    <p id="age-error" role="alert" hidden>မွေးရက်၊ မွေးချိန်နှင့် တွက်လိုသည့်ရက်ကို ပြန်စစ်ပါ။ တွက်လိုသည့်ရက်သည် မွေးရက်နှင့် တူရမည် သို့မဟုတ် မွေးရက်နောက်ပိုင်း ဖြစ်ရမည်။</p>
+  </form>
+  <section id="age-result" hidden>
+    <h2 id="age-title" tabindex="-1">ရွေးထားသောရက်၏ ရလဒ်</h2>
+    <p id="age-summary"></p>
+    <div class="age-tables" role="region" aria-label="ရွေးထားသောရက်၏ နက္ခတ်ဇယား" tabindex="0">
+      <table class="tri-readings-table">
+        <thead><tr><th scope="col">တွက်နည်း</th><th scope="col">နက္ခတ်</th><th scope="col">ပါဒ</th><th scope="col">ရပ်တည်ရာရာသီ</th><th scope="col">ရာသီဓာတ်</th><th scope="col">နက္ခတ်ဓာတ်</th></tr></thead>
+        <tbody id="age-current"></tbody>
+      </table>
+    </div>
+    <details class="tri-guide">
+      <summary id="age-cycle-label">နှစ်အလိုက် ဇယား</summary>
+      <div class="age-tables" role="region" aria-label="နှစ်အလိုက် နက္ခတ်ဇယား" tabindex="0">
+        <table class="tri-readings-table">
+          <thead><tr><th scope="col">အသက်ပြည့် → ပြည့်မည့်နှစ်</th><th scope="col">ပါဒ</th><th scope="col">သက်ရောက်နက္ခတ်</th><th scope="col">ရပ်တည်ရာရာသီနှင့် ဓာတ်</th><th scope="col">ဒဿာနက္ခတ်</th><th scope="col">ရပ်တည်ရာရာသီနှင့် ဓာတ်</th></tr></thead>
+          <tbody id="age-cycle"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  <details class="tri-guide">
+    <summary>ကျမ်းပါ ရေတွက်ပုံ</summary>
+    <p>သက်ရောက်နက္ခတ်ကို အဿဝဏီမှ စတင်သည်။ ဒဿာနက္ခတ်ကို မွေးချိန် စန်းစီးသည့် ဇနမနက္ခတ်မှ စတင်သည်။ နှစ်နည်းလုံး မွေးရက်မှ တစ်နှစ်ပြည့်မတိုင်မီ ပထမပါဒကို ယူပြီး မွေးနေ့ရက်စွဲ ရောက်တိုင်း တစ်ပါဒစီ တိုးသည်။ လေးနှစ်ပြည့်လျှင် နောက်နက္ခတ်သို့ ကူးသည်။ ၁၀၈ နှစ်ပြည့်လျှင် အစမှ ပြန်စသည်။</p>
+    <p>ရာသီကို ရွေးထားသောပါဒ၏ ရာသီခွင်တည်နေရာအတိုင်း တွက်သည်။ ရာသီကူးသည့် နက္ခတ်များတွင် ပါဒအလိုက် ရာသီနှင့် ရာသီဓာတ် ပြောင်းနိုင်သည်။ ယတြာအတွက် တွဲချိန်နိုင်ရန် ရာသီဓာတ်နှင့် ကျမ်းပါ နက္ခတ်ဓာတ်ကို ဇယားတွင် ပြထားသည်။</p>
+  </details>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
