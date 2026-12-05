@@ -19,7 +19,7 @@
     <form id="chart-form" class="panel controls">
       <p class="hint">မွေးရက်နှင့် မွေးချိန်မှ <strong>မူလ နေစီးနက္ခတ်</strong> နှင့် <strong>မူလ စန်းစီးနက္ခတ်</strong> ကို တွက်ထုတ်၍ အဟောပြပေးသည်။ (နက္ခတ် ၂၇ လုံးမူ · မြန်မာစံတော်ချိန်)</p>
       <label class="field">မွေးရက်စွဲနှင့် မွေးချိန် (မြန်မာစံတော်ချိန်)
-        <input name="birth" type="datetime-local" step="1" required>
+        <input name="birth" type="datetime-local" step="1" required data-saved-input>
       </label>
       <button class="janma-submit" type="submit">မူလ နေစီး + မူလ စန်းစီး တွက်မည်</button>
       <p id="chart-error" role="alert" hidden>မွေးရက်စွဲနှင့် မွေးချိန်ကို ပြန်စစ်ပါ။</p>
@@ -30,7 +30,7 @@
         <select name="sunStar" required></select>
       </label>
       <label class="field">မူလ စန်းစီးနက္ခတ် (ဇနမနက္ခတ်)
-        <select name="moonStar" required></select>
+        <select name="moonStar" required data-saved-input></select>
       </label>
       <button class="janma-submit" type="submit">မူလ နေစီး + မူလ စန်းစီး တွက်မည်</button>
       <p id="star-error" role="alert" hidden>မူလ နေစီးနက္ခတ်နှင့် မူလ စန်းစီးနက္ခတ်ကို ရွေးချယ်ပါ။</p>
@@ -64,5 +64,6 @@
   </section>
 </main>
 <script type="module" src="app.mjs?v=natal-sun-moon-v2"></script>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

@@ -12,13 +12,13 @@
   <h1>ဝေဒနက္ခတ်များ</h1>
   <form id="vedha-form" class="panel controls">
     <label class="field">မူလ မွေးရက်နှင့် မွေးချိန် (မြန်မာစံတော်ချိန်)
-      <input name="birth" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required>
+      <input name="birth" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required data-saved-input step="1">
     </label>
     <label class="field">တိုက်စစ်မည့် ဇာတာ
-      <select name="mode"><option value="transit">ကောဇာ</option><option value="person">ဒုတိယလူ၏ မွေးဇာတာ</option></select>
+      <select name="mode" id="comparison-mode"><option value="transit">ကောဇာ</option><option value="person">ဒုတိယလူ၏ မွေးဇာတာ</option></select>
     </label>
     <label class="field"><span id="comparison-label">ကောဇာရက်နှင့် အချိန် (မြန်မာစံတော်ချိန်)</span>
-      <input name="comparison" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required>
+      <input name="comparison" data-saved-mode="comparison-mode" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required data-saved-input step="1">
     </label>
     <button class="janma-submit" type="submit">ဝေဒတွက်မည်</button>
     <p id="input-error" role="alert" hidden>ရက်စွဲနှင့် အချိန်ကို ပြန်စစ်ပါ။</p>
@@ -26,5 +26,6 @@
   </form>
 </main>
 <script type="module" src="app.mjs"></script>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

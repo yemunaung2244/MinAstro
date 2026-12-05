@@ -45,12 +45,12 @@
         <div class="form-two-col">
           <label class="field">
             မိမိ နာမည် / စကားလုံး
-            <input id="primary-name" type="text" maxlength="120" placeholder="ဥပမာ — မင်းနိုင်" required autocomplete="off">
+            <input id="primary-name" type="text" maxlength="120" placeholder="ဥပမာ — မင်းနိုင်" required autocomplete="off" data-saved-input>
             <small>မြန်မာ သို့မဟုတ် အင်္ဂလိပ် (ဥပမာ XAU) ထည့်သွင်းတွက်ချက်နိုင်သည်</small>
           </label>
           <label class="field">
             ဆက်ဆံပတ်သက်မည့် အမည် (ရွေးချယ်ထည့်နိုင်သည်)
-            <input id="target-name" type="text" maxlength="120" placeholder="ဥပမာ — နက္ခတ်မှတ်စု၊ ရန်ကုန်၊ တနင်္ဂနွေ" autocomplete="off">
+            <input id="target-name" type="text" maxlength="120" placeholder="ဥပမာ — နက္ခတ်မှတ်စု၊ ရန်ကုန်၊ တနင်္ဂနွေ" autocomplete="off" data-saved-input>
             <small>သက်ရှိ/သက်မဲ့၊ စာအုပ်၊ မြို့၊ ဂြိုဟ် သို့မဟုတ် ယတြာပစ္စည်းအမည်</small>
           </label>
         </div>
@@ -219,5 +219,6 @@
     <p id="override-hint" class="hint"></p>
     <div id="override-grid" class="override-grid"></div>
   </dialog>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

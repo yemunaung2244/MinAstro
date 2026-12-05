@@ -12,6 +12,7 @@ const assets = new Map([
   ['/myanmar-calendar.js', ['myanmar-calendar.js', 'text/javascript']],
   ['/akha.js', ['akha.js', 'text/javascript']],
   ['/panchang.js', ['panchang.js', 'text/javascript']],
+  ['/saved-chart-input.js', ['saved-chart-input.js', 'text/javascript']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/nadika.js', ['nadika.js', 'text/javascript']],
   ['/tripataki.js', ['tripataki.js', 'text/javascript']],
@@ -46,6 +47,7 @@ const kalanalaTypes = new Map([
 ]);
 
 const subAppNames = [
+  'all-chakras', 'akadamachakra', 'nakshatra-angaphala', 'satta-kalanala', 'sayar-min-naing',
   'kalanala', 'rahu-kalanala', 'ketula', 'brahma', 'rudra',
   'hidden-chakra', 'kama', 'rikta', 'kumbha', 'chandra',
   'chandra-story', 'janma-nakshatra', 'age-nakshatra', 'vedha-nakshatra', 'suriya-nakshatra', 'tithi-set', 'ravana-samhita', 'tara-9',

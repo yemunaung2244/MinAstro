@@ -1,3 +1,4 @@
+import { readSavedCharts, savedBirth, savedBirthStarLabel, savedChartKey } from './saved-chart-input.js';
 import { weekdays, yatraNames, yatraDescriptions, yatra2Descriptions, yatra3Descriptions, yatra4Descriptions, yatra5Descriptions, yatra7Title, yatra7Descriptions, yatra8Title, yatra8Groups, yatra8Descriptions, bookExtraSectionsByIndex, PARIYAYA_SECTION_TITLE, buildPariyayaViewer, connectStarInformation } from './star-information.js';
 import { myanmarMonth } from './myanmar-calendar.js';
 import { akhaIntervals, akhaMonths, akhaRashis, akhaSourceReading, akhaTimeDivisions } from './akha.js';
@@ -110,19 +111,9 @@ const savedChartTypes = {
   akha: ['အခါပဒေသာ', 'akha-form'],
   panchang: ['Panchang', 'panchang-form'],
 };
-const savedChartKey = 'nakshatra-saved-calculations-v1';
 let restoringChart = false;
 let savedChartError = '';
 let savedChartActiveTab = 'all';
-
-function readSavedCharts() {
-  try {
-    const records = JSON.parse(localStorage.getItem(savedChartKey) ?? '[]');
-    return Array.isArray(records) ? records : [];
-  } catch {
-    return [];
-  }
-}
 
 const savedTransitFieldPattern = /^(all-tr-|jamitra-nt-|mm-nt-)|^(latta-natal-transit|dasha-natal-transit|tri-target-date)$/;
 
@@ -318,8 +309,9 @@ function extractSavedDetails(record) {
     });
     rows.push(['သိမ်းဆည်းချိန်', savedFmt.format(new Date(record.savedAt))]);
   }
-  const searchBlob = [label, name, ...rows.map(([, v]) => v)].join(' ').toLowerCase();
-  return { label, name, rows, searchBlob };
+  const birthStar = savedBirthStarLabel(savedBirth(record));
+  const searchBlob = [label, name, birthStar, ...rows.map(([, v]) => v)].join(' ').toLowerCase();
+  return { label, name, birthStar, rows, searchBlob };
 }
 
 function renderSavedCharts() {
@@ -380,7 +372,7 @@ function renderSavedCharts() {
     header.className = 'saved-card-header';
     const title = document.createElement('h2');
     title.className = details.name ? 'saved-card-name' : 'saved-card-name saved-card-unnamed';
-    title.textContent = details.name || 'အမည်မထည့်ထားပါ';
+    title.textContent = [details.name || 'အမည်မထည့်ထားပါ', details.birthStar].filter(Boolean).join(' — ');
     const badge = document.createElement('span');
     badge.className = 'saved-card-badge';
     badge.textContent = details.label;

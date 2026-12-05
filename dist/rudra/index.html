@@ -17,7 +17,7 @@
       <input name="transit" type="datetime-local" step="1" required>
     </label>
     <label class="field">မွေးရက်စွဲနှင့် အချိန် (ထည့်လိုပါက)
-      <input name="natal" type="datetime-local" step="1">
+      <input name="natal" type="datetime-local" step="1" data-saved-input>
     </label>
     <button class="janma-submit" type="submit">တွက်မည်</button>
     <p id="chart-error" role="alert" hidden></p>
@@ -41,5 +41,6 @@
   </section>
 </main>
 <script type="module" src="app.mjs?v=rudra-28"></script>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

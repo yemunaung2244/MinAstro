@@ -14,7 +14,7 @@
   <h1>ဇနမနက္ခတ်</h1>
   <form id="birth-form" class="panel controls">
     <label class="field">မွေးရက်နှင့် မွေးချိန် (မြန်မာစံတော်ချိန်)
-      <input name="birth" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required>
+      <input name="birth" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" required data-saved-input step="1">
     </label>
     <button class="janma-submit" type="submit">တွက်မည်</button>
     <p id="error" role="alert" hidden>မွေးရက်နှင့် မွေးချိန်ကို ပြန်စစ်ပါ။</p>
@@ -100,5 +100,6 @@
   </details>
 </main>
 <script type="module" src="app.mjs"></script>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

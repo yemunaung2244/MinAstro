@@ -1,3 +1,4 @@
+import { savedBirth, savedBirthStarLabel } from '../saved-chart-input.js';
 import {
   janmaAt,
   solarNakshatraAt,
@@ -1896,8 +1897,9 @@ function renderSavedDialog() {
     if (cityText) rows.push(['မွေးဖွားရာမြို့', cityText]);
     if (tDate) rows.push(['ကောဇာ', mm([tDate, tTime].filter(Boolean).join(' '))]);
     if (record.savedAt) rows.push(['သိမ်းဆည်းချိန်', savedFmt.format(new Date(record.savedAt))]);
-    const searchBlob = [name, genderLabel, ...rows.map(([, v]) => v)].join(' ').toLowerCase();
-    return { record, name, genderLabel, rows, searchBlob };
+    const birthStar = savedBirthStarLabel(savedBirth(record));
+    const searchBlob = [name, birthStar, genderLabel, ...rows.map(([, v]) => v)].join(' ').toLowerCase();
+    return { record, name, birthStar, genderLabel, rows, searchBlob };
   }).filter(item => !query || item.searchBlob.includes(query));
 
   statusEl.textContent = !allRecords.length
@@ -1913,7 +1915,7 @@ function renderSavedDialog() {
     header.className = 'saved-card-header';
     const title = document.createElement('h3');
     title.className = item.name ? 'saved-card-name' : 'saved-card-name saved-card-unnamed';
-    title.textContent = item.name || 'အမည်မထည့်ထားပါ';
+    title.textContent = [item.name || 'အမည်မထည့်ထားပါ', item.birthStar].filter(Boolean).join(' — ');
     const badge = document.createElement('span');
     badge.className = 'saved-card-badge';
     badge.textContent = item.genderLabel;

@@ -35,7 +35,7 @@
       </label>
       <label id="anchor-field" hidden><span id="anchor-label"></span><select id="anchor"></select></label>
       <label id="date-field"><span id="date-label"></span>
-        <input id="date" type="datetime-local" min="1600-01-01T00:00" max="2200-12-31T23:59:59" step="1" required>
+        <input id="date" type="datetime-local" min="1600-01-01T00:00" max="2200-12-31T23:59:59" step="1" required data-saved-input>
       </label>
       <label id="year-field" hidden>ခရစ်နှစ်<input id="year" type="number" min="1600" max="2200" step="1" required></label>
       <p id="method-note" class="hint"></p>
@@ -86,5 +86,6 @@
   </article>
 </template>
 <script type="module" src="app.mjs?v=star-information"></script>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

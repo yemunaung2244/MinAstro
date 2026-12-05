@@ -13,7 +13,7 @@
   <h1>ရိတ္တာနှင့် ပုဏ္ဏာ</h1>
   <form id="chart-form" class="panel controls">
     <label class="field">စစ်ဆေးလိုသည့် ရက်စွဲနှင့် အချိန် (မြန်မာစံတော်ချိန်)
-      <input name="time" type="datetime-local" step="1" required>
+      <input name="time" type="datetime-local" step="1" required data-saved-input>
     </label>
     <button class="janma-submit" type="submit">တွက်မည်</button>
     <p id="error" role="alert" hidden>ရက်စွဲနှင့် အချိန်ကို ပြန်စစ်ပါ။</p>
@@ -40,5 +40,6 @@
   </section>
 </main>
 <script type="module" src="app.mjs"></script>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

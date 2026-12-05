@@ -14,7 +14,7 @@
   <form id="chart-form" class="panel controls">
     <p class="hint">လပြည့်နေ့ နေထွက်ချိန် စန်းစီးနက္ခတ်ကနေ စပြီး နက္ခတ် ၂၇ လုံး စီသည်။</p>
     <label class="field">မွေးရက်စွဲနှင့် မွေးချိန် (မြန်မာစံတော်ချိန်)
-      <input name="birth" type="datetime-local" step="1" required>
+      <input name="birth" type="datetime-local" step="1" required data-saved-input>
     </label>
     <label class="field">စက်အမျိုးအစား
       <select name="mode"><option value="natal">မူလစန္ဒြစက်</option><option value="monthly">လစဉ် ကောဇာစန္ဒြစက်</option><option value="annual">တစ်နှစ်စာ စန္ဒြစက်</option></select>
@@ -49,5 +49,6 @@
   </section>
 </main>
 <script type="module" src="app.mjs"></script>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

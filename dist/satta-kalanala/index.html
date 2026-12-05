@@ -39,7 +39,7 @@
             <input id="tr-datetime" type="datetime-local" step="1" required>
           </label>
           <label class="field">မိမိ ဇနမနက္ခတ် (ရွေးချယ်ထည့်နိုင်သည် — ၂၇ လုံးမူ)
-            <select id="tr-janma-star"></select>
+            <select id="tr-janma-star" data-saved-input></select>
           </label>
         </div>
         <div class="wish-actions">
@@ -62,7 +62,7 @@
           <legend>မွေးသက္ကရာဇ်</legend>
           <label>ရက်<input id="natal-day" type="text" inputmode="numeric" maxlength="2" placeholder="DD" required></label>
           <label>လ<input id="natal-month" type="text" inputmode="numeric" maxlength="2" placeholder="MM" required></label>
-          <label>နှစ်<input id="natal-year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY" required></label>
+          <label>နှစ်<input id="natal-year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY" required data-saved-input data-saved-parts="natal-" data-saved-city="natal-city" data-saved-name="natal-name"></label>
         </fieldset>
         <fieldset class="janma-parts">
           <legend>မွေးချိန် (မြန်မာစံတော်ချိန်)</legend>
@@ -113,10 +113,10 @@
         <h2>နက္ခတ်ကိုယ်တိုင်ရွေး၍ စစ်ဆေးရန်</h2>
         <div class="form-grid-2">
           <label class="field">ကောဇာ တနင်္လာစီးနက္ခတ် (၂၇ လုံးမူ)
-            <select id="man-moon-star"></select>
+            <select id="man-moon-star" data-saved-input></select>
           </label>
           <label class="field">မိမိ ဇနမနက္ခတ် (၂၇ လုံးမူ)
-            <select id="man-janma-star"></select>
+            <select id="man-janma-star" data-saved-input></select>
           </label>
         </div>
         <div class="form-grid-2">
@@ -312,5 +312,6 @@
     </div>
     <div id="saved-dialog-body"></div>
   </dialog>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

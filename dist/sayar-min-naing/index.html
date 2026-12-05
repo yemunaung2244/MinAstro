@@ -150,7 +150,7 @@
             <legend>မွေးသက္ကရာဇ်</legend>
             <label>ရက်<input id="nt-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
             <label>လ<input id="nt-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-            <label>နှစ်<input id="nt-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+            <label>နှစ်<input id="nt-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="nt-b-" data-saved-city="nt-city" data-saved-name="natal-name"></label>
           </fieldset>
           <fieldset class="janma-parts">
             <legend>မွေးချိန် (မြန်မာစံတော်ချိန်)</legend>
@@ -228,7 +228,7 @@
             <input id="adh-me-year" type="text" inputmode="numeric" maxlength="4" placeholder="ဥပမာ — ၁၃၈၈" required>
           </label>
           <label class="field" id="adh-janma-field">မိမိ ဇနမနက္ခတ် စစ်ဆေးရန် (ရွေးချယ်နိုင်သည်)
-            <select id="adh-janma-star"></select>
+            <select id="adh-janma-star" data-saved-input></select>
           </label>
         </div>
 
@@ -255,7 +255,7 @@
         <details>
           <summary>ကိုယ်တိုင် ရွေးတွက်ရန်</summary>
           <label class="field">မိမိ ဇနမနက္ခတ်
-            <select id="mahinda-janma-star"></select>
+            <select id="mahinda-janma-star" data-saved-input></select>
           </label>
         </details>
         <p class="hint">ဇနမနက္ခတ်ကို ပထမလုံးအဖြစ် ရေတွက်ပါသည်။ ၂၇ လုံးပြည့်လျှင် ပထမနက္ခတ်မှ ပြန်ဆက်ရေတွက်ပါသည်။</p>
@@ -271,7 +271,7 @@
           <summary>ကိုယ်တိုင် ရွေးတွက်ရန်</summary>
           <div class="form-two-col">
             <label class="field">ဇနမနက္ခတ်
-              <select id="elements-janma-star"></select>
+              <select id="elements-janma-star" data-saved-input></select>
             </label>
             <label class="field">မွေးစဉ် လအခြမ်း
               <select id="elements-phase">
@@ -357,5 +357,6 @@
     <div id="saved-list"></div>
   </dialog>
 
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

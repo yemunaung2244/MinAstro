@@ -40,7 +40,7 @@
         <div class="time-field">
           <label for="natal-time">မူလ မွေးသက္ကရာဇ်နှင့် အချိန်</label>
           <div class="input-row">
-            <input id="natal-time" type="datetime-local">
+            <input id="natal-time" type="datetime-local" data-saved-input step="1">
             <button id="clear-natal" class="ghost-btn" type="button">ရှင်းရန်</button>
           </div>
         </div>
@@ -113,7 +113,7 @@
           <div>
             <p class="hint">ဇနမနက္ခတ်ကို ၁ အဖြစ်ထား၍ (အဘီဇိမပါသော နက္ခတ် ၂၇ လုံးအစဉ်ဖြင့်) ရေတွက်ပြီး လက်ရှိစက်၏ အထွင်းနက္ခတ်နှင့် တွဲပြထားပါသည်။</p>
           </div>
-          <label class="birth-picker">ဇနမနက္ခတ် ရွေးရန်<select id="birth-star"></select></label>
+          <label class="birth-picker">ဇနမနက္ခတ် ရွေးရန်<select id="birth-star" data-saved-input></select></label>
         </div>
         <div id="birth-table-wrap" class="table-wrap"></div>
       </div>
@@ -134,5 +134,6 @@
   <script defer src="./notes.js"></script>
   <script defer src="./app.js"></script>
   <script type="module">import { connectStarInformation } from '../star-information.js'; connectStarInformation(document.body);</script>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

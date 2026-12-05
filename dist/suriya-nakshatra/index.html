@@ -107,7 +107,7 @@
             <legend>မူလ မွေးသက္ကရာဇ်</legend>
             <label>ရက်<input id="nt-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
             <label>လ<input id="nt-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-            <label>နှစ်<input id="nt-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+            <label>နှစ်<input id="nt-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="nt-b-" data-saved-name="natal-name"></label>
           </fieldset>
           <fieldset class="janma-parts">
             <legend>မူလ မွေးချိန် (မြန်မာစံတော်ချိန်)</legend>
@@ -188,5 +188,6 @@
     <button type="button" data-view="natal"><span aria-hidden="true">✦</span>မူလ+ကောဇာ</button>
     <button type="button" data-view="catalog"><span aria-hidden="true">◈</span>လမ်းညွှန်</button>
   </nav>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>

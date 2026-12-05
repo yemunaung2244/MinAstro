@@ -66,7 +66,7 @@
               <legend>မွေးသက္ကရာဇ်</legend>
               <label>ရက်<input id="nt-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
               <label>လ<input id="nt-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-              <label>နှစ်<input id="nt-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+              <label>နှစ်<input id="nt-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="nt-b-"></label>
             </fieldset>
             <fieldset class="janma-parts">
               <legend>မွေးချိန်</legend>
@@ -119,7 +119,7 @@
         <form id="quick-form" class="panel controls">
           <div class="form-two-col">
             <label class="field">ဇနမနက္ခတ် / နာမနက္ခတ်
-              <select id="quick-nak-select"></select>
+              <select id="quick-nak-select" data-saved-input></select>
             </label>
             <label class="field">ကောဇာ အချိန်
               <select id="quick-mode-select">
@@ -135,7 +135,7 @@
                 <legend>ကောဇာ ရက်စွဲ</legend>
                 <label>ရက်<input id="qk-day" type="text" inputmode="numeric" maxlength="2" placeholder="DD"></label>
                 <label>လ<input id="qk-month" type="text" inputmode="numeric" maxlength="2" placeholder="MM"></label>
-                <label>နှစ်<input id="qk-year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY"></label>
+                <label>နှစ်<input id="qk-year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY" data-saved-input data-saved-parts="qk-"></label>
               </fieldset>
               <fieldset class="janma-parts">
                 <legend>ကောဇာ အချိန်</legend>
@@ -164,7 +164,7 @@
         <form id="cycle27-form" class="panel controls">
           <div class="form-two-col">
             <label class="field">ဇနမနက္ခတ်
-              <select id="c27-nak-select"></select>
+              <select id="c27-nak-select" data-saved-input></select>
             </label>
             <label class="field">ရက်စွဲ
               <select id="c27-mode-select">
@@ -179,7 +179,7 @@
               <legend>ရက်စွဲ</legend>
               <label>ရက်<input id="c27-day" type="text" inputmode="numeric" maxlength="2" placeholder="DD"></label>
               <label>လ<input id="c27-month" type="text" inputmode="numeric" maxlength="2" placeholder="MM"></label>
-              <label>နှစ်<input id="c27-year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY"></label>
+              <label>နှစ်<input id="c27-year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY" data-saved-input data-saved-parts="c27-"></label>
             </fieldset>
             <div class="wish-actions" style="margin-top: 10px;">
               <button class="janma-submit" type="submit"><span aria-hidden="true">✦</span> တွက်မည်</button>
@@ -237,7 +237,7 @@
               <legend>မွေးသက္ကရာဇ်</legend>
               <label>ရက်<input id="mp-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
               <label>လ<input id="mp-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-              <label>နှစ်<input id="mp-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+              <label>နှစ်<input id="mp-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="mp-" data-saved-name="mp-name"></label>
             </fieldset>
             <fieldset class="janma-parts">
               <legend>မွေးချိန်</legend>
@@ -376,7 +376,7 @@
               <legend>မွေးသက္ကရာဇ်</legend>
               <label>ရက်<input id="mn-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
               <label>လ<input id="mn-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-              <label>နှစ်<input id="mn-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+              <label>နှစ်<input id="mn-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="mn-b-"></label>
             </fieldset>
             <fieldset class="janma-parts">
               <legend>မွေးချိန်</legend>
@@ -438,7 +438,7 @@
         <form id="sn-quick-form" class="panel controls">
           <div class="form-two-col">
             <label class="field">ဇနမနက္ခတ်
-              <select id="sn-nak-select"></select>
+              <select id="sn-nak-select" data-saved-input></select>
             </label>
             <label class="field">ကောဇာ အချိန်
               <select id="sn-tr-mode">
@@ -487,7 +487,7 @@
               <legend>မွေးသက္ကရာဇ်</legend>
               <label>ရက်<input id="sn-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
               <label>လ<input id="sn-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-              <label>နှစ်<input id="sn-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+              <label>နှစ်<input id="sn-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="sn-b-"></label>
             </fieldset>
             <fieldset class="janma-parts">
               <legend>မွေးချိန်</legend>
@@ -594,7 +594,7 @@
               <legend>မွေးသက္ကရာဇ်</legend>
               <label>ရက်<input id="pr-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
               <label>လ<input id="pr-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-              <label>နှစ်<input id="pr-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+              <label>နှစ်<input id="pr-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="pr-b-"></label>
             </fieldset>
             <fieldset class="janma-parts">
               <legend>မွေးချိန်</legend>
@@ -660,7 +660,7 @@
         <form id="pb-form" class="panel controls">
           <div class="form-two-col">
             <label class="field">စတင်ပတ်သက်သူ နက္ခတ်
-              <select id="pb-init-nak"></select>
+              <select id="pb-init-nak" data-saved-input></select>
             </label>
             <label class="field">ကျား / မ (နပုန်းနက္ခတ်အတွက်)
               <select id="pb-gender">
@@ -670,7 +670,7 @@
             </label>
           </div>
           <label class="field">အပတ်သက်ခံရသူ / ဆောင်မည့် နက္ခတ်
-            <select id="pb-target-nak"></select>
+            <select id="pb-target-nak" data-saved-input></select>
           </label>
         </form>
         <div id="pb-output" aria-live="polite"></div>
@@ -783,7 +783,7 @@
               <legend>မွေးသက္ကရာဇ်</legend>
               <label>ရက်<input id="pd-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
               <label>လ<input id="pd-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-              <label>နှစ်<input id="pd-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+              <label>နှစ်<input id="pd-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="pd-b-"></label>
             </fieldset>
             <fieldset class="janma-parts">
               <legend>မွေးချိန်</legend>
@@ -894,7 +894,7 @@
               <legend>မွေးသက္ကရာဇ်</legend>
               <label>ရက်<input id="sp-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
               <label>လ<input id="sp-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-              <label>နှစ်<input id="sp-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+              <label>နှစ်<input id="sp-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="sp-b-"></label>
             </fieldset>
             <fieldset class="janma-parts">
               <legend>မွေးချိန်</legend>
@@ -1005,7 +1005,7 @@
               <legend>မွေးသက္ကရာဇ်</legend>
               <label>ရက်<input id="dk-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
               <label>လ<input id="dk-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-              <label>နှစ်<input id="dk-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+              <label>နှစ်<input id="dk-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="dk-b-"></label>
             </fieldset>
             <fieldset class="janma-parts">
               <legend>မွေးချိန်</legend>
@@ -1116,7 +1116,7 @@
               <legend>မွေးသက္ကရာဇ်</legend>
               <label>ရက်<input id="kk-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
               <label>လ<input id="kk-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-              <label>နှစ်<input id="kk-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+              <label>နှစ်<input id="kk-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="kk-b-"></label>
             </fieldset>
             <fieldset class="janma-parts">
               <legend>မွေးချိန်</legend>
@@ -1182,7 +1182,7 @@
         <form id="j6-quick-form" class="panel controls">
           <div class="form-two-col">
             <label class="field">ဇနမနက္ခတ်
-              <select id="j6-nak-select"></select>
+              <select id="j6-nak-select" data-saved-input></select>
             </label>
             <label class="field">ကောဇာ အချိန်
               <select id="j6-tr-mode">
@@ -1231,7 +1231,7 @@
               <legend>မွေးသက္ကရာဇ်</legend>
               <label>ရက်<input id="j6-b-day" type="text" inputmode="numeric" maxlength="2" required placeholder="DD"></label>
               <label>လ<input id="j6-b-month" type="text" inputmode="numeric" maxlength="2" required placeholder="MM"></label>
-              <label>နှစ်<input id="j6-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY"></label>
+              <label>နှစ်<input id="j6-b-year" type="text" inputmode="numeric" maxlength="4" required placeholder="YYYY" data-saved-input data-saved-parts="j6-b-"></label>
             </fieldset>
             <fieldset class="janma-parts">
               <legend>မွေးချိန်</legend>
@@ -1310,5 +1310,6 @@
     <p id="saved-status" class="hint"></p>
     <div id="saved-list"></div>
   </dialog>
+<script type="module" src="../saved-chart-input.js"></script>
 </body>
 </html>
