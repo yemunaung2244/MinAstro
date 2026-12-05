@@ -1,3 +1,4 @@
+import { connectJanmaPositions, janmaIndexAtInputTime } from '../janma-position.js';
 import '../ravana-samhita/ephemeris.js';
 import { janmaAt, myanmarBirthInstant } from '../janma.js';
 import { connectStarInformation, yatraNames } from '../star-information.js';
@@ -102,6 +103,7 @@ if (form) {
   try {
     if (!saved?.birth || !saved?.comparison) throw new RangeError('Missing Vedha input');
     render(saved);
+    connectJanmaPositions(find('result'), () => janmaIndexAtInputTime(saved.birth));
   } catch (cause) {
     if (!(cause instanceof RangeError)) throw cause;
     find('missing').hidden = false;
