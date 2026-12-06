@@ -4657,6 +4657,187 @@ function renderAdhitthanTables(liveRashiIdx, liveStar28Idx, liveTithiIdx) {
   }
 }
 
+const adhitthanTripleStars = [0, 4, 11, 12, 15, 21];
+const adhitthanTripleStarSet = new Set(adhitthanTripleStars);
+const adhitthanTripleTithis = new Set([2, 3, 5, 7, 10, 11, 13, 15]);
+const adhitthanTripleWeekdays = new Set([0, 1, 3, 4, 5]);
+const adhitthanTempleStars = [0, 2, 4, 5, 8, 10, 15, 19, 22, 24];
+const adhitthanTempleStarSet = new Set(adhitthanTempleStars);
+const adhitthanSuccessStars = [0, 3, 4, 6, 7, 11, 13, 14, 16, 20, 21, 22, 25, 26];
+const adhitthanSuccessStarSet = new Set(adhitthanSuccessStars);
+let adhitthanScheduleCache = null;
+
+function adhitthanMmWeekday(instant) {
+  const iso = new Date(instant.getTime() + myanmarUtcOffset * 60000).toISOString().slice(0, 10);
+  return weekdayFor(iso);
+}
+
+function adhitthanIsTripleMatch(instant) {
+  const wd = adhitthanMmWeekday(instant);
+  if (!adhitthanTripleWeekdays.has(wd)) return null;
+  const p = panchangAt(instant);
+  if (!adhitthanTripleStarSet.has(p.nakshatra)) return null;
+  const phaseNum = (p.tithi % 15) + 1;
+  if (!adhitthanTripleTithis.has(phaseNum)) return null;
+  return { wd, star: p.nakshatra, tithi: p.tithi };
+}
+
+function adhitthanBinaryEdge(loMs, hiMs, pred) {
+  let lo = loMs;
+  let hi = hiMs;
+  while (Math.abs(hi - lo) > 60000) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (pred(new Date(mid))) lo = mid;
+    else hi = mid;
+  }
+  return new Date(lo);
+}
+
+function adhitthanFmtRange(start, end) {
+  const fmt = new Intl.DateTimeFormat('my-MM', {
+    timeZone: 'Asia/Yangon', day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: true,
+  });
+  return `${fmt.format(start)} မှ ${fmt.format(end)} အထိ`;
+}
+
+function adhitthanFmtDateWithDay(instant) {
+  const iso = new Date(instant.getTime() + myanmarUtcOffset * 60000).toISOString().slice(0, 10);
+  const wd = weekdayFor(iso);
+  return `${mm(iso.split('-').reverse().join('/'))} (${weekdays[wd]})`;
+}
+
+function computeAdhitthanSchedules(now = new Date()) {
+  const cacheKey = Math.floor(now.getTime() / 300000);
+  if (adhitthanScheduleCache && adhitthanScheduleCache.key === cacheKey) {
+    return adhitthanScheduleCache.value;
+  }
+  const nowMs = now.getTime();
+  const thirtyDaysMs = nowMs + 30 * dayMilliseconds;
+
+  // 1. Pre-calculate all Moon nakshatra windows for the next 30 days
+  const templeWindows = [];
+  const successWindows = [];
+  let cursor = new Date(nowMs);
+  for (let guard = 0; guard < 36 && cursor.getTime() < thirtyDaysMs; guard++) {
+    const moon = janmaAt(cursor);
+    const { entry, exit } = solarNakshatraWindow(cursor, janmaAt);
+    const item = { star: moon.index, entry, exit, active: entry.getTime() <= nowMs && nowMs < exit.getTime() };
+    if (adhitthanTempleStarSet.has(moon.index)) templeWindows.push(item);
+    if (adhitthanSuccessStarSet.has(moon.index)) successWindows.push(item);
+    cursor = new Date(exit.getTime() + 120000);
+  }
+
+  // 2. Pre-calculate upcoming Aung Chin Mingala (Tithi 8, 9, 14) windows for next 35 days
+  const aungWindows = [];
+  const aungEndMs = nowMs + 35 * dayMilliseconds;
+  const isAungAt = (d) => {
+    const ph = (panchangAt(d).tithi % 15) + 1;
+    return ph === 8 || ph === 9 || ph === 14;
+  };
+  let tMs = nowMs;
+  while (tMs < aungEndMs && aungWindows.length < 10) {
+    const p = panchangAt(new Date(tMs));
+    const ph = (p.tithi % 15) + 1;
+    if (ph === 8 || ph === 9 || ph === 14) {
+      const targetTithi = p.tithi;
+      const sameTithi = (d) => panchangAt(d).tithi === targetTithi;
+      let startMs = tMs;
+      while (startMs > nowMs - 2 * dayMilliseconds && sameTithi(new Date(startMs - 3600000))) startMs -= 3600000;
+      const entry = adhitthanBinaryEdge(startMs, startMs - 3600000, sameTithi);
+      let endMs = tMs;
+      while (endMs < aungEndMs + 2 * dayMilliseconds && sameTithi(new Date(endMs + 3600000))) endMs += 3600000;
+      const exit = adhitthanBinaryEdge(endMs, endMs + 3600000, sameTithi);
+      aungWindows.push({ tithi: targetTithi, entry, exit, active: entry.getTime() <= nowMs && nowMs < exit.getTime() });
+      tMs = exit.getTime() + 1800000;
+    } else {
+      tMs += 3 * 3600000;
+    }
+  }
+
+  // 3. Pre-calculate upcoming 3-way Triple Auspicious Windows (next 8 windows within 90 days)
+  const tripleWindows = [];
+  const tripleLimitMs = nowMs + 90 * dayMilliseconds;
+  let sMs = nowMs;
+  while (sMs < tripleLimitMs && tripleWindows.length < 8) {
+    const hit = adhitthanIsTripleMatch(new Date(sMs));
+    if (hit) {
+      const pred = (d) => {
+        const m = adhitthanIsTripleMatch(d);
+        return Boolean(m && m.star === hit.star && m.tithi === hit.tithi && m.wd === hit.wd);
+      };
+      let backMs = sMs;
+      while (backMs > nowMs - dayMilliseconds && pred(new Date(backMs - 3600000))) backMs -= 3600000;
+      const entry = adhitthanBinaryEdge(backMs, backMs - 3600000, pred);
+      let fwdMs = sMs;
+      while (fwdMs < tripleLimitMs + dayMilliseconds && pred(new Date(fwdMs + 3600000))) fwdMs += 3600000;
+      const exit = adhitthanBinaryEdge(fwdMs, fwdMs + 3600000, pred);
+      tripleWindows.push({
+        ...hit,
+        entry,
+        exit,
+        active: entry.getTime() <= nowMs && nowMs < exit.getTime(),
+      });
+      sMs = exit.getTime() + 600000;
+    } else {
+      sMs += 2 * 3600000;
+    }
+  }
+
+  const value = { templeWindows, successWindows, aungWindows, tripleWindows };
+  adhitthanScheduleCache = { key: cacheKey, value };
+  return value;
+}
+
+function renderAdhitthanStarChips(containerId, starIndices, liveMoonIdx) {
+  const wrap = byId(containerId);
+  if (!wrap) return;
+  wrap.replaceChildren();
+  for (const idx of starIndices) {
+    const span = document.createElement('span');
+    span.className = 'metta-tantra-chip' + (idx === liveMoonIdx ? ' is-today' : '');
+    span.textContent = `${yatraNames[idx]}နက္ခတ်` + (idx === liveMoonIdx ? ' ★ ယခု' : '');
+    wrap.append(span);
+  }
+}
+
+function renderAdhitthanWindowTable(containerId, rows, headers, emptyText) {
+  const wrap = byId(containerId);
+  if (!wrap) return;
+  if (!rows.length) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = emptyText;
+    wrap.replaceChildren(p);
+    return;
+  }
+  const table = document.createElement('table');
+  table.className = 'tri-readings-table';
+  const thead = table.createTHead().insertRow();
+  for (const h of headers) {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = h;
+    thead.append(th);
+  }
+  const tbody = table.createTBody();
+  for (const r of rows) {
+    const tr = tbody.insertRow();
+    if (r.active) tr.className = 'tri-row-active';
+    r.cells.forEach((val, idx) => {
+      if (idx === 0) {
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = val;
+        tr.append(th);
+      } else {
+        tr.insertCell().textContent = val;
+      }
+    });
+  }
+  wrap.replaceChildren(table);
+}
+
 function refreshAdhitthanLive(resetSelectors = false) {
   const now = new Date();
   const sun27 = solarNakshatraAt(now);
@@ -4664,10 +4845,15 @@ function refreshAdhitthanLive(resetSelectors = false) {
   const rashiIdx = Math.floor(((sun27.longitude % 360) + 360) % 360 / 30);
   const pData = panchangAt(now);
   const tithiIdx = pData.tithi;
+  const moonIdx = pData.nakshatra;
   const ti = adhitthanTithiInfo(tithiIdx);
   const [rName, rCount] = adhitthanRashiCounts[rashiIdx];
   const [, sName, sCount] = adhitthanStarCounts[sun28.index];
   const ravi = findNextRaviPushya(now);
+  const schedules = computeAdhitthanSchedules(now);
+  const liveTriple = adhitthanIsTripleMatch(now);
+  const liveTemple = adhitthanTempleStarSet.has(moonIdx);
+  const liveSuccess = adhitthanSuccessStarSet.has(moonIdx);
 
   const liveWrap = byId('adhitthan-live');
   if (liveWrap) {
@@ -4675,7 +4861,7 @@ function refreshAdhitthanLive(resetSelectors = false) {
     const head = document.createElement('div');
     head.className = 'adhitthan-live-head';
     const h = document.createElement('h2');
-    h.textContent = 'လက်ရှိ ကောဇာ အဓိဌာန် အနှစ်ချုပ်';
+    h.textContent = 'လက်ရှိ ကောဇာ အဓိဌာန် အနှစ်ချုပ် (အသင့်တွက်ပြီး)';
     const timeEl = document.createElement('span');
     timeEl.className = 'adhitthan-live-time';
     timeEl.textContent = new Intl.DateTimeFormat('my-MM', { timeZone: 'Asia/Yangon', dateStyle: 'medium', timeStyle: 'short' }).format(now);
@@ -4683,11 +4869,12 @@ function refreshAdhitthanLive(resetSelectors = false) {
     liveWrap.append(head);
 
     const grid = document.createElement('div');
-    grid.className = 'adhitthan-live-grid';
+    grid.className = 'adhitthan-live-grid adhitthan-live-grid-4';
     for (const [lbl, main, sub] of [
       ['ကောဇာ တနင်္ဂနွေ ရာသီ', rName, rCount],
       ['ကောဇာ တနင်္ဂနွေစီး နက္ခတ်', sName, sCount],
-      ['ကောဇာ တိထိ', ti.label, `ဝုဍ္ဎိ ${mm(ti.wuddhi)} ခေါက်/ပတ် · အဘယတွဲ ${mm(ti.abhaya)} ခေါက်/ပတ်`],
+      ['ကောဇာ စန်းယှဉ်နက္ခတ်', `${yatraNames[moonIdx]}နက္ခတ်`, [liveTemple ? 'ဘုရားဖူး ၁၀ လုံး ✓' : '', liveSuccess ? 'လိုရာပြီးမြောက် ၁၄ လုံး ✓' : ''].filter(Boolean).join(' · ') || 'သာမန်နက္ခတ်'],
+      ['ကောဇာ တိထိ', ti.label, `ဝုဍ္ဎိ ${mm(ti.wuddhi)} · အဘယတွဲ ${mm(ti.abhaya)} ခေါက်/ပတ်`],
     ]) {
       const card = document.createElement('div');
       card.className = 'adhitthan-stat';
@@ -4705,17 +4892,26 @@ function refreshAdhitthanLive(resetSelectors = false) {
     }
     liveWrap.append(grid);
 
-    if (ti.isAung) {
+    const addBanner = (text) => {
       const banner = document.createElement('div');
       banner.className = 'adhitthan-alert-banner';
-      banner.textContent = '★ ယနေ့ အောင်ခြင်း မင်္ဂလာ တိထိ (၈ / ၉ / ၁၄) ကျရောက်နေပါသည် — နေထွက်မှ နေဝင် သို့မဟုတ် နေဝင်မှ နောက်နေ့နေထွက်အထိ ဆက်တိုက်ပွားများရန် အထူးသင့်တော်ပါသည်။';
+      banner.textContent = text;
       liveWrap.append(banner);
+    };
+    if (liveTriple) {
+      addBanner(`★ ယခု ၃ မျိုးထပ် အဓိဋ္ဌာန် အခါကောင်း ရောက်နေပါသည် (${weekdays[liveTriple.wd]} · ${yatraNames[liveTriple.star]}နက္ခတ် · ${tithiName(liveTriple.tithi)}) — အစီအရင်/အဓိဋ္ဌာန် စတင်ရန် အထူးကောင်းပါသည်။`);
+    }
+    if (liveTemple) {
+      addBanner(`★ ယခု ဘုရားဖူးသွားရုံနဲ့ ချမ်းသာကြွယ်ဝစေသော နက္ခတ် (${yatraNames[moonIdx]}နက္ခတ်) စန်းယှဉ်နေပါသည်။`);
+    }
+    if (liveSuccess) {
+      addBanner(`★ ယခု လိုရာပြီးမြောက် နက္ခတ် (${yatraNames[moonIdx]}နက္ခတ်) စန်းယှဉ်နေပါသည် — စီးပွားရေး/အလုပ်သစ် စတင်ရန် သင့်တော်ပါသည်။`);
+    }
+    if (ti.isAung) {
+      addBanner('★ ယနေ့ အောင်ခြင်း မင်္ဂလာ တိထိ (၈ / ၉ / ၁၄) ကျရောက်နေပါသည် — နေထွက်မှ နေဝင် သို့မဟုတ် နေဝင်မှ နောက်နေ့နေထွက်အထိ ဆက်တိုက်ပွားများရန် အထူးသင့်တော်ပါသည်။');
     }
     if (ravi.isTodayRaviPushya) {
-      const banner = document.createElement('div');
-      banner.className = 'adhitthan-alert-banner';
-      banner.textContent = '★ ယနေ့ ရဝိဖုသျှယုဂ် (တနင်္ဂနွေ + ဖုသျှစန်း) ကျရောက်နေပါသည် — ထုံထားသော ဂါထာကို အထူးပြု ထပ်ထုံနိုင်ပါသည်။';
-      liveWrap.append(banner);
+      addBanner('★ ယနေ့ ရဝိဖုသျှယုဂ် (တနင်္ဂနွေ + ဖုသျှစန်း) ကျရောက်နေပါသည် — ထုံထားသော ဂါထာကို အထူးပြု ထပ်ထုံနိုင်ပါသည်။');
     }
   }
 
@@ -4728,6 +4924,95 @@ function refreshAdhitthanLive(resetSelectors = false) {
         ? `လာမည့် ရဝိဖုသျှယုဂ် (တနင်္ဂနွေ + ဖုသျှစန်း) — ${mm(ravi.nextDate.split('-').reverse().join('/'))}`
         : 'ရဝိဖုသျှယုဂ် — တနင်္ဂနွေနေ့တွင် ကောဇာစန်း ဖုသျှနက္ခတ်စီးချိန်။';
   }
+
+  const tripleStatus = byId('adhitthan-triple-status');
+  if (tripleStatus) {
+    tripleStatus.classList.toggle('is-active', Boolean(liveTriple));
+    const nextT = schedules.tripleWindows[0];
+    tripleStatus.textContent = liveTriple
+      ? `★ ယခု ၃ မျိုးထပ် အခါကောင်း ရောက်ဆဲ — ${adhitthanFmtRange(nextT.entry, nextT.exit)}`
+      : nextT
+        ? `လာမည့် ၃ မျိုးထပ် အခါကောင်း — ${adhitthanFmtDateWithDay(nextT.entry)} · ${adhitthanFmtRange(nextT.entry, nextT.exit)} (${yatraNames[nextT.star]}နက္ခတ် · ${tithiName(nextT.tithi)})`
+        : 'လာမည့် ရက် ၉၀ အတွင်း ၃ မျိုးထပ် အခါကောင်း မတွေ့ပါ။';
+  }
+  renderAdhitthanWindowTable(
+    'adhitthan-triple-table',
+    schedules.tripleWindows.map(w => ({
+      active: w.active,
+      cells: [
+        adhitthanFmtDateWithDay(w.entry) + (w.active ? ' (ယခု)' : ''),
+        adhitthanFmtRange(w.entry, w.exit),
+        `${yatraNames[w.star]}နက္ခတ်`,
+        tithiName(w.tithi),
+      ],
+    })),
+    ['ရက်စွဲနှင့် နေ့', 'အချိန်ပိုင်း (မြန်မာစံတော်ချိန်)', 'နက္ခတ်', 'တိထိ'],
+    'လာမည့် ရက် ၉၀ အတွင်း ၃ မျိုးထပ် အခါကောင်း မတွေ့ပါ။'
+  );
+
+  renderAdhitthanStarChips('adhitthan-temple-chips', adhitthanTempleStars, moonIdx);
+  const templeStatus = byId('adhitthan-temple-status');
+  if (templeStatus) {
+    templeStatus.classList.toggle('is-active', liveTemple);
+    const firstT = schedules.templeWindows[0];
+    templeStatus.textContent = liveTemple && firstT
+      ? `★ ယခု ဘုရားဖူး ချမ်းသာကြွယ်ဝ နက္ခတ် (${yatraNames[moonIdx]}နက္ခတ်) စန်းယှဉ်နေပါသည် — ${adhitthanFmtRange(firstT.entry, firstT.exit)}`
+      : firstT
+        ? `လာမည့် ဘုရားဖူး အခါကောင်း — ${yatraNames[firstT.star]}နက္ခတ် · ${adhitthanFmtRange(firstT.entry, firstT.exit)}`
+        : '';
+  }
+  renderAdhitthanWindowTable(
+    'adhitthan-temple-table',
+    schedules.templeWindows.map(w => ({
+      active: w.active,
+      cells: [
+        `${yatraNames[w.star]}နက္ခတ်` + (w.active ? ' (ယခု)' : ''),
+        adhitthanFmtDateWithDay(w.entry),
+        adhitthanFmtRange(w.entry, w.exit),
+      ],
+    })),
+    ['စန်းယှဉ်နက္ခတ်', 'စတင်သည့်နေ့', 'ဝင်ချိန် – ထွက်ချိန် (မြန်မာစံတော်ချိန်)'],
+    'လာမည့် ၃၀ ရက်အတွင်း အချိန်ဇယား မတွေ့ပါ။'
+  );
+
+  renderAdhitthanStarChips('adhitthan-success-chips', adhitthanSuccessStars, moonIdx);
+  const successStatus = byId('adhitthan-success-status');
+  if (successStatus) {
+    successStatus.classList.toggle('is-active', liveSuccess);
+    const firstS = schedules.successWindows[0];
+    successStatus.textContent = liveSuccess && firstS
+      ? `★ ယခု လိုရာပြီးမြောက် နက္ခတ် (${yatraNames[moonIdx]}နက္ခတ်) စန်းယှဉ်နေပါသည် — ${adhitthanFmtRange(firstS.entry, firstS.exit)}`
+      : firstS
+        ? `လာမည့် လိုရာပြီးမြောက် အခါကောင်း — ${yatraNames[firstS.star]}နက္ခတ် · ${adhitthanFmtRange(firstS.entry, firstS.exit)}`
+        : '';
+  }
+  renderAdhitthanWindowTable(
+    'adhitthan-success-table',
+    schedules.successWindows.map(w => ({
+      active: w.active,
+      cells: [
+        `${yatraNames[w.star]}နက္ခတ်` + (w.active ? ' (ယခု)' : ''),
+        adhitthanFmtDateWithDay(w.entry),
+        adhitthanFmtRange(w.entry, w.exit),
+      ],
+    })),
+    ['စန်းယှဉ်နက္ခတ်', 'စတင်သည့်နေ့', 'ဝင်ချိန် – ထွက်ချိန် (မြန်မာစံတော်ချိန်)'],
+    'လာမည့် ၃၀ ရက်အတွင်း အချိန်ဇယား မတွေ့ပါ။'
+  );
+
+  renderAdhitthanWindowTable(
+    'adhitthan-aung-table',
+    schedules.aungWindows.map(w => ({
+      active: w.active,
+      cells: [
+        tithiName(w.tithi) + (w.active ? ' (ယခု)' : ''),
+        adhitthanFmtDateWithDay(w.entry),
+        adhitthanFmtRange(w.entry, w.exit),
+      ],
+    })),
+    ['အောင်ခြင်း မင်္ဂလာ တိထိ', 'စတင်သည့်နေ့', 'ဝင်ချိန် – ထွက်ချိန် (မြန်မာစံတော်ချိန်)'],
+    'လာမည့် ၃၅ ရက်အတွင်း မတွေ့ပါ။'
+  );
 
   if (adhitthanRashiSelect && (resetSelectors || !adhitthanRashiSelect.dataset.userTouched)) {
     adhitthanRashiSelect.value = String(rashiIdx);

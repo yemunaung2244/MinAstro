@@ -2410,6 +2410,9 @@ main :where(th, td) { border: 1px solid #aacbdf; }
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
+.adhitthan-live-grid-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .adhitthan-stat {
   display: grid;
   gap: 3px;
