@@ -2,7 +2,7 @@ import { readSavedCharts, savedBirth, savedBirthStarLabel, savedChartKey } from 
 import { weekdays, yatraNames, yatraDescriptions, yatra2Descriptions, yatra3Descriptions, yatra4Descriptions, yatra5Descriptions, yatra7Title, yatra7Descriptions, yatra8Title, yatra8Groups, yatra8Descriptions, bookExtraSectionsByIndex, PARIYAYA_SECTION_TITLE, buildPariyayaViewer, connectStarInformation } from './star-information.js';
 import { myanmarMonth } from './myanmar-calendar.js';
 import { akhaIntervals, akhaMonths, akhaRashis, akhaSourceReading, akhaTimeDivisions } from './akha.js';
-import { dailyPanchang, karanaName, tithiName, yogaNames } from './panchang.js';
+import { dailyPanchang, karanaName, panchangAt, tithiName, yogaNames } from './panchang.js';
 import { upagraha28At, guruNakshatraAt, natalAscendant, janmaAt, myanmarBirthInstant, solarNakshatraAt, solarNakshatraWindow, suriyaSlot } from './janma.js';
 import { foodTitle, foodDescriptions } from './yatra-food.js';
 import { catalogs, getRuler, myanmarUtcOffset, nadikaPractices, solarTimes, toMinutes, windowsFor } from './nadika.js';
@@ -4449,6 +4449,312 @@ byId('metta-copy-btn')?.addEventListener('click', async () => {
   }
 });
 
+// --- Adhitthan (အဓိဌာန် · မန္တာန်သမားတို့ အတွက်) ---
+const adhitthanRashiCounts = [
+  ['မိဿရာသီ', 'တစ်သောင်း။', '၁၀,၀၀၀'],
+  ['ပြိဿရာသီ', 'တစ်သိန်း။', '၁၀၀,၀၀၀'],
+  ['မေထုန်ရာသီ', 'တစ်သိန်း။', '၁၀၀,၀၀၀'],
+  ['ကရကဋ်ရာသီ', 'တစ်ထောင်။', '၁,၀၀၀'],
+  ['သိဟ်ရာသီ', 'တစ်သောင်း။', '၁၀,၀၀၀'],
+  ['ကန်ရာသီ', 'တစ်သောင်းနှစ်ထောင်။', '၁၂,၀၀၀'],
+  ['တူရာသီ', 'တစ်ထောင်။', '၁,၀၀၀'],
+  ['ဗြိစ္ဆာရာသီ', 'တစ်သောင်း။', '၁၀,၀၀၀'],
+  ['ဓနုရာသီ', 'တစ်သောင်း။', '၁၀,၀၀၀'],
+  ['မကာရရာသီ', 'လေးသောင်း။', '၄၀,၀၀၀'],
+  ['ကုမ်ရာသီ', 'တစ်သောင်း။', '၁၀,၀၀၀'],
+  ['မိန်ရာသီ', 'နှစ်သောင်း။', '၂၀,၀၀၀'],
+];
+
+const adhitthanStarCounts = [
+  ['၁။', 'အဿဝဏီနက္ခတ်', 'တစ်ထောင်။'],
+  ['၂။', 'ဘရဏီနက္ခတ်', 'နှစ်ထောင်။'],
+  ['၃။', 'ကြတ္တိကာနက္ခတ်', 'နှစ်ထောင်။'],
+  ['၄။', 'ရောဟဏီနက္ခတ်', 'တစ်ထောင်။'],
+  ['၅။', 'မိဂသီနက္ခတ်', 'ငါးထောင်။'],
+  ['၆။', 'အဒြနက္ခတ်', 'ခြောက်ထောင်။'],
+  ['၇။', 'ပုဏ္ဏဖုသျှနက္ခတ်', 'တစ်ထောင်။'],
+  ['၈။', 'ဖုသျှနက္ခတ်', 'ခုနစ်ထောင်။'],
+  ['၉။', 'အဿလိဿနက္ခတ်', 'ခြောက်ထောင်။'],
+  ['၁၀။', 'မာဃနက္ခတ်', 'တစ်သောင်း။'],
+  ['၁၁။', 'ပြုဗ္ဗာဖလဂုဏီနက္ခတ်', 'တစ်သောင်းတစ်ထောင်။'],
+  ['၁၂။', 'ဥတြဖလဂုဏီနက္ခတ်', 'တစ်သောင်းနှစ်ထောင်။'],
+  ['၁၃။', 'ဟဿတနက္ခတ်', 'တစ်သောင်းသုံးထောင်။'],
+  ['၁၄။', 'စိတြနက္ခတ်', 'နှစ်ထောင်။'],
+  ['၁၅။', 'သွာတိနက္ခတ်', 'နှစ်ထောင်။'],
+  ['၁၆။', 'ဝိသာခါနက္ခတ်', 'လေးထောင်။'],
+  ['၁၇။', 'အနုရာဓနက္ခတ်', 'မိမိ သတ်မှတ်လိုသည့် အကြိမ်ရေအတိုင်း။'],
+  ['၁၈။', 'ဇေဋ္ဌနက္ခတ်', 'နှစ်ထောင်။'],
+  ['၁၉။', 'မူလနက္ခတ်', 'ငါးထောင်။'],
+  ['၂၀။', 'ပြုဗ္ဗာသာန်နက္ခတ်', 'တစ်သောင်းတစ်ထောင်။'],
+  ['၂၁။', 'ဥတြသာန်နက္ခတ်', 'တစ်သောင်းနှစ်ထောင်။'],
+  ['—', 'အဘီဇိနက္ခတ်', 'တနင်္ဂနွေ စီးနေစဉ် တစ်လျှောက်လုံး ရွတ်နိုင်သမျှ ရွတ်ဖတ်ပူဇော်ရန်။'],
+  ['၂၂။', 'သရဝဏ်နက္ခတ်', 'နှစ်ထောင်။'],
+  ['၂၃။', 'ဓနသိဒ္ဓိနက္ခတ်', 'နှစ်ထောင်။'],
+  ['၂၄။', 'သတ္တဘိသနက္ခတ်', 'နှစ်ထောင်။'],
+  ['၂၅။', 'ပြုဗ္ဗာဘဒြပိုဒ်နက္ခတ်', 'တစ်သောင်းတစ်ထောင်။'],
+  ['၂၆။', 'ဥတြဘဒြပိုဒ်နက္ခတ်', 'တစ်သောင်းနှစ်ထောင်။'],
+  ['၂၇။', 'ရေဝတီနက္ခတ်', 'လေးထောင်။'],
+];
+
+const adhitthanRashiSelect = byId('adhitthan-rashi-select');
+const adhitthanStarSelect = byId('adhitthan-star-select');
+const adhitthanTithiSelect = byId('adhitthan-tithi-select');
+let adhitthanCachedNextRaviPushya = null;
+
+function adhitthanTithiInfo(tithiIndex) {
+  const num = tithiIndex + 1;
+  const wuddhi = num;
+  const abhaya = tithiIndex < 15 ? num : 30 - tithiIndex;
+  const phaseNum = (tithiIndex % 15) + 1;
+  const isAung = phaseNum === 8 || phaseNum === 9 || phaseNum === 14;
+  const label = tithiIndex === 14
+    ? 'လပြည့်နေ့ (လဆန်း တိထိ ၁၅ လုံး)'
+    : tithiIndex === 29
+      ? 'လကွယ်နေ့ (လပြည့်ကျော် တိထိ ၁၅ လုံး / ၃၀)'
+      : `${tithiName(tithiIndex)} (အလုံး ${mm(num)})`;
+  return { num, wuddhi, abhaya, phaseNum, isAung, label };
+}
+
+function findNextRaviPushya(fromDate = new Date()) {
+  const todayIso = myanmarNow().slice(0, 10);
+  if (adhitthanCachedNextRaviPushya && adhitthanCachedNextRaviPushya.key === todayIso) {
+    return adhitthanCachedNextRaviPushya.value;
+  }
+  const nowMs = fromDate.getTime();
+  const todayDay = weekdayFor(todayIso);
+  const isTodayRaviPushya = todayDay === 0 && janmaAt(fromDate).index === 7;
+  let nextDate = null;
+  if (!isTodayRaviPushya) {
+    const daysUntilSun = (7 - todayDay) % 7;
+    for (let w = 0; w < 56; w++) {
+      const sunIso = offsetDate(todayIso, daysUntilSun + w * 7);
+      for (const hh of ['06:00:00', '12:00:00', '18:00:00', '22:00:00']) {
+        const t = myanmarBirthInstant(sunIso, hh);
+        if (t.getTime() < nowMs) continue;
+        if (janmaAt(t).index === 7) {
+          nextDate = sunIso;
+          break;
+        }
+      }
+      if (nextDate) break;
+    }
+  }
+  const value = { isTodayRaviPushya, nextDate };
+  adhitthanCachedNextRaviPushya = { key: todayIso, value };
+  return value;
+}
+
+if (adhitthanRashiSelect && adhitthanStarSelect && adhitthanTithiSelect) {
+  adhitthanRashiCounts.forEach(([name], idx) => {
+    adhitthanRashiSelect.add(new Option(`${mm(idx + 1)}။ ${name}`, String(idx)));
+  });
+  adhitthanStarCounts.forEach(([num, name], idx) => {
+    adhitthanStarSelect.add(new Option(`${num === '—' ? '★' : num} ${name}`, String(idx)));
+  });
+  for (let i = 0; i < 30; i++) {
+    adhitthanTithiSelect.add(new Option(adhitthanTithiInfo(i).label, String(i)));
+  }
+}
+
+function renderAdhitthanLookup() {
+  const box = byId('adhitthan-lookup-result');
+  if (!box || !adhitthanRashiSelect || !adhitthanStarSelect || !adhitthanTithiSelect) return;
+  const rIdx = Number(adhitthanRashiSelect.value) || 0;
+  const sIdx = Number(adhitthanStarSelect.value) || 0;
+  const tIdx = Number(adhitthanTithiSelect.value) || 0;
+  const [rName, rCount, rNum] = adhitthanRashiCounts[rIdx];
+  const [, sName, sCount] = adhitthanStarCounts[sIdx];
+  const ti = adhitthanTithiInfo(tIdx);
+  box.replaceChildren();
+  const addLine = (label, text) => {
+    const p = document.createElement('p');
+    const strong = document.createElement('strong');
+    strong.textContent = label + ' — ';
+    p.append(strong, text);
+    box.append(p);
+  };
+  addLine(`ရာသီ (${rName})`, `${rCount} (${rNum} ခေါက်)`);
+  addLine(`နက္ခတ် (${sName})`, sCount);
+  addLine(`တိထိ (${ti.label})`, `ဝုဍ္ဎိနည်း ${mm(ti.wuddhi)} ခေါက်/ပတ် · ဝုဍ္ဎိ+အဘယနည်း ${mm(ti.abhaya)} ခေါက်/ပတ်` + (ti.isAung ? ' · ★ အောင်ခြင်း မင်္ဂလာ တိထိ' : ''));
+}
+
+function renderAdhitthanTables(liveRashiIdx, liveStar28Idx, liveTithiIdx) {
+  const rWrap = byId('adhitthan-rashi-table');
+  if (rWrap) {
+    const table = document.createElement('table');
+    table.className = 'tri-readings-table';
+    const thead = table.createTHead().insertRow();
+    for (const h of ['စဉ်', 'တနင်္ဂနွေရှိရာ ရာသီ', 'ရွတ်ဖတ်ရမည့် အကြိမ်ရေ']) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = h;
+      thead.append(th);
+    }
+    const tbody = table.createTBody();
+    adhitthanRashiCounts.forEach(([name, count, num], idx) => {
+      const tr = tbody.insertRow();
+      if (idx === liveRashiIdx) tr.className = 'tri-row-active';
+      tr.insertCell().textContent = mm(idx + 1);
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = name + (idx === liveRashiIdx ? ' (ကောဇာ)' : '');
+      tr.append(th);
+      tr.insertCell().textContent = `${count} (${num})`;
+    });
+    rWrap.replaceChildren(table);
+  }
+
+  const sWrap = byId('adhitthan-star-table');
+  if (sWrap) {
+    const table = document.createElement('table');
+    table.className = 'tri-readings-table';
+    const thead = table.createTHead().insertRow();
+    for (const h of ['စဉ်', 'တနင်္ဂနွေစီး နက္ခတ်', 'ရွတ်ဖတ်ရမည့် အကြိမ်ရေ']) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = h;
+      thead.append(th);
+    }
+    const tbody = table.createTBody();
+    adhitthanStarCounts.forEach(([num, name, count], idx) => {
+      const tr = tbody.insertRow();
+      if (idx === liveStar28Idx) tr.className = 'tri-row-active';
+      tr.insertCell().textContent = num;
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = name + (idx === liveStar28Idx ? ' (ကောဇာ)' : '');
+      tr.append(th);
+      tr.insertCell().textContent = count;
+    });
+    sWrap.replaceChildren(table);
+  }
+
+  const tWrap = byId('adhitthan-tithi-table');
+  if (tWrap) {
+    const table = document.createElement('table');
+    table.className = 'tri-readings-table';
+    const thead = table.createTHead().insertRow();
+    for (const h of ['တိထိ', 'ဝုဍ္ဎိနည်း', 'ဝုဍ္ဎိ + အဘယနည်း', 'အောင်ခြင်း မင်္ဂလာ']) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = h;
+      thead.append(th);
+    }
+    const tbody = table.createTBody();
+    for (let i = 0; i < 30; i++) {
+      const ti = adhitthanTithiInfo(i);
+      const tr = tbody.insertRow();
+      if (i === liveTithiIdx) tr.className = 'tri-row-active';
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = ti.label + (i === liveTithiIdx ? ' (ယနေ့)' : '');
+      tr.append(th);
+      tr.insertCell().textContent = `${mm(ti.wuddhi)} ခေါက် / ပုတီး ${mm(ti.wuddhi)} ပတ်`;
+      tr.insertCell().textContent = `${mm(ti.abhaya)} ခေါက် / ပုတီး ${mm(ti.abhaya)} ပတ်`;
+      tr.insertCell().textContent = ti.isAung ? '★ နေထွက်–နေဝင် / နေဝင်–နေထွက်' : '—';
+    }
+    tWrap.replaceChildren(table);
+  }
+}
+
+function refreshAdhitthanLive(resetSelectors = false) {
+  const now = new Date();
+  const sun27 = solarNakshatraAt(now);
+  const sun28 = upagraha28At(now, false);
+  const rashiIdx = Math.floor(((sun27.longitude % 360) + 360) % 360 / 30);
+  const pData = panchangAt(now);
+  const tithiIdx = pData.tithi;
+  const ti = adhitthanTithiInfo(tithiIdx);
+  const [rName, rCount] = adhitthanRashiCounts[rashiIdx];
+  const [, sName, sCount] = adhitthanStarCounts[sun28.index];
+  const ravi = findNextRaviPushya(now);
+
+  const liveWrap = byId('adhitthan-live');
+  if (liveWrap) {
+    liveWrap.replaceChildren();
+    const head = document.createElement('div');
+    head.className = 'adhitthan-live-head';
+    const h = document.createElement('h2');
+    h.textContent = 'လက်ရှိ ကောဇာ အဓိဌာန် အနှစ်ချုပ်';
+    const timeEl = document.createElement('span');
+    timeEl.className = 'adhitthan-live-time';
+    timeEl.textContent = new Intl.DateTimeFormat('my-MM', { timeZone: 'Asia/Yangon', dateStyle: 'medium', timeStyle: 'short' }).format(now);
+    head.append(h, timeEl);
+    liveWrap.append(head);
+
+    const grid = document.createElement('div');
+    grid.className = 'adhitthan-live-grid';
+    for (const [lbl, main, sub] of [
+      ['ကောဇာ တနင်္ဂနွေ ရာသီ', rName, rCount],
+      ['ကောဇာ တနင်္ဂနွေစီး နက္ခတ်', sName, sCount],
+      ['ကောဇာ တိထိ', ti.label, `ဝုဍ္ဎိ ${mm(ti.wuddhi)} ခေါက်/ပတ် · အဘယတွဲ ${mm(ti.abhaya)} ခေါက်/ပတ်`],
+    ]) {
+      const card = document.createElement('div');
+      card.className = 'adhitthan-stat';
+      const l = document.createElement('span');
+      l.className = 'adhitthan-stat-label';
+      l.textContent = lbl;
+      const m = document.createElement('span');
+      m.className = 'adhitthan-stat-main';
+      m.textContent = main;
+      const s = document.createElement('span');
+      s.className = 'adhitthan-stat-sub';
+      s.textContent = sub;
+      card.append(l, m, s);
+      grid.append(card);
+    }
+    liveWrap.append(grid);
+
+    if (ti.isAung) {
+      const banner = document.createElement('div');
+      banner.className = 'adhitthan-alert-banner';
+      banner.textContent = '★ ယနေ့ အောင်ခြင်း မင်္ဂလာ တိထိ (၈ / ၉ / ၁၄) ကျရောက်နေပါသည် — နေထွက်မှ နေဝင် သို့မဟုတ် နေဝင်မှ နောက်နေ့နေထွက်အထိ ဆက်တိုက်ပွားများရန် အထူးသင့်တော်ပါသည်။';
+      liveWrap.append(banner);
+    }
+    if (ravi.isTodayRaviPushya) {
+      const banner = document.createElement('div');
+      banner.className = 'adhitthan-alert-banner';
+      banner.textContent = '★ ယနေ့ ရဝိဖုသျှယုဂ် (တနင်္ဂနွေ + ဖုသျှစန်း) ကျရောက်နေပါသည် — ထုံထားသော ဂါထာကို အထူးပြု ထပ်ထုံနိုင်ပါသည်။';
+      liveWrap.append(banner);
+    }
+  }
+
+  const raviEl = byId('adhitthan-ravipushya-status');
+  if (raviEl) {
+    raviEl.classList.toggle('is-active', ravi.isTodayRaviPushya);
+    raviEl.textContent = ravi.isTodayRaviPushya
+      ? '★ ယနေ့ ရဝိဖုသျှယုဂ် (တနင်္ဂနွေနေ့ + ဖုသျှနက္ခတ် စန်းယှဉ်) ရရှိနေပါသည်။'
+      : ravi.nextDate
+        ? `လာမည့် ရဝိဖုသျှယုဂ် (တနင်္ဂနွေ + ဖုသျှစန်း) — ${mm(ravi.nextDate.split('-').reverse().join('/'))}`
+        : 'ရဝိဖုသျှယုဂ် — တနင်္ဂနွေနေ့တွင် ကောဇာစန်း ဖုသျှနက္ခတ်စီးချိန်။';
+  }
+
+  if (adhitthanRashiSelect && (resetSelectors || !adhitthanRashiSelect.dataset.userTouched)) {
+    adhitthanRashiSelect.value = String(rashiIdx);
+  }
+  if (adhitthanStarSelect && (resetSelectors || !adhitthanStarSelect.dataset.userTouched)) {
+    adhitthanStarSelect.value = String(sun28.index);
+  }
+  if (adhitthanTithiSelect && (resetSelectors || !adhitthanTithiSelect.dataset.userTouched)) {
+    adhitthanTithiSelect.value = String(tithiIdx);
+  }
+  renderAdhitthanLookup();
+  renderAdhitthanTables(rashiIdx, sun28.index, tithiIdx);
+}
+
+for (const sel of [adhitthanRashiSelect, adhitthanStarSelect, adhitthanTithiSelect]) {
+  sel?.addEventListener('change', () => {
+    sel.dataset.userTouched = 'true';
+    renderAdhitthanLookup();
+  });
+}
+byId('adhitthan-now-btn')?.addEventListener('click', () => {
+  for (const sel of [adhitthanRashiSelect, adhitthanStarSelect, adhitthanTithiSelect]) {
+    if (sel) delete sel.dataset.userTouched;
+  }
+  refreshAdhitthanLive(true);
+});
+
 function showPage() {
   const rawHash = window.location.hash.slice(1);
   if (rawHash !== 'wish-result' && wishCompassState.active) stopWishCompassSensor();
@@ -4463,7 +4769,7 @@ function showPage() {
   const generalLinks = [...generalTabs.querySelectorAll('[data-yatra-tab]')];
   const isGeneralPage = generalLinks.some(link => link.dataset.yatraTab === hash);
   const page = entry ? 'nakshatra-detail'
-    : ['catalog', 'calculator', 'suriya', 'guru', 'upagraha', 'upagraha28', 'tripataki', 'latta', 'dashayoga', 'jamitra', 'meinmamyat', 'wish', 'metta', 'panchang', 'akha', 'saved', 'books'].includes(hash) || isGeneralPage || isYatraPage ? hash : 'home';
+    : ['catalog', 'calculator', 'suriya', 'guru', 'upagraha', 'upagraha28', 'tripataki', 'latta', 'dashayoga', 'jamitra', 'meinmamyat', 'wish', 'metta', 'adhitthan', 'panchang', 'akha', 'saved', 'books'].includes(hash) || isGeneralPage || isYatraPage ? hash : 'home';
   byId('akha').hidden = page !== 'akha';
   const showAkhaResult = rawHash === 'akha-result' && akhaHasResult;
   byId('akha-form-title').hidden = showAkhaResult;
@@ -4505,6 +4811,12 @@ function showPage() {
   if (isMetta) {
     refreshMettaLive();
     byId('metta-title')?.focus();
+  }
+  const isAdhitthan = page === 'adhitthan';
+  if (byId('adhitthan')) byId('adhitthan').hidden = !isAdhitthan;
+  if (isAdhitthan) {
+    refreshAdhitthanLive();
+    byId('adhitthan-title')?.focus();
   }
   const isSaved = page === 'saved';
   byId('saved-charts').hidden = !isSaved;
@@ -4555,8 +4867,8 @@ function showPage() {
       }
     }
   }
-  byId('nadika-hero').hidden = isHome || isSuriya || isUpa || isYatraPage || page === 'tripataki' || page === 'latta' || page === 'dashayoga' || page === 'jamitra' || page === 'meinmamyat' || page === 'wish' || page === 'panchang' || page === 'akha' || isSaved || isBooks || isMetta;
-  byId('nadika-tabs').hidden = isHome || isSuriya || isUpa || isYatraPage || page === 'tripataki' || page === 'latta' || page === 'dashayoga' || page === 'jamitra' || page === 'meinmamyat' || page === 'wish' || page === 'panchang' || page === 'akha' || isSaved || isBooks || isMetta;
+  byId('nadika-hero').hidden = isHome || isSuriya || isUpa || isYatraPage || page === 'tripataki' || page === 'latta' || page === 'dashayoga' || page === 'jamitra' || page === 'meinmamyat' || page === 'wish' || page === 'panchang' || page === 'akha' || isSaved || isBooks || isMetta || isAdhitthan;
+  byId('nadika-tabs').hidden = isHome || isSuriya || isUpa || isYatraPage || page === 'tripataki' || page === 'latta' || page === 'dashayoga' || page === 'jamitra' || page === 'meinmamyat' || page === 'wish' || page === 'panchang' || page === 'akha' || isSaved || isBooks || isMetta || isAdhitthan;
   byId('nakshatra-detail').hidden = !entry;
   if (entry) {
     renderNakshatraDetail(entry, route[3]);

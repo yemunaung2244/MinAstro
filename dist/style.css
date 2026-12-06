@@ -2378,3 +2378,178 @@ main :where(th, td) { border: 1px solid #aacbdf; }
   display: grid;
   gap: 4px;
 }
+
+/* Adhitthan (အဓိဌာန်) page */
+.adhitthan-live-card {
+  display: grid;
+  gap: 10px;
+  margin-block: 14px 16px;
+  padding: clamp(14px, 3vw, 20px);
+  border: 1px solid #82b7d5;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #eaf7ff 0%, #f5fbff 100%);
+}
+.adhitthan-live-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.adhitthan-live-head h2 {
+  font-size: 1.06rem;
+  color: #103b59;
+}
+.adhitthan-live-time {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.adhitthan-live-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.adhitthan-stat {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid #b5d8ec;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.adhitthan-stat-label {
+  font-size: .78rem;
+  font-weight: 750;
+  color: var(--muted);
+}
+.adhitthan-stat-main {
+  font-size: .98rem;
+  font-weight: 800;
+  color: #103b59;
+}
+.adhitthan-stat-sub {
+  font-size: .84rem;
+  color: #15547b;
+  font-weight: 700;
+}
+.adhitthan-alert-banner {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #e6f7ed;
+  border: 1px solid #96d1ad;
+  color: #165432;
+  font-size: .88rem;
+  font-weight: 750;
+}
+.adhitthan-controls {
+  margin-bottom: 16px;
+}
+.adhitthan-controls-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.adhitthan-controls-head h2 {
+  font-size: 1.05rem;
+  color: #12486b;
+}
+.adhitthan-select-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.adhitthan-lookup-result {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid #b5d8ec;
+  border-radius: 12px;
+  background: #f1f9ff;
+  font-size: .92rem;
+}
+.adhitthan-lookup-result p {
+  margin: 0;
+}
+.adhitthan-card {
+  margin-bottom: 16px;
+}
+.adhitthan-secret-box {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border: 1px solid #9fcce8;
+  border-inline-start: 4px solid #15547b;
+  border-radius: 12px;
+  background: #eff8ff;
+}
+.adhitthan-secret-box h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: #103b59;
+}
+.adhitthan-ravi-status {
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #c3e2f4;
+  color: #15547b;
+  font-size: .88rem;
+  font-weight: 750;
+}
+.adhitthan-ravi-status.is-active {
+  background: #e6f7ed;
+  border-color: #8ccca4;
+  color: #165432;
+}
+.adhitthan-bullet-list {
+  margin: 0;
+  padding-inline-start: 22px;
+  display: grid;
+  gap: 6px;
+}
+.adhitthan-tithi-details {
+  margin-top: 8px;
+}
+.adhitthan-highlight-pill {
+  display: inline-block;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e1f2fc;
+  border: 1px solid #9fcce8;
+  color: #104569;
+  font-size: .88rem;
+  font-weight: 800;
+}
+.adhitthan-dir-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.adhitthan-dir-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #b5d8ec;
+  border-radius: 12px;
+  background: #f4faff;
+}
+.adhitthan-dir-item strong {
+  color: #103b59;
+  font-size: .98rem;
+}
+.adhitthan-dir-item span {
+  color: var(--ink);
+  font-size: .9rem;
+}
+@media (max-width: 720px) {
+  .adhitthan-live-grid,
+  .adhitthan-select-grid,
+  .adhitthan-dir-grid {
+    grid-template-columns: 1fr;
+  }
+}
