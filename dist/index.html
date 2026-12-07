@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="assets/nakshatra-192.png">
   <link rel="apple-touch-icon" href="assets/nakshatra-180.png">
   <title>Nakshatra (နက္ခတ်)</title>
-  <link rel="stylesheet" href="style.css?v=20261206-v2">
+  <link rel="stylesheet" href="style.css?v=20261207-v1">
   <link rel="stylesheet" href="star-information.css?v=janma-ordinal">
   <script type="module" src="app.js?v=20261206-v2"></script>
   <script>
@@ -27,6 +27,47 @@
   <script defer src="mac-dialog.js?v=20261204-v3"></script>
 </head>
 <body>
+  <div id="app-splash" class="app-splash" role="dialog" aria-modal="true" aria-label="နက္ခတ် ကြိုဆိုမျက်နှာပြင်">
+    <div class="splash-inner">
+      <div class="splash-logo-card">
+        <img class="splash-logo-img" src="assets/nakshatra-512.png" width="220" height="220" alt="နက္ခတ်">
+        <span class="splash-logo-center" aria-hidden="true">နက္ခတ်</span>
+      </div>
+      <div class="splash-texts">
+        <p class="splash-desc">ဆရာဦးမင်းနိုင်၏ နက္ခတ်မှတ်စု စာအုပ် အတွဲ ကိုးတွဲကို application အဖြစ် ဖန်တီးပါသည်</p>
+        <p class="splash-dana">ဆရာဦးမင်းနိုင်၏ ကျေးဇူးကို ဆပ်သောအားဖြင့် တပြည့်များမှ ဤ application ကို ဒါန ပြုပါသည်</p>
+      </div>
+      <button id="splash-enter-btn" type="button" class="splash-enter-btn">စတင်အသုံးပြုမည်</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('app-splash');
+      if (!splash) return;
+      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var isReload = navEntry && navEntry.type === 'reload';
+      var shown = false;
+      try { shown = sessionStorage.getItem('minastro-splash-shown') === '1'; } catch (e) {}
+      if (shown && !isReload) {
+        splash.remove();
+        return;
+      }
+      try { sessionStorage.setItem('minastro-splash-shown', '1'); } catch (e) {}
+      document.body.classList.add('splash-open');
+      var closed = false;
+      var closeSplash = function () {
+        if (closed) return;
+        closed = true;
+        splash.classList.add('is-hiding');
+        document.body.classList.remove('splash-open');
+        setTimeout(function () { splash.remove(); }, 420);
+      };
+      var timer = setTimeout(closeSplash, 3800);
+      var btn = document.getElementById('splash-enter-btn');
+      if (btn) btn.addEventListener('click', function (ev) { ev.stopPropagation(); clearTimeout(timer); closeSplash(); });
+      splash.addEventListener('click', function () { clearTimeout(timer); closeSplash(); });
+    })();
+  </script>
   <header class="top"><div class="shell nav">
     <a class="brand" href="#home"><img class="brand-logo" src="assets/nakshatra-192.png" width="36" height="36" alt="">Nakshatra <span class="brand-myanmar">(နက္ခတ်)</span></a>
     <a id="saved-chart-link" class="save-chart-link" href="#saved">Saved</a>

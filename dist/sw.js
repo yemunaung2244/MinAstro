@@ -1,8 +1,8 @@
-const CACHE_NAME = 'minastro-app-shell-v26';
+const CACHE_NAME = 'minastro-app-shell-v27';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=20261206-v2',
+  './style.css?v=20261207-v1',
   './star-information.css?v=janma-ordinal',
   './mac-dialog.css?v=20261204-v3',
   './mac-dialog.js?v=20261204-v3',
