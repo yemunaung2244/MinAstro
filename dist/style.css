@@ -2703,29 +2703,42 @@ body.splash-open {
 }
 .nadika-planet-lead {
   margin: 0;
-  font-size: .88rem;
+  font-size: .86rem;
+  font-weight: 700;
   color: var(--muted);
 }
-.nadika-planet-list {
+.nadika-planet-items {
+  list-style: none;
   margin: 0;
+  padding: 0;
   display: grid;
   gap: 8px;
 }
-.nadika-planet-row {
-  padding: 9px 12px;
+.nadika-planet-items li {
+  padding: 10px 13px;
   border: 1px solid #d5e8f5;
   border-radius: 11px;
   background: #f6fbff;
-}
-.nadika-planet-row dt {
-  font-size: .82rem;
-  font-weight: 800;
-  color: var(--sky-accent);
-  margin-bottom: 2px;
-}
-.nadika-planet-row dd {
-  margin: 0;
-  font-size: .92rem;
-  line-height: 1.65;
+  font-size: .96rem;
+  font-weight: 650;
+  line-height: 1.7;
   color: var(--ink);
+}
+.nadika-bath-guide {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border: 1px solid #d5e8f5;
+  border-radius: 11px;
+  background: #fbfdff;
+  font-size: .88rem;
+  color: var(--muted);
+}
+.nadika-bath-guide summary {
+  cursor: pointer;
+  font-weight: 750;
+  color: var(--sky-accent);
+}
+.nadika-bath-guide p {
+  margin: 8px 0 0;
+  line-height: 1.75;
 }
