@@ -13,9 +13,9 @@
   <link rel="icon" type="image/png" href="assets/nakshatra-192.png">
   <link rel="apple-touch-icon" href="assets/nakshatra-180.png">
   <title>Nakshatra (နက္ခတ်)</title>
-  <link rel="stylesheet" href="style.css?v=20261207-v1">
+  <link rel="stylesheet" href="style.css?v=20261208-v1">
   <link rel="stylesheet" href="star-information.css?v=janma-ordinal">
-  <script type="module" src="app.js?v=20261206-v2"></script>
+  <script type="module" src="app.js?v=20261208-v1"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -1142,6 +1142,11 @@
         </article>
       </template>
     </section>
+    <dialog id="nadika-planet-dialog" aria-labelledby="nadika-planet-dialog-title">
+      <h2 id="nadika-planet-dialog-title"></h2>
+      <div id="nadika-planet-dialog-body" class="nadika-planet-body"></div>
+      <form method="dialog"><button autofocus>ပိတ်ရန်</button></form>
+    </dialog>
     <nav id="yatra-tabs" aria-label="ယတြာ အမျိုးအစားများ" hidden>
       <a href="#yatra" data-yatra-tab="yatra">ယတြာ ၁</a>
       <a href="#yatra2" data-yatra-tab="yatra2">ယတြာ ၂</a>

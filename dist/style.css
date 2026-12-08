@@ -2669,3 +2669,63 @@ body.splash-open {
   .splash-inner { animation: none; }
   .app-splash { transition: none; }
 }
+
+/* Nadika ruling planet items button & dialog */
+.nadika-ruler-btn {
+  display: inline;
+  padding: 1px 7px;
+  border: 1px solid #b5d8ec;
+  border-radius: 7px;
+  background: #e8f5ff;
+  color: var(--sky-accent);
+  font: inherit;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.nadika-ruler-btn:hover,
+.nadika-ruler-btn:focus-visible {
+  background: #d3ecff;
+  border-color: var(--sky-accent);
+}
+.entry-footer .nadika-ruler-btn {
+  padding: 1px 6px;
+  border: 1px solid #b5d8ec;
+  background: #e8f5ff;
+  font-size: inherit;
+  font-weight: 750;
+}
+.nadika-planet-body {
+  display: grid;
+  gap: 10px;
+}
+.nadika-planet-lead {
+  margin: 0;
+  font-size: .88rem;
+  color: var(--muted);
+}
+.nadika-planet-list {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.nadika-planet-row {
+  padding: 9px 12px;
+  border: 1px solid #d5e8f5;
+  border-radius: 11px;
+  background: #f6fbff;
+}
+.nadika-planet-row dt {
+  font-size: .82rem;
+  font-weight: 800;
+  color: var(--sky-accent);
+  margin-bottom: 2px;
+}
+.nadika-planet-row dd {
+  margin: 0;
+  font-size: .92rem;
+  line-height: 1.65;
+  color: var(--ink);
+}

@@ -83,6 +83,25 @@ import { DIKA_DIRECTIONS, computeDikaChakra } from '../nakshatra-angaphala/dika-
 import { computeKulakula, CLASS_META } from '../nakshatra-angaphala/kulakula-data.js';
 import { evaluateJanma6Upagraha } from '../nakshatra-angaphala/janma6-upagraha-data.js';
 
+// Remaining chakras: Age/Dasha, Vedha, Satta Kalanala, Sayar Min Naing, Akadamachakra
+import { ageNakshatras } from '../age-nakshatra/rules.mjs';
+import { vedhaPartners } from '../vedha-nakshatra/rules.mjs';
+import { calculatePlanetaryPositions as calcSattaPositions, tithiNumber as sattaTithiNumber } from '../satta-kalanala/ephemeris.mjs';
+import { NAKSHATRAS_28 as SATTA_NAK_28, DIRECTIONS as SATTA_DIRS, PLANETS as SATTA_PLANETS, getSystem1Rule, vedhaPada as sattaVedhaPada } from '../satta-kalanala/satta-data.mjs';
+import { advancedRelations as sattaAdvancedRelations } from '../satta-kalanala/advanced.mjs';
+import { tithiChakra as sattaTithiChakra } from '../satta-kalanala/tithi-chakra.mjs';
+import {
+  rashiRahuFromSunLon,
+  pakshaRahu,
+  computeSolarDayWindow,
+  separateMonthAndWeekdayRahu,
+  sattaSalakaRahu,
+} from '../satta-kalanala/rahu-directions.mjs';
+import { computeTenPointChart, computeAdhipatiSystem, approxMyanmarEra, formatDMS as smnFormatDMS } from '../sayar-min-naing/ephemeris.js';
+import { NAKSHATRAS as SMN_NAKSHATRAS } from '../sayar-min-naing/data.js';
+import { parseNameToTokens } from '../akadamachakra/parser.js';
+import { REMAINDER_INFO, HOUSE_NAMES as AKA_HOUSE_NAMES, RASHIS as AKA_RASHIS, getHouseCount as akaHouseCount, getQuadrantForHouse as akaQuadrant } from '../akadamachakra/data.js';
+
 const byId = id => document.getElementById(id);
 const digits = '၀၁၂၃၄၅၆၇၈၉';
 const mm = value => String(value ?? '').replace(/[0-9]/g, d => digits[Number(d)]);
@@ -1781,6 +1800,378 @@ function renderAllChakras(birth, transitInstant, town, gender, preserveTabIndex 
       ];
     })
   );
+
+  // 39. Age & Dasha Nakshatra (သက်ရောက်နက္ခတ် · ဒဿာနက္ခတ်)
+  const ageCard = nextTab('age-nakshatra', 'သက်ရောက်/ဒဿာ', 'သက်ရောက်နက္ခတ် · ဒဿာနက္ခတ်', '../age-nakshatra/index.html');
+  if (ageInfo) {
+    const [thekYauk, dashaNak] = ageNakshatras(ageInfo.completed, natalMoon27.index);
+    addKvGrid(ageCard, [
+      ['ရောက်ဆဲ / ပြည့်ပြီးအသက်', `ရောက်ဆဲ ${mm(ageInfo.running)} နှစ် (${mm(ageInfo.completed)} နှစ်ပြည့်ပြီး)`],
+      ['သက်ရောက်နက္ခတ် (အဿဝဏီစမှတ်)', `${star27(thekYauk.starIndex)} · ပါဒ ${mm(thekYauk.pada)}\n${rashiNames[thekYauk.rashiIndex]}ရာသီ (${thekYauk.rashiElement}) · နက္ခတ်ဓာတ် — ${thekYauk.starElement}`],
+      ['ဒဿာနက္ခတ် (မူလဇနမစမှတ်)', `${star27(dashaNak.starIndex)} · ပါဒ ${mm(dashaNak.pada)}\n${rashiNames[dashaNak.rashiIndex]}ရာသီ (${dashaNak.rashiElement}) · နက္ခတ်ဓာတ် — ${dashaNak.starElement}`],
+    ]);
+    addSubhead(ageCard, 'လာမည့် (၅) နှစ်တာ သက်ရောက်နက္ခတ် နှင့် ဒဿာနက္ခတ် ဇယား');
+    addTable(
+      ageCard,
+      ['အသက် (ပြည့်/ရောက်ဆဲ)', 'သက်ရောက်နက္ခတ် (ရာသီ · ဓာတ်)', 'ဒဿာနက္ခတ် (ရာသီ · ဓာတ်)'],
+      Array.from({ length: 6 }, (_, offset) => {
+        const comp = ageInfo.completed + offset;
+        const [ty, dn] = ageNakshatras(comp, natalMoon27.index);
+        return {
+          hit: offset === 0,
+          cells: [
+            `${mm(comp)} ပြည့် / ${mm(comp + 1)} နှစ်ထဲ` + (offset === 0 ? ' (ယခု)' : ''),
+            `${star27(ty.starIndex)} (${mm(ty.pada)} ပါဒ) · ${rashiNames[ty.rashiIndex]} · ${ty.starElement}`,
+            `${star27(dn.starIndex)} (${mm(dn.pada)} ပါဒ) · ${rashiNames[dn.rashiIndex]} · ${dn.starElement}`,
+          ],
+        };
+      })
+    );
+  } else {
+    addNote(ageCard, 'သက်ရောက်နက္ခတ်နှင့် ဒဿာနက္ခတ် တွက်ရန် ကောဇာရက်စွဲသည် မွေးသက္ကရာဇ်ထက် နောက်ကျရမည်။');
+  }
+
+  // 40. Vedha Nakshatras (ဝေဒနက္ခတ်များ)
+  const vedhaCard = nextTab('vedha-nakshatra', 'ဝေဒနက္ခတ်များ', 'ဝေဒနက္ခတ်များ (၂၇ လုံးမူ)', '../vedha-nakshatra/index.html');
+  const janmaVedhas = vedhaPartners[natalMoon27.index] || [];
+  const transitMoonVedhas = vedhaPartners[transitMoon27.index] || [];
+  const natalOnJanmaVedha = natalSnap.planets.filter(p => janmaVedhas.includes(p.starIndex));
+  const transitOnJanmaVedha = transitSnap.planets.filter(p => janmaVedhas.includes(p.starIndex));
+  const isTransitMoonVedhaJanma = janmaVedhas.includes(transitMoon27.index);
+  addKvGrid(vedhaCard, [
+    ['မူလဇနမ ဝေဒဖက်နက္ခတ်', `${star27(natalMoon27.index)} ↔ ${janmaVedhas.map(star27).join('၊ ')}`],
+    ['မူလဂြိုဟ် ဝေဒသင့်မှု', natalOnJanmaVedha.length ? `⚠ ${natalOnJanmaVedha.map(p => `${p.name} (${star27(p.starIndex)})`).join('၊ ')}` : '✓ မူလဂြိုဟ် ဝေဒသင့်မှု မရှိပါ', natalOnJanmaVedha.length ? 'alert' : 'good'],
+    ['ကောဇာဂြိုဟ် ဝေဒသင့်မှု', transitOnJanmaVedha.length ? `⚠ ${transitOnJanmaVedha.map(p => `${p.name} (${star27(p.starIndex)})`).join('၊ ')}` : '✓ ကောဇာဂြိုဟ် ဝေဒသင့်မှု မရှိပါ', transitOnJanmaVedha.length ? 'alert' : 'good'],
+    ['ကောဇာစန်း ဝေဒဖက်', `${star27(transitMoon27.index)} ↔ ${transitMoonVedhas.map(star27).join('၊ ')}${isTransitMoonVedhaJanma ? '\n⚠ ကောဇာစန်းသည် မူလဇနမနှင့် ဝေဒသင့်နေသည်' : ''}`, isTransitMoonVedhaJanma ? 'alert' : ''],
+  ]);
+  addSubhead(vedhaCard, 'ဂြိုဟ် (၉) လုံး ဝေဒနက္ခတ် စစ်ဆေးဇယား');
+  addTable(
+    vedhaCard,
+    ['ဂြိုဟ်', 'မူလ စီးနက္ခတ် → ဝေဒဖက်', 'ကောဇာ စီးနက္ခတ် → ဝေဒဖက်'],
+    natalSnap.planets.map(p => {
+      const tp = transitSnap.byId[p.id];
+      const nv = (vedhaPartners[p.starIndex] || []).map(star27).join('၊ ');
+      const tv = (vedhaPartners[tp.starIndex] || []).map(star27).join('၊ ');
+      const hit = janmaVedhas.includes(p.starIndex) || janmaVedhas.includes(tp.starIndex);
+      return {
+        hit,
+        cells: [p.name, `${star27(p.starIndex)} ↔ ${nv}`, `${star27(tp.starIndex)} ↔ ${tv}`],
+      };
+    })
+  );
+
+  // 41–44. Satta Salaka Kalanala Chakra (သတ္တသလာက ကာလာနလစက် ၄ မျိုး)
+  const sattaNatalPos = calcSattaPositions(birthInstant).positions;
+  const sattaTransitPos = calcSattaPositions(transitInstant).positions;
+  const sattaNatalCard = nextTab('satta-natal', 'သတ္တသလာက', 'သတ္တသလာက ကာလာနလစက် (မူလ နှင့် ကောဇာ)', '../satta-kalanala/index.html#natal');
+  const snMoon28 = sattaNatalPos.moon.star28;
+  const stMoon28 = sattaTransitPos.moon.star28;
+  const snMoonDir = SATTA_DIRS[snMoon28.dir];
+  const stMoonDir = SATTA_DIRS[stMoon28.dir];
+  const snSys1OnTransitMoon = getSystem1Rule(sattaNatalPos.moon.idx27, sattaTransitPos.moon.idx27);
+  addKvGrid(sattaNatalCard, [
+    ['မူလဇနမ အရပ် နှင့် ဓာတ်', `${snMoon28.name} (${snMoonDir.name})\nစိုးမိုး — ${snMoonDir.rulerName} · ${snMoonDir.element} · ${snMoonDir.guardian}\nသမသတ်ထွင်း — ${SATTA_NAK_28[snMoon28.vedha].name} (ထွင်းပါဒ ${mm(sattaVedhaPada(sattaNatalPos.moon.pada28))})`],
+    ['ကောဇာစန်း အရပ် နှင့် ဓာတ်', `${stMoon28.name} (${stMoonDir.name})\nစိုးမိုး — ${stMoonDir.rulerName} · ${stMoonDir.element} · ${stMoonDir.guardian}\nသမသတ်ထွင်း — ${SATTA_NAK_28[stMoon28.vedha].name} (ထွင်းပါဒ ${mm(sattaVedhaPada(sattaTransitPos.moon.pada28))})`],
+    ['ပထမစနစ် (မူလစန်း → ကောဇာစန်း)', `${snSys1OnTransitMoon.planetName}စိုးမိုး (${snSys1OnTransitMoon.statusLabel})\n${snSys1OnTransitMoon.reading}\n${snSys1OnTransitMoon.marketNote}`, snSys1OnTransitMoon.status === 'good' ? 'good' : 'alert'],
+  ]);
+  addSubhead(sattaNatalCard, 'ဂြိုဟ် (၉) လုံး သတ္တသလာက သမသတ်ထွင်း နှင့် ပထမစနစ် အဟောဇယား');
+  addTable(
+    sattaNatalCard,
+    ['ဂြိုဟ်', 'မူလ (နက္ခတ် · အရပ် → ထွင်း)', 'ကောဇာ (နက္ခတ် · အရပ် → ထွင်း)', 'ကောဇာ ပထမစနစ် (မူလစန်းမှ)'],
+    SATTA_PLANETS.map(pl => {
+      const np = sattaNatalPos[pl.id];
+      const tp = sattaTransitPos[pl.id];
+      const s1 = getSystem1Rule(sattaNatalPos.moon.idx27, tp.idx27);
+      const hitsJanma = tp.star28.vedha === snMoon28.id || np.star28.vedha === snMoon28.id;
+      return {
+        hit: hitsJanma,
+        cells: [
+          `${pl.symbol} ${pl.name}`,
+          `${np.star28.name} (${SATTA_DIRS[np.star28.dir].name}) → ${SATTA_NAK_28[np.star28.vedha].name}`,
+          `${tp.star28.name} (${SATTA_DIRS[tp.star28.dir].name}) → ${SATTA_NAK_28[tp.star28.vedha].name}` + (tp.star28.vedha === snMoon28.id ? ' ⚠ မူလဇနမထွင်း' : ''),
+          `${s1.planetName} (${s1.statusLabel}) — ${s1.reading}`,
+        ],
+      };
+    })
+  );
+
+  // 42. Advanced Satta Salaka (အဆင့်မြင့် သတ္တသလာက · ရုပ်/စိတ် ပရိယဒဏ္ဍ)
+  const sattaAdvCard = nextTab('satta-adv', 'အဆင့်မြင့် သတ္တသလာက', 'အဆင့်မြင့် သတ္တသလာက ကာလာနလစက် (ရုပ်/စိတ် ပရိယဒဏ္ဍ)', '../satta-kalanala/index.html#advanced');
+  const snAdvRels = sattaAdvancedRelations(snMoon28.id);
+  const stAdvRels = sattaAdvancedRelations(stMoon28.id);
+  addKvGrid(sattaAdvCard, [
+    [`မူလဇနမ (${snMoon28.name}) အထွင်း ၃ မျိုး`, snAdvRels.map(r => `${r.kind} — ${r.star.name} (${r.barrier} ပရိယဒဏ္ဍ)`).join('\n')],
+    [`ကောဇာစန်း (${stMoon28.name}) အထွင်း ၃ မျိုး`, stAdvRels.map(r => `${r.kind} — ${r.star.name} (${r.barrier} ပရိယဒဏ္ဍ)`).join('\n')],
+  ]);
+  addSubhead(sattaAdvCard, 'ကောဇာ ဂြိုဟ် (၉) လုံး လက်ယာ · သမသတ် · လက်ဝဲ ပရိယဒဏ္ဍ အထွင်းဇယား');
+  addTable(
+    sattaAdvCard,
+    ['ဂြိုဟ် (ကောဇာနက္ခတ်)', 'လက်ယာ အထွင်း', 'သမသတ် အထွင်း', 'လက်ဝဲ အထွင်း'],
+    SATTA_PLANETS.map(pl => {
+      const tp = sattaTransitPos[pl.id];
+      const rels = sattaAdvancedRelations(tp.star28.id);
+      const hit = rels.some(r => r.star.id === snMoon28.id);
+      return {
+        hit,
+        cells: [
+          `${pl.symbol} ${pl.name} (${tp.star28.name})`,
+          ...rels.map(r => `${r.star.name} (${r.barrier})` + (r.star.id === snMoon28.id ? ' ⚠ မူလဇနမ' : '')),
+        ],
+      };
+    })
+  );
+
+  // 43. Tithi Satta Salaka (တီထိသတ္တသလာက ကာလာနလစက်)
+  const sattaTithiCard = nextTab('satta-tithi', 'တီထိသတ္တသလာက', 'တီထိသတ္တသလာက ကာလာနလစက်', '../satta-kalanala/index.html#tithi');
+  const nSattaTNum = sattaTithiNumber(sattaNatalPos);
+  const tSattaTNum = sattaTithiNumber(sattaTransitPos);
+  const nSattaT = sattaTithiChakra(nSattaTNum);
+  const tSattaT = sattaTithiChakra(tSattaTNum);
+  const fmtSattaTithi = (tNum, tRes, lbl) =>
+    `${lbl} (အလုံး ${mm(tNum)}) · ${tRes.ruler.name} စိုးမိုး\n${tRes.group[0]}တီထိ · ${tRes.group[1]}ဓာတ်\n` +
+    (tRes.star ? `တွဲဖက်နက္ခတ် — ${tRes.star.name} (${SATTA_DIRS[tRes.star.dir].name})` : `ပရိယဒဏ္ဍထောင့်တီထိ (တီထိ ${mm(tRes.cornerPartner)} နှင့်တွဲ)`);
+  addKvGrid(sattaTithiCard, [
+    ['မူလ တီထိသတ္တသလာက', fmtSattaTithi(nSattaTNum, nSattaT, natalTithiLabel)],
+    ['ကောဇာ တီထိသတ္တသလာက', fmtSattaTithi(tSattaTNum, tSattaT, transitTithiLabel)],
+  ]);
+  if (tSattaT.relations.length) {
+    addSubhead(sattaTithiCard, `ကောဇာတီထိ (${transitTithiLabel}) အထွင်း ၃ မျိုး`);
+    addTable(
+      sattaTithiCard,
+      ['အထွင်း', 'တီထိအလုံး', 'တွဲဖက်နက္ခတ်', 'ပရိယဒဏ္ဍ'],
+      tSattaT.relations.map(r => ({
+        hit: r.star.id === snMoon28.id,
+        cells: [r.kind, `တီထိ ${mm(r.number)}`, r.star.name + (r.star.id === snMoon28.id ? ' ⚠ မူလဇနမ' : ''), r.barrier],
+      }))
+    );
+  }
+
+  // 44. Satta Salaka Rahu Directions (သတ္တသလာကရဲ့ ရာဟု)
+  const sattaRahuCard = nextTab('satta-rahu', 'သတ္တသလာက ရာဟု', 'သတ္တသလာကရဲ့ ရာဟု (အရပ်မျက်နှာ ၅ စနစ်)', '../satta-kalanala/index.html#rahu');
+  const srBase = sattaSalakaRahu(sattaTransitPos.rahu, sattaTransitPos.sun);
+  const srRashi = rashiRahuFromSunLon(sattaTransitPos.sun.longitude);
+  const srPaksha = pakshaRahu(sattaTransitPos.sun.longitude, sattaTransitPos.moon.longitude);
+  const srDayWin = computeSolarDayWindow(transitInstant, lat, lon);
+  const srSep = separateMonthAndWeekdayRahu(transitInstant, srDayWin.sunrise);
+  addKvGrid(sattaRahuCard, [
+    ['၁။ သတ္တသလာက ရာဟု', `ရာဟု — ${srBase.rahuStar.name} (${srBase.rahuDir.name})\nညာဘက်ထား မျက်နှာမူရန် — ${srBase.faceRight.name}\nကျောဘက်ထား မျက်နှာမူရန် — ${srBase.faceBack.name}`],
+    ['၂။ ရာသီ ရာဟု (ကောဇာနေ)', `${srRashi.rashi.name}ရာသီ → ရာဟု (${srRashi.rahuDir.name})\nညာဘက်ထား — ${srRashi.faceRight.name} · ကျောဘက်ထား — ${srRashi.faceBack.name}`],
+    ['၃။ ပက္ခ ရာဟု', `${srPaksha.pakshaName} (တီထိ ${mm(srPaksha.tithiNumber)})\n` + srPaksha.options.map(o => `ရာဟု ${o.rahuDir.short} → ညာ: ${o.faceRight.short} / ကျော: ${o.faceBack.short}`).join('\n')],
+    [`၄။ ${srDayWin.periodTitle}`, `${srDayWin.activeSlot.label} (${srDayWin.activeSlot.startText} – ${srDayWin.activeSlot.endText})\nရာဟု — ${srDayWin.activeSlot.rahuDir.name}\nညာဘက်ထား — ${srDayWin.activeSlot.faceRight.name} · ကျောဘက်ထား — ${srDayWin.activeSlot.faceBack.name}`],
+    ['၅။ မြန်မာလ နှင့် နေ့နံ ရာဟု', `${srSep.monthRahu.monthName}လ — ရာဟု ${srSep.monthRahu.rahuDir.short} (ညာ: ${srSep.monthRahu.faceRight.short} / ကျော: ${srSep.monthRahu.faceBack.short})\n${srSep.weekdayRahu.weekdayName} — ရာဟု ${srSep.weekdayRahu.rahuDir.short} (ညာ: ${srSep.weekdayRahu.faceRight.short} / ကျော: ${srSep.weekdayRahu.faceBack.short})${srSep.aligned ? '\n★ လရာဟုနှင့် နေ့နံရာဟု အရပ်တူနေသည်' : ''}`, srSep.aligned ? 'good' : ''],
+  ]);
+  addSubhead(sattaRahuCard, `${srDayWin.periodTitle} အချိန်ဇယား (${townMm})`);
+  addTable(
+    sattaRahuCard,
+    ['အပုံ', 'အချိန် (MST)', 'ရာဟုအရပ်', 'ညာဘက်ထား မျက်နှာမူရန်', 'ကျောဘက်ထား မျက်နှာမူရန်'],
+    srDayWin.slots.map(sl => ({
+      hit: sl.active,
+      cells: [sl.label + (sl.active ? ' ★' : ''), `${sl.startText} – ${sl.endText}`, sl.rahuDir.short, sl.faceRight.short, sl.faceBack.short],
+    }))
+  );
+
+  // 45. Uttama, Noble & Wealth (ဥတ္တမ၊ သူတော်ကောင်း၊ သူဌေး — မူလ နှင့် ကောဇာ)
+  const smnCard = nextTab('uttama-wealth', 'ဥတ္တမ/သူဌေး', 'ဥတ္တမ၊ သူတော်ကောင်း၊ သူဌေး (လဂ်အစ ဂြိုဟ် ၉ လုံး)', '../sayar-min-naing/index.html#natal');
+  const smnNatal = computeTenPointChart(birthInstant, lat, lon);
+  const smnTransit = computeTenPointChart(transitInstant, lat, lon);
+  const fmtSmnList = list => list.length ? list.map(p => `${p.name} (${p.nakName} ${mm(p.pada)} ပါဒ်)`).join('၊ ') : 'မရှိ';
+  addKvGrid(smnCard, [
+    ['မူလ — ♛ ဝဂ္ဂုတ္တမအား', `${mm(smnNatal.summary.vargottama.length)} ခု\n${fmtSmnList(smnNatal.summary.vargottama)}`, smnNatal.summary.vargottama.length ? 'good' : ''],
+    ['မူလ — ✿ သူတော်ကောင်းအား', `${mm(smnNatal.summary.noble.length)} ခု\n${fmtSmnList(smnNatal.summary.noble)}`, smnNatal.summary.noble.length ? 'good' : ''],
+    ['မူလ — ✦ သူဌေးဖြစ်စေသောအား', `${mm(smnNatal.summary.wealth.length)} ခု\n${fmtSmnList(smnNatal.summary.wealth)}`, smnNatal.summary.wealth.length ? 'good' : ''],
+    ['ကောဇာစန်း (အခါ)', `${smnTransit.moonWindow.nakName} · ${smnTransit.moonWindow.padaName}\n${smnTransit.moonWindow.evaluation ? `${smnTransit.moonWindow.evaluation.powerInfo.icon} ${smnTransit.moonWindow.evaluation.powerInfo.fullName}` : 'သာမန်ပါဒ်'}`, smnTransit.moonWindow.evaluation ? 'good' : ''],
+  ]);
+  addSubhead(smnCard, 'မူလ နှင့် ကောဇာ (၁၀) မျိုး နှိုင်းယှဉ်ဇယား');
+  addTable(
+    smnCard,
+    ['လဂ် / ဂြိုဟ်', 'မူလ (ရာသီ · နက္ခတ်/ပါဒ် · အား)', 'ကောဇာ (ရာသီ · နက္ခတ်/ပါဒ် · အား)'],
+    smnNatal.points.map((np, i) => {
+      const tp = smnTransit.points[i];
+      const nPow = np.evaluation ? `${np.evaluation.powerInfo.icon} ${np.evaluation.powerInfo.shortLabel}` : 'သာမန်';
+      const tPow = tp.evaluation ? `${tp.evaluation.powerInfo.icon} ${tp.evaluation.powerInfo.shortLabel}` : 'သာမန်';
+      return {
+        hit: Boolean(np.evaluation),
+        cells: [
+          np.name,
+          `${np.rashiName} ${smnFormatDMS(np.degInRashi)} · ${np.nakName} (${mm(np.pada)}) · ${nPow}`,
+          `${tp.rashiName} ${smnFormatDMS(tp.degInRashi)} · ${tp.nakName} (${mm(tp.pada)}) · ${tPow}`,
+        ],
+      };
+    })
+  );
+
+  // 46. Adhipati 9 Stations, Yadanapon, Ahtun & Puti (အဓိပတိ ၉ ဌာန · ရတနာပုံ · အထွန်း/ပုတိ)
+  const adhCard = nextTab('adhipati', 'အဓိပတိ ၉ ဌာန', 'အဓိပတိ (၉) ဌာန · ရတနာပုံ · အထွန်း / ပုတိ', '../sayar-min-naing/index.html#adhipati');
+  const transitME = approxMyanmarEra(transitInstant);
+  const birthME = approxMyanmarEra(birthInstant);
+  const adhTransit = computeAdhipatiSystem(transitME, transitInstant);
+  const adhBirth = computeAdhipatiSystem(birthME, birthInstant);
+  const janmaAdhLoc = adhTransit.locateNakshatra(natalMoon27.index);
+  const birthYadanapon = adhBirth.yadanapon[birthWeekday];
+  const transitYadanapon = adhTransit.yadanapon[birthWeekday];
+  const fmtFive = f => `${f.nakName}နက္ခတ် · ${f.rashiName}ရာသီ · ${f.tithiText} · ${f.planetName}ဂြိုဟ် · ${f.dayName}`;
+  addKvGrid(adhCard, [
+    [`${mm(transitME)} ခုနှစ် အဓိပတိ နှင့် မိမိဇနမ`, `အဓိပတိနက္ခတ် — ${adhTransit.adhipatiName} (${mm(adhTransit.adhipatiNum)})\nမိမိဇနမ (${star27(natalMoon27.index)}) — ${janmaAdhLoc.label} (${janmaAdhLoc.groupLabel})${janmaAdhLoc.vedhaWithAdhipati ? '\n⚠ ယခုနှစ် အဓိပတိနက္ခတ်နှင့် ဝေဒသင့်နေသည်' : ''}`, janmaAdhLoc.group === 'good' ? 'good' : janmaAdhLoc.group === 'caution' ? 'alert' : ''],
+    ['ရတနာပုံနက္ခတ် (မွေးနေ့အလိုက်)', `မွေးနှစ် (${mm(birthME)}) · ${birthYadanapon.dayName} — ${birthYadanapon.nakName}နက္ခတ်\nယခုနှစ် (${mm(transitME)}) · ${transitYadanapon.dayName} — ${transitYadanapon.nakName}နက္ခတ်`],
+    [`${mm(transitME)} ခုနှစ် အထွန်း (၅) မျိုး`, fmtFive(adhTransit.ahtun), 'good'],
+    [`${mm(transitME)} ခုနှစ် ပုတိ (၅) မျိုး`, fmtFive(adhTransit.puti), 'alert'],
+  ]);
+  addSubhead(adhCard, `မြန်မာသက္ကရာဇ် ${mm(transitME)} ခုနှစ် အဓိပတိ (၉) ဌာန ဇယား`);
+  addTable(
+    adhCard,
+    ['စဉ် · ဌာန', 'နက္ခတ်', 'အုပ်စု', 'အကူးနက္ခတ် (၂) လုံး'],
+    adhTransit.stations.map(st => ({
+      hit: st.nakIndex === natalMoon27.index || st.transitionIndices.includes(natalMoon27.index),
+      cells: [
+        `${mm(st.order)}။ ${st.name}`,
+        `${st.nakName} (${mm(st.nakNum)})` + (st.nakIndex === natalMoon27.index ? ' ★ ဇနမ' : st.nakIndex === transitMoon27.index ? ' ● ကောဇာစန်း' : ''),
+        st.groupLabel,
+        st.transitionNames.map((n, idx) => n + (st.transitionIndices[idx] === natalMoon27.index ? ' ★' : '')).join('၊ '),
+      ],
+    }))
+  );
+
+  // 47. Mahinda, Five Elements, Islands & Ravi Yoga (မဟိန္ဒ · ဓာတ်ငါးပါး · ကျွန်းနက္ခတ် · ရဝိယုဂ်)
+  const smnExtraCard = nextTab('smn-extra', 'မဟိန္ဒ/ဓာတ်/ကျွန်း', 'မဟိန္ဒနက္ခတ် · ဓာတ်ငါးပါး · ကျွန်းနက္ခတ် · ရဝိယုဂ်', '../sayar-min-naing/index.html#mahinda');
+  const mahindaPos = [4, 7, 10, 13, 16, 19, 22, 25];
+  const mahindaStars = mahindaPos.map(pos => `${mm(pos)} လုံး: ${SMN_NAKSHATRAS[(natalMoon27.index + pos - 1) % 27]}`);
+  const birthElong = ((natalPanchang.moon.longitude - natalPanchang.sun.longitude) % 360 + 360) % 360;
+  const isBirthWaxing = birthElong < 180;
+  const elemNames = ['ပထဝီဓာတ်', 'အာပေါဓာတ်', 'တေဇောဓာတ်', 'ဝါယောဓာတ်', 'အာကာသဓာတ်'];
+  const elemCfg = isBirthWaxing
+    ? { order: [0, 1, 2, 3, 4], friends: [[2, 3], [4, 3], [0, 4], [1, 0], [1, 2]], colors: ['အဖြူ', 'ရွှေရောင်', 'အနီ', 'အစိမ်း', 'အနက်'], dirs: ['အရှေ့', 'တောင်', 'အနောက် / မြောက်', 'မြောက် / အရှေ့မြောက်', 'အလယ်ဗဟို'] }
+    : { order: [4, 3, 2, 1, 0], friends: [[1, 3], [0, 4], [3, 4], [2, 0], [1, 2]], colors: ['အနက်', 'အနီ', 'ရွှေရောင်', 'အဖြူ', 'အစိမ်း'], dirs: ['အရှေ့', 'မြောက်', 'တောင် / အနောက်တောင်', 'အလယ်ဗဟို', 'အနောက်'] };
+  const elemBand = [5, 11, 16, 21, 27].findIndex(end => natalMoon27.index < end);
+  const myElem = elemCfg.order[elemBand];
+  const myElemFriends = elemCfg.friends[myElem].map(i => elemNames[i]).join('၊ ');
+  const myElemEnemies = elemNames.filter((_, i) => i !== myElem && !elemCfg.friends[myElem].includes(i)).join('၊ ');
+  const islands27 = [
+    ['အရှေ့ကျွန်း', [2, 3, 4, 5]], ['အရှေ့ကျွန်း မြစ်နက္ခတ်', [6, 8]],
+    ['တောင်ကျွန်း', [9, 10, 11, 12]], ['တောင်ကျွန်း မြစ်နက္ခတ်', [13, 15]],
+    ['အနောက်ကျွန်း', [16, 17, 18, 19]], ['အနောက်ကျွန်း မြစ်နက္ခတ်', [20, 23]],
+    ['မြောက်ကျွန်း', [21, 24, 25, 26]], ['မြောက်ကျွန်း မြစ်နက္ခတ်', [1, 27]],
+    ['မြင့်မိုရ်တောင်', [7, 14, 22]],
+  ];
+  const islands28 = [
+    ['အရှေ့ကျွန်း', [1, 2, 3, 4]], ['အရှေ့ကျွန်း–မြင့်မိုရ် ပင်လယ်', [5, 27]],
+    ['မြင့်မိုရ်တောင်', [6, 13, 20, 26]], ['တောင်ကျွန်း–မြင့်မိုရ် ပင်လယ်', [7, 12]],
+    ['တောင်ကျွန်း', [8, 9, 10, 11]], ['အနောက်ကျွန်း–မြင့်မိုရ် ပင်လယ်', [14, 19, 21, 25]],
+    ['အနောက်ကျွန်း', [15, 16, 17, 18]], ['မြောက်ကျွန်း', [28, 22, 23, 24]],
+  ];
+  const findIsland = (groups, num) => (groups.find(([, m]) => m.includes(num))?.[0] ?? '—');
+  const nIsl27 = findIsland(islands27, natalMoon27.index + 1);
+  const nIsl28 = findIsland(islands28, natalMoon28.index === 21 ? 28 : natalMoon27.index + 1);
+  const tIsl27 = findIsland(islands27, transitMoon27.index + 1);
+  const raviPosList = [4, 6, 9, 10, 13, 20];
+  const nRaviPos = (natalMoon27.index - natalSun27.index + 27) % 27 + 1;
+  const tRaviPos = (transitMoon27.index - transitSun27.index + 27) % 27 + 1;
+  const nRaviActive = raviPosList.includes(nRaviPos);
+  const tRaviActive = raviPosList.includes(tRaviPos);
+  addKvGrid(smnExtraCard, [
+    ['မဟိန္ဒနက္ခတ် (၈) လုံး', mahindaStars.join(' · ')],
+    ['ဓာတ်ငါးပါး (မူလဇနမ)', `${elemNames[myElem]} (${isBirthWaxing ? 'လဆန်းပိုင်း' : 'လဆုတ်ပိုင်း'})\nမိတ်ဓာတ် — ${myElemFriends}\nရန်ဓာတ် — ${myElemEnemies}\nအရောင် — ${elemCfg.colors[myElem]} · အရပ် — ${elemCfg.dirs[myElem]}`],
+    ['ကျွန်းနက္ခတ်', `မူလစန်း (၂၇ လုံးမူ) — ${nIsl27}\nမူလစန်း (၂၈ လုံးမူ) — ${nIsl28}\nကောဇာစန်း (၂၇ လုံးမူ) — ${tIsl27}`],
+    ['ရဝိယုဂ် (၄၊ ၆၊ ၉၊ ၁၀၊ ၁၃၊ ၂၀)', `မူလ — နေမှ ${mm(nRaviPos)} လုံးမြောက် (${nRaviActive ? '★ ရဝိယုဂ် ရှိသည်' : 'မရှိပါ'})\nကောဇာ — နေမှ ${mm(tRaviPos)} လုံးမြောက် (${tRaviActive ? '★ ရဝိယုဂ် ရှိသည်' : 'မရှိပါ'})`, (nRaviActive || tRaviActive) ? 'good' : ''],
+  ]);
+
+  // 48. A Ka Da Ma Chakra (အ က ဍ မ စက်)
+  const akaCard = nextTab('akadamachakra', 'အ က ဍ မ စက်', 'အ က ဍ မ စက် (အမည်အက္ခရာ နှင့် ရာသီချိန်ဆချက်)', '../akadamachakra/index.html');
+  const personNameForAka = (byId('all-name')?.value ?? '').trim();
+  const akaTokens = parseNameToTokens(personNameForAka);
+  if (akaTokens.length) {
+    const akaTotal = akaTokens.reduce((sum, t) => sum + t.value, 0);
+    const akaRem = akaTotal % 3;
+    const remInfo = REMAINDER_INFO[akaRem];
+    const firstTok = akaTokens[0];
+    const nMoonRashiIdx = natalAngaSnap.moon.rashiIndex;
+    const tMoonRashiIdx = transitAngaSnap.moon.rashiIndex;
+    const houseToNatalMoon = akaHouseCount(firstTok.rashiIndex, nMoonRashiIdx);
+    const quadNatal = akaQuadrant(houseToNatalMoon);
+    const houseToTransitMoon = akaHouseCount(firstTok.rashiIndex, tMoonRashiIdx);
+    const quadTransit = akaQuadrant(houseToTransitMoon);
+    addKvGrid(akaCard, [
+      [`အမည် (${personNameForAka}) · ပထမအဆင့်`, `စုစုပေါင်းတန်ဖိုး = ${mm(akaTotal)} → ÷ ၃ အကြွင်း ${remInfo.remainderMM}\n${remInfo.gender} · ${remInfo.category} · ${remInfo.fortune} (${remInfo.realm})\n${remInfo.summary}`, remInfo.tone === 'good' ? 'good' : remInfo.tone === 'caution' ? 'alert' : ''],
+      ['အမည်အစ အက္ခရာ ရာသီ', `${firstTok.raw} (${firstTok.letter} · တန်ဖိုး ${mm(firstTok.value)})\n${firstTok.rashiName} · ${firstTok.element}ဓာတ် · ${firstTok.colorText}`],
+      ['မူလစန်းရာသီနှင့် ချိန်ဆချက်', `${firstTok.rashiShort} → ${AKA_RASHIS[nMoonRashiIdx].shortName} (${AKA_HOUSE_NAMES[houseToNatalMoon - 1]})\n${quadNatal.title} (${quadNatal.housesText}) — ${quadNatal.meaning}`, quadNatal.tone === 'caution' ? 'alert' : 'good'],
+      ['ကောဇာစန်းရာသီနှင့် ချိန်ဆချက်', `${firstTok.rashiShort} → ${AKA_RASHIS[tMoonRashiIdx].shortName} (${AKA_HOUSE_NAMES[houseToTransitMoon - 1]})\n${quadTransit.title} (${quadTransit.housesText}) — ${quadTransit.meaning}`, quadTransit.tone === 'caution' ? 'alert' : 'good'],
+    ]);
+    addSubhead(akaCard, 'အမည်အက္ခရာ တစ်လုံးချင်း ခွဲခြမ်းစိတ်ဖြာဇယား');
+    addTable(
+      akaCard,
+      ['စာလုံး', 'အက္ခရာ', 'တန်ဖိုး', 'ရာသီ · ဓာတ် · အရောင်'],
+      akaTokens.map(t => [t.raw, t.letter, mm(t.value), `${t.rashiName} · ${t.element} · ${t.colorText}`])
+    );
+  } else {
+    addNote(akaCard, 'အ က ဍ မ စက် တွက်ချက်ရန် "အချက်အလက် ပြန်ပြင်ရန်" မှတစ်ဆင့် အမည် ထည့်သွင်းပြီး ပြန်တွက်ပါ။');
+  }
+
+  // 49. Adhitthan (အဓိဌာန် · မန္တာန်သမားတို့ အတွက်)
+  const adhMantraCard = nextTab('adhitthan', 'အဓိဌာန်', 'အဓိဌာန် (မူလ နှင့် ကောဇာ အကြိမ်ရေ · အခါကောင်း)', '../index.html#adhitthan');
+  const adhRashiCounts = [
+    ['မိဿရာသီ', 'တစ်သောင်း (၁၀,၀၀၀)'], ['ပြိဿရာသီ', 'တစ်သိန်း (၁၀၀,၀၀၀)'],
+    ['မေထုန်ရာသီ', 'တစ်သိန်း (၁၀၀,၀၀၀)'], ['ကရကဋ်ရာသီ', 'တစ်ထောင် (၁,၀၀၀)'],
+    ['သိဟ်ရာသီ', 'တစ်သောင်း (၁၀,၀၀၀)'], ['ကန်ရာသီ', 'တစ်သောင်းနှစ်ထောင် (၁၂,၀၀၀)'],
+    ['တူရာသီ', 'တစ်ထောင် (၁,၀၀၀)'], ['ဗြိစ္ဆာရာသီ', 'တစ်သောင်း (၁၀,၀၀၀)'],
+    ['ဓနုရာသီ', 'တစ်သောင်း (၁၀,၀၀၀)'], ['မကာရရာသီ', 'လေးသောင်း (၄၀,၀၀၀)'],
+    ['ကုမ်ရာသီ', 'တစ်သောင်း (၁၀,၀၀၀)'], ['မိန်ရာသီ', 'နှစ်သောင်း (၂၀,၀၀၀)'],
+  ];
+  const adhStar28Counts = [
+    'တစ်ထောင်', 'နှစ်ထောင်', 'နှစ်ထောင်', 'တစ်ထောင်', 'ငါးထောင်', 'ခြောက်ထောင်', 'တစ်ထောင်',
+    'ခုနစ်ထောင်', 'ခြောက်ထောင်', 'တစ်သောင်း', 'တစ်သောင်းတစ်ထောင်', 'တစ်သောင်းနှစ်ထောင်', 'တစ်သောင်းသုံးထောင်', 'နှစ်ထောင်',
+    'နှစ်ထောင်', 'လေးထောင်', 'မိမိ သတ်မှတ်လိုသည့် အကြိမ်ရေအတိုင်း', 'နှစ်ထောင်', 'ငါးထောင်', 'တစ်သောင်းတစ်ထောင်', 'တစ်သောင်းနှစ်ထောင်',
+    'တနင်္ဂနွေ စီးနေစဉ် တစ်လျှောက်လုံး ရွတ်နိုင်သမျှ', 'နှစ်ထောင်', 'နှစ်ထောင်', 'နှစ်ထောင်', 'တစ်သောင်းတစ်ထောင်', 'တစ်သောင်းနှစ်ထောင်', 'လေးထောင်',
+  ];
+  const nSunRashiIdx = Math.floor(((natalSun27.longitude % 360) + 360) % 360 / 30);
+  const tSunRashiIdx = Math.floor(((transitSun27.longitude % 360) + 360) % 360 / 30);
+  const tTithiIdx = transitPanchang.tithi;
+  const tWuddhi = tTithiIdx + 1;
+  const tAbhaya = tTithiIdx < 15 ? tWuddhi : 30 - tTithiIdx;
+  const tPhaseNum = (tTithiIdx % 15) + 1;
+  const isAungTithi = tPhaseNum === 8 || tPhaseNum === 9 || tPhaseNum === 14;
+  const trWd = mstParts(transitInstant).weekday;
+  const isTripleNow = [0, 1, 3, 4, 5].includes(trWd) && [0, 4, 11, 12, 15, 21].includes(transitMoon27.index) && [2, 3, 5, 7, 10, 11, 13, 15].includes(tPhaseNum);
+  const isTempleNow = [0, 2, 4, 5, 8, 10, 15, 19, 22, 24].includes(transitMoon27.index);
+  const isSuccessNow = [0, 3, 4, 6, 7, 11, 13, 14, 16, 20, 21, 22, 25, 26].includes(transitMoon27.index);
+  const isRaviPushyaNow = trWd === 0 && transitMoon27.index === 7;
+  addKvGrid(adhMantraCard, [
+    ['မူလ တနင်္ဂနွေ ရာသီ / နက္ခတ်', `${adhRashiCounts[nSunRashiIdx][0]} — ${adhRashiCounts[nSunRashiIdx][1]}\n${star28(natalSun28.index)} — ${adhStar28Counts[natalSun28.index]}`],
+    ['ကောဇာ တနင်္ဂနွေ ရာသီ / နက္ခတ်', `${adhRashiCounts[tSunRashiIdx][0]} — ${adhRashiCounts[tSunRashiIdx][1]}\n${star28(transitSun28.index)} — ${adhStar28Counts[transitSun28.index]}`],
+    ['ကောဇာ တိထိ (ဝုဍ္ဎိ / အဘယ)', `${transitTithiLabel}\nဝုဍ္ဎိနည်း — ${mm(tWuddhi)} ခေါက်/ပတ်\nဝုဍ္ဎိ+အဘယနည်း — ${mm(tAbhaya)} ခေါက်/ပတ်${isAungTithi ? '\n★ အောင်ခြင်း မင်္ဂလာ တိထိ (၈/၉/၁၄)' : ''}`, isAungTithi ? 'good' : ''],
+    ['ကောဇာ အထူးအခါ စစ်ဆေးချက်', [
+      isTripleNow ? '★ ၃ မျိုးထပ် အဓိဋ္ဌာန် အခါကောင်း ရောက်နေသည်' : '၃ မျိုးထပ် အခါကောင်း — မဟုတ်သေးပါ',
+      isTempleNow ? `★ ဘုရားဖူး ချမ်းသာကြွယ်ဝ နက္ခတ် (${star27(transitMoon27.index)})` : 'ဘုရားဖူး ၁၀ လုံး — မဟုတ်ပါ',
+      isSuccessNow ? `★ လိုရာပြီးမြောက် နက္ခတ် (${star27(transitMoon27.index)})` : 'လိုရာပြီးမြောက် ၁၄ လုံး — မဟုတ်ပါ',
+      isRaviPushyaNow ? '★ ရဝိဖုသျှယုဂ် ရရှိနေသည်' : '',
+    ].filter(Boolean).join('\n'), (isTripleNow || isTempleNow || isSuccessNow || isRaviPushyaNow) ? 'good' : ''],
+  ]);
+  addNote(adhMantraCard, 'အရပ်မျက်နှာ ရွေးနည်း — အရှေ့ (ချမ်းသာကြွယ်ဝရန်) · တောင် (ဘဝအဖက်ဖက်) · အနောက် (ရန်ရှင်း/ရန်ကင်း) · မြောက် (လွတ်ငြိမ်းချမ်းသာမှု) · မြန်မာ့လက်ဆန်းအရ တေဇအရပ်။');
+
+  // 50. Metta (မေတ္တာပို့ — အရပ်စောင့်နက္ခတ် နှင့် တန်တြကျမ်းလာ ကျင့်စဉ်)
+  const mettaCard = nextTab('metta', 'မေတ္တာပို့', 'မေတ္တာပို့ (အရပ်စောင့်နက္ခတ် နှင့် တန်တြကျမ်းလာ ကျင့်စဉ်)', '../index.html#metta');
+  const mettaGuardians = [
+    ['တနင်္ဂနွေနေ့', 'ကြတ္တိကာ', 'မာဃ', 'အနုရာဓ', 'ဓနသိဒ္ဓိ'],
+    ['တနင်္လာနေ့', 'ရောဟဏီ', 'ပြုဗ္ဗာဖလဂုဏီ', 'ဇေဋ္ဌ', 'သတ္တဘိသ'],
+    ['အင်္ဂါနေ့', 'မိဂသီ', 'ဥတြဖလဂုဏီ', 'မူလ', 'ပြုဗ္ဗာဘဒြပိုဒ်'],
+    ['ဗုဒ္ဓဟူးနေ့', 'အဒြ', 'ဟဿတ', 'ပြုဗ္ဗာသာန်', 'ဥတြဘဒြပိုဒ်'],
+    ['ကြာသပတေးနေ့', 'ပုဏ္ဏဖုသျှ', 'စိတြ', 'ဥတြသာန်', 'ရေဝတီ'],
+    ['သောကြာနေ့', 'ဖုသျှ', 'သွာတိ', 'အဘီဇိ', 'အဿဝဏီ'],
+    ['စနေနေ့', 'အဿလိဿ', 'ဝိသာခါ', 'သရဝဏ်', 'ဘရဏီ'],
+  ];
+  const mettaTantraGrps = [
+    { dir: 'အရှေ့အရပ် သို့မဟုတ် မြောက်အရပ်', practice: 'အသုဘသညာ ပွားများခြင်း · မရဏာနုဿတိ ပွားများခြင်း · ယမမင်း (ဘရဏီကျင့်စဉ်)', stars: [0, 1, 9, 10, 11, 14, 15, 24, 25] },
+    { dir: 'အလယ်ဗဟို၊ အထက် နှင့် အောက်', practice: 'မေတ္တာခံယူခြင်း · သစ်ပင်စိုက်ခြင်း · သက်ရှိသက်မဲ့အားလုံးကို ကာကွယ်ကူညီစောင့်ရှောက်ခြင်း', stars: [2, 3, 7, 8, 13, 21, 22, 23, 26] },
+    { dir: 'အနောက်အရပ် သို့မဟုတ် တောင်အရပ်', practice: 'ဝစီကံသီလ ၄ ပါး · ဗြဟ္မစိုရ်တရား ၄ ပါး · ကတိသစ္စာ အထူးတည်ကြည်ခြင်း', stars: [4, 5, 6, 12, 16, 17, 18, 19, 20] },
+  ];
+  const myMettaGrp = mettaTantraGrps.find(g => g.stars.includes(natalMoon27.index)) || mettaTantraGrps[0];
+  const trMettaGrp = mettaTantraGrps.find(g => g.stars.includes(transitMoon27.index)) || mettaTantraGrps[0];
+  const birthGuard = mettaGuardians[birthWeekday] || mettaGuardians[0];
+  const transitGuard = mettaGuardians[trWd] || mettaGuardians[0];
+  addKvGrid(mettaCard, [
+    [`မိမိ ဇနမနက္ခတ် (${star27(natalMoon27.index)}) တွဲဖက်ကျင့်စဉ်`, myMettaGrp.practice, 'good'],
+    [`ကောဇာစန်း (${star27(transitMoon27.index)}) မျက်နှာမူရမည့်အရပ်`, trMettaGrp.dir, 'good'],
+    [`မွေးနေ့ (${birthGuard[0]}) စောင့်ရှောက်နက္ခတ် (၄) လုံး`, `အရှေ့: ${birthGuard[1]} · တောင်: ${birthGuard[2]} · အနောက်: ${birthGuard[3]} · မြောက်: ${birthGuard[4]}`],
+    [`ကောဇာနေ့ (${transitGuard[0]}) မနက်ခင်း မေတ္တာပို့ အရပ်စောင့် (၄) လုံး`, `အရှေ့: ${transitGuard[1]} · တောင်: ${transitGuard[2]} · အနောက်: ${transitGuard[3]} · မြောက်: ${transitGuard[4]}`],
+  ]);
 
   activateTab(preserveTabIndex, false);
 }
