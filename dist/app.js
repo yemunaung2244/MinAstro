@@ -80,13 +80,6 @@ const nadikaPlanetItems = {
   },
 };
 
-const nadikaBathUsageNotes = [
-  '၁။ ညံ့တဲ့ဂြိုဟ်ကို ကောင်းလာစေဖို့၊ ကောင်းတဲ့ ဂြိုဟ်ကို ပိုကောင်းလာစေဖို့ ဒီစနစ်ကို သုံးနိုင်ပါတယ်။ ဘယ်နက္ခတ်မှာ ဘယ်ဂြိုဟ်စီးနေတာက ဘယ်လို မကောင်းတာဆိုရင်လဲ ဒီစနစ်ကို သုံးနိုင်ပါတယ်။ ဘယ်လို ဗေဒင်စနစ်နဲ့မဆို တွဲဖက်ပြီး သုံးနိုင်ပါတယ်။',
-  '၂။ ဒီပစ္စည်းတွေ ကောက်ထည့်ပြီး ရေချိုးလိုက်ရုံနဲ့ မရပါဘူး။ မိမိ ရည်ရွယ်ရင်းကို အသေအချာ ဆုတောင်းဖို့ လိုအပ်ပါတယ်။',
-  '၃။ ပစ္စည်းတွေကို ရှာဖွေစုဆောင်းတာမှာ ကောင်းမြတ်တဲ့ နေ့တွေ၊ အခါတွေ ရွေးထားနိုင်ရင် ပိုစွမ်းပါတယ်။ ဒီပစ္စည်းတွေကို ပျားရည်နဲ့ စိမ်ထားလိုက်ရင် ပျက်စီးမှာ/ပုပ်မှာ မစိုးရိမ်ရတော့ပါဘူး။ အဲဒီပျားရည်လေးကိုပဲ ရေလေး ရောပြီး ချိုးရေအဖြစ် သုံးနိုင်ပါတယ်။ ရေစိမ်ပြီး သုံးချင်တယ်ဆိုရင် အနည်းဆုံး နှစ်နာရီ၊ အများဆုံး ဆယ့်နှစ်နာရီ ကြိုတင်စိမ်ထားပြီးမှ သုံးရင် ပိုစွမ်းပါတယ်။',
-  '၄။ ပြထားတဲ့ စာရင်းထဲမှာ မိမိ အဆင်ပြေရာ တစ်မျိုး ယူရင် ရပါတယ်။ တချို့ပစ္စည်းတွေက ထပ်နေတာမို့ ယူချိန်မှာ ဘယ်ဂြိုဟ်အတွက် ယူပါတယ်လို့ ကြိုတင် သတ်မှတ်ပြီးမှ ယူရပါတယ်။',
-];
-
 function openNadikaPlanetDialog(planetNumber) {
   const info = nadikaPlanetItems[planetNumber];
   const dialog = byId('nadika-planet-dialog');
@@ -108,18 +101,6 @@ function openNadikaPlanetDialog(planetNumber) {
     list.append(li);
   }
   body.append(list);
-
-  const guide = document.createElement('details');
-  guide.className = 'nadika-bath-guide';
-  const summary = document.createElement('summary');
-  summary.textContent = 'သုံးနည်း ဖတ်ရန်';
-  guide.append(summary);
-  for (const note of nadikaBathUsageNotes) {
-    const p = document.createElement('p');
-    p.textContent = note;
-    guide.append(p);
-  }
-  body.append(guide);
 
   dialog.showModal();
 }

@@ -2724,21 +2724,3 @@ body.splash-open {
   line-height: 1.7;
   color: var(--ink);
 }
-.nadika-bath-guide {
-  margin-top: 4px;
-  padding: 10px 12px;
-  border: 1px solid #d5e8f5;
-  border-radius: 11px;
-  background: #fbfdff;
-  font-size: .88rem;
-  color: var(--muted);
-}
-.nadika-bath-guide summary {
-  cursor: pointer;
-  font-weight: 750;
-  color: var(--sky-accent);
-}
-.nadika-bath-guide p {
-  margin: 8px 0 0;
-  line-height: 1.75;
-}

@@ -1,12 +1,12 @@
-const CACHE_NAME = 'minastro-app-shell-v29';
+const CACHE_NAME = 'minastro-app-shell-v30';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=20261208-v2',
+  './style.css?v=20261209-v1',
   './star-information.css?v=janma-ordinal',
   './mac-dialog.css?v=20261204-v3',
   './mac-dialog.js?v=20261204-v3',
-  './app.js?v=20261208-v2',
+  './app.js?v=20261209-v1',
   './all-chakras/index.html',
   './all-chakras/style.css?v=20261202-v10',
   './all-chakras/app.mjs?v=20261208-v1',
